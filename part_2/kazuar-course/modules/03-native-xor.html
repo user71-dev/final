@@ -1,0 +1,193 @@
+<!-- Module 3: Native Loader XOR -->
+<section class="module" id="module-3" style="background: var(--color-bg)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">03</span>
+      <h1 class="module-title">Native Loader XOR</h1>
+      <p class="module-subtitle">Hai thuật toán XOR trong DLL gốc (hpbprndiLOC.dll) và cách Python tái tạo</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: Context -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">DLL Sideloading — cách Kazuar xâm nhập</h2>
+        <p>Hãy tưởng tượng bạn đặt mua hàng online. Hàng đến trong hộp có nhãn hãng chính hãng (HP), nhưng bên trong đã bị <strong>tráo hàng</strong>. Đó chính là <span class="term" data-definition="DLL Sideloading là kỹ thuật đặt một DLL độc hại với tên giống DLL chính hãng vào cùng thư mục với app hợp pháp. Khi app khởi động, nó tải DLL giả thay vì DLL thật — giống như tráo nhãn hàng giả vào hộp hàng thật.">DLL Sideloading</span>.</p>
+
+        <p>Kazuar đặt file <code>hpbprndiLOC.dll</code> (giả MFC Satellite DLL của HP) cạnh ứng dụng HP hợp pháp. Khi app HP chạy, nó tải DLL giả — và DLL này giải mã payload bằng <strong>2 lớp XOR</strong>.</p>
+
+        <div class="step-cards stagger-children">
+          <div class="step-card animate-in">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <strong>Three-Key Running XOR</strong>
+              <p>3 key ch&#7841;y vòng, m&#7895;i byte thay &#273;&#7893;i key — l&#7899;p gi&#7843;i m&#227; &#273;&#7847;u ti&#234;n</p>
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <strong>Multiplicative XOR</strong>
+              <p>Key nh&#226;n d&#7847;n theo h&#7879; s&#7889;, x&#7917; l&#253; 4 byte/l&#7847;n — l&#7899;p gi&#7843;i m&#227; th&#7913; hai</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Three-Key XOR -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Thu&#7853;t to&#225;n 1: Three-Key Running XOR</h2>
+        <p>Tưởng tượng 3 ổ khóa số trên một vali. Mỗi lần mở 1 ngăn, cả 3 ổ khóa <strong>tự xoay</strong> sang số mới — nên không ai biết tổ hợp tiếp theo.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">CODE</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">native_xor_three_key</span>(data, key1, key2, key3):</span>
+<span class="code-line">    result <span class="code-operator">=</span> <span class="code-function">bytearray</span>()</span>
+<span class="code-line">    k1, k2, k3 <span class="code-operator">=</span> key1 <span class="code-operator">&</span> <span class="code-number">0xFF</span>, key2 <span class="code-operator">&</span> <span class="code-number">0xFF</span>, key3 <span class="code-operator">&</span> <span class="code-number">0xFF</span></span>
+<span class="code-line">    <span class="code-keyword">for</span> byte <span class="code-keyword">in</span> data:</span>
+<span class="code-line">        result.append(byte <span class="code-operator">^</span> ((k1 <span class="code-operator">+</span> k2 <span class="code-operator">^</span> k3) <span class="code-operator">&</span> <span class="code-number">0xFF</span>))</span>
+<span class="code-line">        k1 <span class="code-operator">=</span> (k1 <span class="code-operator">+</span> <span class="code-number">3</span>) <span class="code-operator">&</span> <span class="code-number">0xFF</span></span>
+<span class="code-line">        k2 <span class="code-operator">=</span> (k2 <span class="code-operator">^</span> (k1 <span class="code-operator">+</span> <span class="code-number">7</span>)) <span class="code-operator">&</span> <span class="code-number">0xFF</span></span>
+<span class="code-line">        k3 <span class="code-operator">=</span> (k3 <span class="code-operator">+</span> k2 <span class="code-operator">+</span> <span class="code-number">1</span>) <span class="code-operator">&</span> <span class="code-number">0xFF</span></span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GI&#7842;I TH&#205;CH</span>
+            <div class="translation-lines">
+              <p class="tl">H&#224;m nh&#7853;n data v&#224; 3 key ban &#273;&#7847;u — XOR &#273;&#7889;i x&#7913;ng n&#234;n encrypt = decrypt</p>
+              <p class="tl">T&#7841;o m&#7843;ng r&#7895;ng &#273;&#7875; ch&#7913;a k&#7871;t qu&#7843;</p>
+              <p class="tl">Gi&#7919; l&#7841;i 1 byte cu&#7889;i c&#7911;a m&#7895;i key (& 0xFF = ch&#7881; l&#7845;y 8 bit)</p>
+              <p class="tl">Duy&#7879;t t&#7915;ng byte c&#7911;a data:</p>
+              <p class="tl">XOR byte v&#7899;i t&#7893; h&#7907;p 3 key (k1 + k2 XOR k3)</p>
+              <p class="tl"><strong>Key 1 xoay</strong>: c&#7897;ng 3</p>
+              <p class="tl"><strong>Key 2 xoay</strong>: XOR v&#7899;i (k1 m&#7899;i + 7)</p>
+              <p class="tl"><strong>Key 3 xoay</strong>: c&#7897;ng k2 m&#7899;i + 1</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-accent">
+          <div class="callout-icon">&#128161;</div>
+          <div class="callout-content">
+            <strong class="callout-title">XOR &#273;&#7889;i x&#7913;ng = m&#7897;t h&#224;m l&#224;m hai vi&#7879;c</strong>
+            <p>V&#236; A XOR B XOR B = A, n&#234;n ch&#7841;y h&#224;m n&#224;y 2 l&#7847;n v&#7899;i c&#249;ng key s&#7869; tr&#7843; v&#7873; d&#7919; li&#7879;u g&#7889;c. Kh&#244;ng c&#7847;n vi&#7871;t h&#224;m decrypt ri&#234;ng!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Multiplicative XOR -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Thu&#7853;t to&#225;n 2: Multiplicative Key Stream</h2>
+        <p>Thuật toán này xử lý dữ liệu theo khối 4 byte. Key bắt đầu từ một số (constant), rồi <strong>nhân dần</strong> với multiplier — giống như lãi kép: càng xa gốc, key càng khác.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">CODE</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">native_xor_multiplicative</span>(data, constant, multiplier):</span>
+<span class="code-line">    result <span class="code-operator">=</span> <span class="code-function">bytearray</span>()</span>
+<span class="code-line">    c <span class="code-operator">=</span> constant <span class="code-operator">&</span> <span class="code-number">0xFFFFFFFF</span></span>
+<span class="code-line">    <span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(<span class="code-number">0</span>, <span class="code-function">len</span>(data), <span class="code-number">4</span>):</span>
+<span class="code-line">        key_bytes <span class="code-operator">=</span> c.to_bytes(<span class="code-number">4</span>, <span class="code-string">"little"</span>)</span>
+<span class="code-line">        chunk <span class="code-operator">=</span> data[i:i<span class="code-operator">+</span><span class="code-number">4</span>]</span>
+<span class="code-line">        <span class="code-keyword">for</span> j <span class="code-keyword">in</span> <span class="code-function">range</span>(<span class="code-function">len</span>(chunk)):</span>
+<span class="code-line">            result.append(chunk[j] <span class="code-operator">^</span> key_bytes[j])</span>
+<span class="code-line">        c <span class="code-operator">=</span> (c <span class="code-operator">*</span> multiplier) <span class="code-operator">&</span> <span class="code-number">0xFFFFFFFF</span></span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GI&#7842;I TH&#205;CH</span>
+            <div class="translation-lines">
+              <p class="tl">H&#224;m nh&#7853;n data, h&#7857;ng s&#7889; b&#7855;t &#273;&#7847;u, v&#224; h&#7879; s&#7889; nh&#226;n</p>
+              <p class="tl">T&#7841;o m&#7843;ng r&#7895;ng cho k&#7871;t qu&#7843;</p>
+              <p class="tl">Gi&#7919; constant trong ph&#7841;m vi 32 bit</p>
+              <p class="tl">Nh&#7843;y 4 byte m&#7897;t l&#7847;n (x&#7917; l&#253; theo kh&#7889;i)</p>
+              <p class="tl">Chuy&#7875;n s&#7889; 32-bit th&#224;nh 4 byte nh&#7887; (little-endian)</p>
+              <p class="tl">L&#7845;y kh&#7889;i 4 byte t&#7915; data</p>
+              <p class="tl">XOR t&#7915;ng byte c&#7911;a chunk v&#7899;i key t&#432;&#417;ng &#7913;ng</p>
+              <p class="tl">(gi&#7889;ng d&#242;ng tr&#234;n — th&#7921;c hi&#7879;n XOR)</p>
+              <p class="tl"><strong>Key nh&#226;n d&#7847;n</strong>: constant * multiplier cho kh&#7889;i ti&#7871;p theo</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Comparison -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">So sánh 2 thuật toán</h2>
+
+        <div class="pattern-cards">
+          <div class="pattern-card" style="border-top-color: var(--color-actor-1)">
+            <div class="pattern-icon" style="background: var(--color-actor-1); color: white">3K</div>
+            <h4 class="pattern-title">Three-Key Running</h4>
+            <p class="pattern-desc"><strong>&#272;&#417;n v&#7883;:</strong> 1 byte/l&#7847;n<br><strong>Key:</strong> 3 key thay &#273;&#7893;i ph&#7909; thu&#7897;c l&#7851;n nhau<br><strong>&#431;u:</strong> Key ph&#7913;c t&#7841;p, kh&#243; b&#7867; pattern</p>
+          </div>
+          <div class="pattern-card" style="border-top-color: var(--color-actor-2)">
+            <div class="pattern-icon" style="background: var(--color-actor-2); color: white">M&#215;</div>
+            <h4 class="pattern-title">Multiplicative</h4>
+            <p class="pattern-desc"><strong>&#272;&#417;n v&#7883;:</strong> 4 byte/l&#7847;n<br><strong>Key:</strong> nh&#226;n d&#7847;n theo h&#7879; s&#7889;<br><strong>&#431;u:</strong> X&#7917; l&#253; nhanh, hi&#7879;u qu&#7843; v&#7899;i data l&#7899;n</p>
+          </div>
+        </div>
+
+        <p>DLL gốc dùng <strong>Three-Key trước, Multiplicative sau</strong> — 2 lớp XOR liên tiếp khiến việc reverse engineering trở nên khó khăn hơn nhiều.</p>
+      </section>
+
+      <!-- Screen 5: Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Ki&#7875;m tra hi&#7875;u bi&#7871;t</h2>
+
+        <div class="quiz-container" id="quiz-module3">
+          <div class="quiz-question-block"
+               data-correct="option-c"
+               data-explanation-right="V&#236; XOR &#273;&#7889;i x&#7913;ng: A XOR B XOR B = A. Ch&#7841;y c&#249;ng h&#224;m 2 l&#7847;n v&#7899;i c&#249;ng key s&#7869; tr&#7843; v&#7873; d&#7919; li&#7879;u g&#7889;c — kh&#244;ng c&#7847;n code ri&#234;ng cho decrypt."
+               data-explanation-wrong="&#272;&#225;p &#225;n li&#234;n quan &#273;&#7871;n t&#237;nh ch&#7845;t to&#225;n h&#7885;c c&#7911;a XOR: A XOR B XOR B = A.">
+            <h3 class="quiz-question">T&#7841;i sao native_xor_three_key kh&#244;ng c&#7847;n h&#224;m decrypt ri&#234;ng?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>V&#236; d&#7919; li&#7879;u &#273;&#227; &#273;&#432;&#7907;c n&#233;n tr&#432;&#7899;c</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>V&#236; d&#249;ng AES ph&#237;a sau</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>V&#236; XOR &#273;&#7889;i x&#7913;ng — ch&#7841;y 2 l&#7847;n tr&#7843; v&#7873; g&#7889;c</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="Multiplicative XOR x&#7917; l&#253; 4 byte m&#7895;i l&#7847;n (l&#7845;y chunk = data[i:i+4]), trong khi Three-Key x&#7917; l&#253; t&#7915;ng byte m&#7897;t."
+               data-explanation-wrong="Nh&#236;n k&#7929; v&#224;o v&#242;ng l&#7863;p: range(0, len(data), 4) ngh&#297;a l&#224; nh&#7843;y 4 b&#432;&#7899;c m&#7895;i l&#7847;n.">
+            <h3 class="quiz-question">Multiplicative XOR x&#7917; l&#253; bao nhi&#234;u byte m&#7895;i l&#7847;n?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>1 byte</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>4 byte (1 kh&#7889;i 32-bit)</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>16 byte (1 block AES)</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module3')">Ki&#7875;m tra</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module3')">L&#224;m l&#7841;i</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>

@@ -1,0 +1,249 @@
+<!-- Module 4: Encryption Pipeline — AES-256-CBC + Deflate -->
+<section class="module" id="module-4" style="background: var(--color-bg-warm)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">04</span>
+      <h1 class="module-title">M&#227; h&#243;a AES & N&#233;n d&#7919; li&#7879;u</h1>
+      <p class="module-subtitle">Pipeline mã hóa chính của Kazuar: Deflate compress → AES-256-CBC encrypt</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: Metaphor -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Nén rồi khóa — tại sao phải 2 bước?</h2>
+        <p>Tưởng tượng bạn gửi một va-li chứa tài liệu mật. Trước tiên bạn <strong>ép chân không</strong> tài liệu cho gọn (nén), rồi <strong>khóa va-li bằng ổ khóa số</strong> (mã hóa). Nếu khóa trước rồi nén — dữ liệu đã mã hóa trông như random, không nén được!</p>
+
+        <div class="flow-steps">
+          <div class="flow-step">
+            <div class="flow-step-num" style="background: var(--color-actor-5)">&#128196;</div>
+            <p>Plaintext g&#7889;c</p>
+          </div>
+          <div class="flow-arrow">&#8594;</div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="background: var(--color-actor-4)">&#128476;</div>
+            <p>Raw Deflate (n&#233;n)</p>
+          </div>
+          <div class="flow-arrow">&#8594;</div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="background: var(--color-actor-1)">&#128274;</div>
+            <p>AES-256-CBC (m&#227; h&#243;a)</p>
+          </div>
+          <div class="flow-arrow">&#8594;</div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="background: var(--color-actor-3)">&#128230;</div>
+            <p>Ciphertext</p>
+          </div>
+        </div>
+
+        <p>Trong C# gốc, pipeline này nằm trong class <code>GaldpadngiPoro</code> — tác giả POC đã demo nó trong repo của mình.</p>
+      </section>
+
+      <!-- Screen 2: Key Derivation -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">B&#432;&#7899;c 1: T&#7841;o Key v&#224; IV t&#7915; Seed</h2>
+        <p><span class="term" data-definition="Key Derivation là quá trình tạo key mã hóa từ một chuỗi đầu vào (seed/password). Dùng hàm hash để biến chuỗi bất kỳ thành key có độ dài cố định và trông random.">Key Derivation</span> biến seed (chuỗi mật khẩu) thành 2 thứ: <strong>Key</strong> (chìa khóa) và <strong>IV</strong> (giá trị khởi tạo).</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">CODE</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">derive_key</span>(seed: <span class="code-function">str</span>) -> <span class="code-function">bytes</span>:</span>
+<span class="code-line">    <span class="code-keyword">return</span> hashlib.<span class="code-function">sha256</span>(seed.encode(<span class="code-string">"utf-8"</span>)).digest()</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">derive_iv</span>(seed: <span class="code-function">str</span>) -> <span class="code-function">bytes</span>:</span>
+<span class="code-line">    <span class="code-keyword">return</span> hashlib.<span class="code-function">md5</span>(seed.encode(<span class="code-string">"utf-8"</span>)).digest()</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GI&#7842;I TH&#205;CH</span>
+            <div class="translation-lines">
+              <p class="tl"><strong>derive_key</strong>: ch&#7841;y SHA256 tr&#234;n seed &#8594; ra 32 byte key</p>
+              <p class="tl">SHA256 lu&#244;n cho ra &#273;&#250;ng 32 byte (256 bit) — v&#7915;a kh&#237;t cho AES-256</p>
+              <p class="tl">&nbsp;</p>
+              <p class="tl"><strong>derive_iv</strong>: ch&#7841;y MD5 tr&#234;n seed &#8594; ra 16 byte IV</p>
+              <p class="tl">MD5 lu&#244;n cho ra &#273;&#250;ng 16 byte (128 bit) — v&#7915;a kh&#237;t cho AES block size</p>
+            </div>
+          </div>
+        </div>
+
+        <p>Trong C# gốc: <code>WingmitDiokonem</code> = SHA256 key, <code>StcmbecconRssbjecti</code> = MD5 IV. Seed mặc định của Kazuar thật là <code>"2337973361"</code>.</p>
+      </section>
+
+      <!-- Screen 3: AES Pipeline -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">B&#432;&#7899;c 2: Pipeline encrypt & decrypt</h2>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">ENCRYPT</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">encrypt_payload</span>(plaintext, seed):</span>
+<span class="code-line">    compressed <span class="code-operator">=</span> zlib.compress(plaintext, level<span class="code-operator">=</span><span class="code-number">9</span>)[<span class="code-number">2</span>:<span class="code-number">-4</span>]</span>
+<span class="code-line">    <span class="code-keyword">return</span> aes_cbc_encrypt(compressed,</span>
+<span class="code-line">        derive_key(seed), derive_iv(seed))</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GI&#7842;I TH&#205;CH</span>
+            <div class="translation-lines">
+              <p class="tl">H&#224;m m&#227; h&#243;a payload: nh&#7853;n plaintext v&#224; seed</p>
+              <p class="tl"><strong>N&#233;n</strong>: zlib level 9 (m&#7841;nh nh&#7845;t), c&#7855;t [2:-4] &#273;&#7875; l&#7845;y Raw Deflate</p>
+              <p class="tl"><strong>M&#227; h&#243;a</strong>: AES-256-CBC v&#7899;i key v&#224; IV</p>
+              <p class="tl">t&#7915; seed</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">DECRYPT</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">decrypt_payload</span>(ciphertext, seed):</span>
+<span class="code-line">    compressed <span class="code-operator">=</span> aes_cbc_decrypt(ciphertext,</span>
+<span class="code-line">        derive_key(seed), derive_iv(seed))</span>
+<span class="code-line">    <span class="code-keyword">return</span> zlib.decompress(compressed, <span class="code-number">-15</span>)</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GI&#7842;I TH&#205;CH</span>
+            <div class="translation-lines">
+              <p class="tl">H&#224;m gi&#7843;i m&#227;: l&#224;m ng&#432;&#7907;c l&#7841;i encrypt</p>
+              <p class="tl"><strong>Gi&#7843;i m&#227;</strong>: AES decrypt ra d&#7919; li&#7879;u &#273;&#227; n&#233;n</p>
+              <p class="tl">(d&#249;ng c&#249;ng key v&#224; IV)</p>
+              <p class="tl"><strong>Gi&#7843;i n&#233;n</strong>: Raw Inflate (-15 = kh&#244;ng c&#243; header zlib)</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: AES Fallback Chain -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Chi tiết AES: Fallback thông minh</h2>
+        <p>File Python hỗ trợ <strong>3 cách</strong> chạy AES — tự động thử từ tốt nhất đến cơ bản nhất:</p>
+
+        <div class="step-cards stagger-children">
+          <div class="step-card animate-in">
+            <div class="step-num" style="background: var(--color-success)">1</div>
+            <div class="step-body">
+              <strong>pycryptodome (Crypto.Cipher.AES)</strong>
+              <p>Th&#432; vi&#7879;n crypto chuy&#234;n d&#7909;ng — nhanh v&#224; an to&#224;n nh&#7845;t</p>
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num" style="background: var(--color-actor-2)">2</div>
+            <div class="step-body">
+              <strong>cryptography (hazmat.primitives)</strong>
+              <p>Th&#432; vi&#7879;n thay th&#7871; — c&#361;ng an to&#224;n, kh&#225;c API</p>
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num" style="background: var(--color-error)">3</div>
+            <div class="step-body">
+              <strong>XOR Fallback (demo only)</strong>
+              <p>N&#7871;u kh&#244;ng c&#243; th&#432; vi&#7879;n n&#224;o — d&#249;ng XOR gi&#7843; l&#7853;p CBC. <strong>KH&#212;NG AN TO&#192;N</strong>, ch&#7881; &#273;&#7875; demo logic</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-warning">
+          <div class="callout-icon">&#9888;&#65039;</div>
+          <div class="callout-content">
+            <strong class="callout-title">XOR Fallback kh&#244;ng ph&#7843;i AES th&#7853;t!</strong>
+            <p>L&#7899;p fallback ch&#7881; XOR v&#7899;i 16 byte &#273;&#7847;u c&#7911;a key — &#273;&#7875; code ch&#7841;y &#273;&#432;&#7907;c khi kh&#244;ng c&#224;i th&#432; vi&#7879;n. Trong th&#7921;c t&#7871;, lu&#244;n c&#224;i pycryptodome ho&#7863;c cryptography.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 5: CBC Mode Explanation -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">CBC Mode — tại sao không dùng ECB?</h2>
+        <p><span class="term" data-definition="CBC (Cipher Block Chaining) là chế độ mã hóa mà mỗi block được XOR với block đã mã hóa trước đó trước khi encrypt. Nên dù 2 block có nội dung giống nhau, kết quả encrypt sẽ khác nhau. ECB thì mã hóa từng block độc lập — 2 block giống sẽ cho kết quả giống, lộ pattern.">CBC (Cipher Block Chaining)</span> là chế độ mà <strong>mỗi block phụ thuộc vào block trước</strong>. Block đầu tiên XOR với <span class="term" data-definition="IV (Initialization Vector) là giá trị khởi tạo cho block đầu tiên trong CBC mode. Vì block đầu không có block trước để XOR, IV đóng vai trò đó. IV không cần bí mật nhưng nên khác nhau mỗi lần.">IV</span>, block 2 XOR với ciphertext của block 1, và cứ thế.</p>
+
+        <div class="flow-animation" data-steps='[
+          {"highlight":"flow-actor-6","label":"Block 1: XOR plaintext voi IV, roi encrypt bang AES key"},
+          {"highlight":"flow-actor-7","label":"Block 2: XOR plaintext voi ciphertext cua Block 1, roi encrypt","packet":true,"from":"actor-6","to":"actor-7"},
+          {"highlight":"flow-actor-8","label":"Block 3: XOR voi ciphertext cua Block 2 — chuoi day chuyen tiep tuc","packet":true,"from":"actor-7","to":"actor-8"},
+          {"highlight":"flow-actor-8","label":"Ket qua: du 2 block giong nhau, ciphertext van khac nhau!"}
+        ]'>
+          <div class="flow-actors">
+            <div class="flow-actor" id="flow-actor-6">
+              <div class="flow-actor-icon" style="background: var(--color-actor-1); color: white; border-color: var(--color-actor-1)">B1</div>
+              <span>Block 1</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-7">
+              <div class="flow-actor-icon" style="background: var(--color-actor-2); color: white; border-color: var(--color-actor-2)">B2</div>
+              <span>Block 2</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-8">
+              <div class="flow-actor-icon" style="background: var(--color-actor-3); color: white; border-color: var(--color-actor-3)">B3</div>
+              <span>Block 3</span>
+            </div>
+          </div>
+          <div class="flow-packet" id="flow-packet"></div>
+          <div class="flow-step-label" id="flow-label">Nh&#7845;n "Next Step" &#273;&#7875; xem CBC ho&#7841;t &#273;&#7897;ng</div>
+          <div class="flow-controls">
+            <button class="btn flow-next-btn">Next Step</button>
+            <button class="btn flow-reset-btn">Xem l&#7841;i</button>
+            <span class="flow-progress"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 6: Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Ki&#7875;m tra hi&#7875;u bi&#7871;t</h2>
+
+        <div class="quiz-container" id="quiz-module4">
+          <div class="quiz-question-block"
+               data-correct="option-a"
+               data-explanation-right="N&#233;n tr&#432;&#7899;c r&#7891;i m&#227; h&#243;a v&#236; d&#7919; li&#7879;u &#273;&#227; m&#227; h&#243;a tr&#244;ng nh&#432; random — kh&#244;ng c&#242;n pattern &#273;&#7875; n&#233;n &#273;&#432;&#7907;c. N&#233;n plaintext c&#242;n nhi&#7873;u pattern s&#7869; hi&#7879;u qu&#7843; h&#417;n r&#7845;t nhi&#7873;u."
+               data-explanation-wrong="Th&#7913; t&#7921; r&#7845;t quan tr&#7885;ng: data &#273;&#227; m&#227; h&#243;a kh&#244;ng c&#242;n pattern &#273;&#7875; n&#233;n.">
+            <h3 class="quiz-question">T&#7841;i sao encrypt_payload n&#233;n tr&#432;&#7899;c r&#7891;i m&#7899;i m&#227; h&#243;a?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>V&#236; d&#7919; li&#7879;u &#273;&#227; m&#227; h&#243;a kh&#244;ng n&#233;n &#273;&#432;&#7907;c (tr&#244;ng nh&#432; random)</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>V&#236; AES ch&#7881; m&#227; h&#243;a &#273;&#432;&#7907;c data nh&#7887;</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>V&#236; zlib y&#234;u c&#7847;u nh&#432; v&#7853;y</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="zlib.compress t&#7841;o ra format zlib (header 2 byte + data + checksum 4 byte). C&#7855;t [2:-4] l&#7845;y ph&#7847;n Raw Deflate thu&#7847;n t&#250;y — &#273;&#250;ng nh&#432; Kazuar g&#7889;c d&#249;ng."
+               data-explanation-wrong="[2:-4] c&#7855;t 2 byte &#273;&#7847;u (zlib header) v&#224; 4 byte cu&#7889;i (checksum).">
+            <h3 class="quiz-question">[2:-4] trong <code>zlib.compress(...)[2:-4]</code> l&#224;m g&#236;?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>L&#7845;y 2 byte &#273;&#7847;u v&#224; 4 byte cu&#7889;i</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>C&#7855;t b&#7887; 2 byte header v&#224; 4 byte checksum &#273;&#7875; l&#7845;y Raw Deflate</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>L&#7845;y t&#7915; byte th&#7913; 2 &#273;&#7871;n byte th&#7913; 4</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module4')">Ki&#7875;m tra</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module4')">L&#224;m l&#7841;i</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>
