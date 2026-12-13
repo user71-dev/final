@@ -1,602 +1,602 @@
-# KAZUAR V3 LOADER — GIAI THICH CHI TIET CHO NGUOI MOI
+# KAZUAR V3 LOADER — GIẢI THÍCH CHI TIẾT CHO NGƯỜI MỚI
 
-> **Tai lieu nay giai thich toan bo co che cua Kazuar v3 Loader theo cach don gian nhat**
-> **co the, danh cho nguoi chua co nen tang ve low-level programming.**
+> **Tài liệu này giải thích toàn bộ cơ chế của Kazuar v3 Loader theo cách đơn giản nhất**
+> **có thể, dành cho người chưa có nền tảng về low-level programming.**
 >
-> Nguon goc: Bai viet cua Dominik Reichel (r136a1.dev)
-> POC cua tac gia: https://github.com/TheEnergyStory/
+> Nguồn gốc: Bài viết của Dominik Reichel (r136a1.dev)
+> POC của tác giả: https://github.com/TheEnergyStory/
 
 ---
 
-## MUC LUC
+## MỤC LỤC
 
-1. [Buc tranh toan canh — Chuoi tan cong la gi?](#1-buc-tranh-toan-canh)
-2. [Stage 0: VBScript — "Nguoi dua thu"](#2-stage-0-vbscript)
-3. [Stage 1: Native Loader — "Ke dot nhap"](#3-stage-1-native-loader)
-4. [COM Abuse — "Muon tay nguoi khac lam viec ban"](#4-com-abuse)
-5. [Evasion Techniques — "Nghe thuat tang hinh"](#5-evasion-techniques)
-6. [Stage 2: .NET COM Assembly — "Cau noi"](#6-stage-2-net-com-assembly)
-7. [Stage 3: Kazuar Payloads — "Vu khi chinh"](#7-stage-3-kazuar-payloads)
-8. [POC cua tac gia](#8-poc-cua-tac-gia)
-9. [Tong ket va so do](#9-tong-ket)
+1. [Bức tranh toàn cảnh — Chuỗi tấn công là gì?](#1-bức-tranh-toàn-cảnh)
+2. [Stage 0: VBScript — "Người đưa thư"](#2-stage-0-vbscript)
+3. [Stage 1: Native Loader — "Kẻ đột nhập"](#3-stage-1-native-loader)
+4. [COM Abuse — "Mượn tay người khác làm việc bẩn"](#4-com-abuse)
+5. [Evasion Techniques — "Nghệ thuật tàng hình"](#5-evasion-techniques)
+6. [Stage 2: .NET COM Assembly — "Cầu nối"](#6-stage-2-net-com-assembly)
+7. [Stage 3: Kazuar Payloads — "Vũ khí chính"](#7-stage-3-kazuar-payloads)
+8. [POC của tác giả](#8-poc-của-tác-giả)
+9. [Tổng kết và sơ đồ](#9-tổng-kết)
 
 ---
 
-## 1. BUC TRANH TOAN CANH
+## 1. BỨC TRANH TOÀN CẢNH
 
-### Kazuar v3 la gi?
+### Kazuar v3 là gì?
 
-Hay tuong tuong ban la ten trom. Ban khong the chi don gian la pha cua va chay vao nha —
-camera an ninh, bao dong, hang xom se phat hien ngay. Thay vao do, ban can:
+Hãy tưởng tượng bạn là tên trộm. Bạn không thể chỉ đơn giản là phá cửa và chạy vào nhà —
+camera an ninh, báo động, hàng xóm sẽ phát hiện ngay. Thay vào đó, bạn cần:
 
-1. **Nguoi ben trong** mo cua cho (VBScript)
-2. **Nguoi dong gia nhan vien HP** di vao toa nha (DLL Sideloading)
-3. **Lam cho camera nhin nham huong** (Evasion — tat ETW/AMSI)
-4. **Nho nguoi khac lam viec ho** (COM Abuse — dung wmiprvse, explorer, dllhost)
-5. **Van chuyen hang hoa** qua cua sau da chuan bi san (C2 qua WordPress)
+1. **Người bên trong** mở cửa cho (VBScript)
+2. **Người đóng giả nhân viên HP** đi vào tòa nhà (DLL Sideloading)
+3. **Làm cho camera nhìn nhầm hướng** (Evasion — tắt ETW/AMSI)
+4. **Nhờ người khác làm việc hộ** (COM Abuse — dùng wmiprvse, explorer, dllhost)
+5. **Vận chuyển hàng hóa** qua cửa sau đã chuẩn bị sẵn (C2 qua WordPress)
 
-Kazuar v3 Loader lam dung tat ca nhung dieu tren, trong the gioi so.
+Kazuar v3 Loader làm đúng tất cả những điều trên, trong thế giới số.
 
-### So do tong quan
+### Sơ đồ tổng quan
 
 ```
  Nạn nhân chạy VBScript
        |
        v
  [Stage 0] 8RWRLT.vbs (VBScript)
-       |  - Tao thu muc gia HP
-       |  - Tai 5 file tu C2 server
-       |  - Tao persistence (tu khoi dong)
+       |  - Tạo thư mục giả HP
+       |  - Tải 5 file từ C2 server
+       |  - Tạo persistence (tự khởi động)
        v
  [Stage 1] hpbprndi.exe → load hpbprndiLOC.dll (Native Loader)
-       |  - Freeze tat ca thread khac
-       |  - Bypass ETW va AMSI (patchless!)
+       |  - Freeze tất cả thread khác
+       |  - Bypass ETW và AMSI (patchless!)
        |  - Hook LoadLibrary return address
-       |  - Dung COM de lam moi thu gian tiep
+       |  - Dùng COM để làm mọi thứ gián tiếp
        v
  [Stage 2] dllhost.exe → jtjdypzmb.yqg (.NET COM Assembly)
-       |  - Bypass ETW/AMSI lan 2
-       |  - Giai ma 3 payload bang AES
-       |  - Load vao bo nho (khong ghi file)
+       |  - Bypass ETW/AMSI lần 2
+       |  - Giải mã 3 payload bằng AES
+       |  - Load vào bộ nhớ (không ghi file)
        v
- [Stage 3] KERNEL + WORKER + BRIDGE (trong bo nho)
-       |  - KERNEL: dieu phoi, keylog, cau hinh
-       |  - WORKER: theo doi antivirus
-       |  - BRIDGE: lien lac voi C2
+ [Stage 3] KERNEL + WORKER + BRIDGE (trong bộ nhớ)
+       |  - KERNEL: điều phối, keylog, cấu hình
+       |  - WORKER: theo dõi antivirus
+       |  - BRIDGE: liên lạc với C2
        v
- [C2] WordPress bi hack ← Hacker dieu khien tu xa
+ [C2] WordPress bị hack ← Hacker điều khiển từ xa
 ```
 
 ---
 
-## 2. STAGE 0: VBSCRIPT — "NGUOI DUA THU"
+## 2. STAGE 0: VBSCRIPT — "NGƯỜI ĐƯA THƯ"
 
-### VBScript la gi?
+### VBScript là gì?
 
-VBScript la ngon ngu script co san tren moi may Windows (tu Windows 98!).
-No co the chay truc tiep ma khong can cai dat gi them.
-Giong nhu viec ban co the mo Notepad tren bat ky may Windows nao —
-VBScript cung "co san" nhu vay.
+VBScript là ngôn ngữ script có sẵn trên mọi máy Windows (từ Windows 98!).
+Nó có thể chạy trực tiếp mà không cần cài đặt gì thêm.
+Giống như việc bạn có thể mở Notepad trên bất kỳ máy Windows nào —
+VBScript cũng "có sẵn" như vậy.
 
-### No lam gi?
+### Nó làm gì?
 
-**Buoc 1: Tao thu muc gia mao HP**
+**Bước 1: Tạo thư mục giả mạo HP**
 
 ```
 %LOCALAPPDATA%\Programs\HP\Printer\Driver
 ```
 
-Tai sao lai gia mao HP? Vi khi nguoi dung hoac IT admin nhin vao,
-ho se nghi: "A, day la driver may in HP, binh thuong." va bo qua.
+Tại sao lại giả mạo HP? Vì khi người dùng hoặc IT admin nhìn vào,
+họ sẽ nghĩ: "À, đây là driver máy in HP, bình thường." và bỏ qua.
 
-**Buoc 2: Tai 5 file tu server hacker**
+**Bước 2: Tải 5 file từ server hacker**
 
-Script dung 2 cong cu co san cua Windows:
-- `WinHttp.WinHttpRequest.5.1` — de tai file (giong nhu trinh duyet)
-- `ADODB.Stream` — de ghi file ra o cung (ghi kieu binary)
+Script dùng 2 công cụ có sẵn của Windows:
+- `WinHttp.WinHttpRequest.5.1` — để tải file (giống như trình duyệt)
+- `ADODB.Stream` — để ghi file ra ổ cứng (ghi kiểu binary)
 
-Tai sao khong dung cach thuong (nhu `wget` hay `curl`)?
-Vi ADODB.Stream la COM object — mot so phan mem bao mat khong giam sat no.
+Tại sao không dùng cách thường (như `wget` hay `curl`)?
+Vì ADODB.Stream là COM object — một số phần mềm bảo mật không giám sát nó.
 
-5 file duoc tai ve:
+5 file được tải về:
 
-| File | La gi? |
+| File | Là gì? |
 |------|--------|
-| `hpbprndi.exe` | File HP **that**, co chu ky so hop le |
-| `hpbprndiLOC.dll` | File **doc hai**, gia lam DLL ngon ngu cua HP |
-| `jayb.dadk` | Payload KERNEL (da ma hoa) |
-| `kgjlj.sil` | Payload WORKER (da ma hoa) |
-| `pkrfsu.ldy` | Payload BRIDGE (da ma hoa) |
+| `hpbprndi.exe` | File HP **thật**, có chữ ký số hợp lệ |
+| `hpbprndiLOC.dll` | File **độc hại**, giả làm DLL ngôn ngữ của HP |
+| `jayb.dadk` | Payload KERNEL (đã mã hóa) |
+| `kgjlj.sil` | Payload WORKER (đã mã hóa) |
+| `pkrfsu.ldy` | Payload BRIDGE (đã mã hóa) |
 
-**Buoc 3: Tu dong chay moi lan bat may**
+**Bước 3: Tự động chạy mỗi lần bật máy**
 
-Ghi vao Registry:
+Ghi vào Registry:
 ```
 HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
-Ten: "Hewlett Packard Drivers"
-Gia tri: duong dan den hpbprndi.exe
+Tên: "Hewlett Packard Drivers"
+Giá trị: đường dẫn đến hpbprndi.exe
 ```
 
-Moi lan ban dang nhap Windows → Windows tu dong chay `hpbprndi.exe`
-→ kich hoat malware.
+Mỗi lần bạn đăng nhập Windows → Windows tự động chạy `hpbprndi.exe`
+→ kích hoạt malware.
 
-**Buoc 4: Thu thap thong tin may**
+**Bước 4: Thu thập thông tin máy**
 
-Script thu thap: ten may, ten user, domain, danh sach cac chuong trinh dang chay...
-Gui ve server hacker qua HTTPS.
+Script thu thập: tên máy, tên user, domain, danh sách các chương trình đang chạy...
+Gửi về server hacker qua HTTPS.
 
-### Vi sao VBScript hieu qua?
+### Vì sao VBScript hiệu quả?
 
-- Co san tren MOI may Windows (khong can cai dat)
-- Khong bi danh dau la "nguy hiem" nhu .exe
-- Co the goi truc tiep COM objects (nen tang cho toan bo chuoi tan cong)
+- Có sẵn trên MỌI máy Windows (không cần cài đặt)
+- Không bị đánh dấu là "nguy hiểm" như .exe
+- Có thể gọi trực tiếp COM objects (nền tảng cho toàn bộ chuỗi tấn công)
 
 ---
 
-## 3. STAGE 1: NATIVE LOADER — "KE DOT NHAP"
+## 3. STAGE 1: NATIVE LOADER — "KẺ ĐỘT NHẬP"
 
-### 3.1 DLL Sideloading — Gi?
+### 3.1 DLL Sideloading — Gì?
 
-**Van de can hieu truoc**: Khi mot chuong trinh `.exe` can dung chuc nang tu file `.dll`,
-no "tim" file DLL theo thu tu:
+**Vấn đề cần hiểu trước**: Khi một chương trình `.exe` cần dùng chức năng từ file `.dll`,
+nó "tìm" file DLL theo thứ tự:
 
-1. Thu muc chua file .exe ← **TIM O DAY TRUOC**
-2. Thu muc System32
-3. Thu muc Windows
-4. Cac thu muc trong PATH
+1. Thư mục chứa file .exe ← **TÌM Ở ĐÂY TRƯỚC**
+2. Thư mục System32
+3. Thư mục Windows
+4. Các thư mục trong PATH
 
-**Chieu tro**: Hacker dat file DLL doc hai **cung ten** voi DLL ma chuong trinh HP can,
-trong **cung thu muc** voi file .exe HP.
+**Chiêu trò**: Hacker đặt file DLL độc hại **cùng tên** với DLL mà chương trình HP cần,
+trong **cùng thư mục** với file .exe HP.
 
 ```
-Thu muc Driver/
-  ├── hpbprndi.exe      ← File HP THAT (co chu ky so)
-  └── hpbprndiLOC.dll   ← File DOC HAI (gia lam DLL ngon ngu)
+Thư mục Driver/
+  ├── hpbprndi.exe      ← File HP THẬT (có chữ ký số)
+  └── hpbprndiLOC.dll   ← File ĐỘC HẠI (giả làm DLL ngôn ngữ)
 ```
 
-Khi `hpbprndi.exe` chay → no tu dong tim `hpbprndiLOC.dll` → load file doc hai.
+Khi `hpbprndi.exe` chạy → nó tự động tìm `hpbprndiLOC.dll` → load file độc hại.
 
-**Tai sao hieu qua?**
-- File .exe co CHU KY SO cua HP → phan mem bao mat tin tuong
-- Viec load DLL la hanh vi BINH THUONG cua MFC applications
-- Ten DLL tuan theo quy tac chuan (`*LOC.dll` = satellite DLL cho ngon ngu)
+**Tại sao hiệu quả?**
+- File .exe có CHỮ KÝ SỐ của HP → phần mềm bảo mật tin tưởng
+- Việc load DLL là hành vi BÌNH THƯỜNG của MFC applications
+- Tên DLL tuân theo quy tắc chuẩn (`*LOC.dll` = satellite DLL cho ngôn ngữ)
 
-### 3.2 Obfuscation — Lam roi code
+### 3.2 Obfuscation — Làm rối code
 
-Khi nha phan tich mo file DLL trong IDA Pro de doc code, ho se gap:
+Khi nhà phân tích mở file DLL trong IDA Pro để đọc code, họ sẽ gặp:
 
-#### a) Fake API calls (Goi API gia)
+#### a) Fake API calls (Gọi API giả)
 
 ```c
-// Code thuc te trong loader:
-result = GetSystemMetrics(0);     // Goi API Windows that
-// ... nhung KHONG BAO GIO dung ket qua!
+// Code thực tế trong loader:
+result = GetSystemMetrics(0);     // Gọi API Windows thật
+// ... nhưng KHÔNG BAO GIỜ dùng kết quả!
 ```
 
-Muc dich: Lam cho cong cu phan tich nghi rang API nay quan trong,
-mat thoi gian dieu tra.
+Mục đích: Làm cho công cụ phân tích nghĩ rằng API này quan trọng,
+mất thời gian điều tra.
 
-#### b) Junk code (Code rac)
+#### b) Junk code (Code rác)
 
 ```c
-if (some_variable > 12345) {    // Dieu kien LUON DUNG hoac LUON SAI
+if (some_variable > 12345) {    // Điều kiện LUÔN ĐÚNG hoặc LUÔN SAI
     for (int i = 0; i < 100; i++) {
-        x = x * 3 + 7;         // Tinh toan VO NGHIA
+        x = x * 3 + 7;         // Tính toán VÔ NGHĨA
     }
 }
 ```
 
-Code nay chay nhung KHONG LAM GI. No chi de lam cho file lon hon,
-kho doc hon, va mat nhieu thoi gian phan tich hon.
+Code này chạy nhưng KHÔNG LÀM GÌ. Nó chỉ để làm cho file lớn hơn,
+khó đọc hơn, và mất nhiều thời gian phân tích hơn.
 
-#### c) Ma hoa chuoi XOR
+#### c) Mã hóa chuỗi XOR
 
-Moi ten API (nhu "CreateFile", "WriteFile"...) deu bi ma hoa.
-Thay vi viet:
+Mọi tên API (như "CreateFile", "WriteFile"...) đều bị mã hóa.
+Thay vì viết:
 ```c
 GetProcAddress(module, "AmsiScanBuffer");
 ```
 
-Malware viet:
+Malware viết:
 ```c
-char encrypted[] = {0x12, 0x9A, 0x3F, ...};  // "AmsiScanBuffer" da ma hoa
-decrypt(encrypted, key);                        // Giai ma tai runtime
-GetProcAddress(module, encrypted);              // Roi moi dung
+char encrypted[] = {0x12, 0x9A, 0x3F, ...};  // "AmsiScanBuffer" đã mã hóa
+decrypt(encrypted, key);                        // Giải mã tại runtime
+GetProcAddress(module, encrypted);              // Rồi mới dùng
 ```
 
-→ Khi antivirus quet file, no KHONG THAY ten "AmsiScanBuffer" dau ca.
-Chi khi code chay thi ten moi xuat hien.
+→ Khi antivirus quét file, nó KHÔNG THẤY tên "AmsiScanBuffer" đâu cả.
+Chỉ khi code chạy thì tên mới xuất hiện.
 
-#### d) Nested callbacks — Nhay lung tung
+#### d) Nested callbacks — Nhảy lung tung
 
-Thay vi goi code A → B → C theo thu tu binh thuong:
-
-```
-DllMain goi EnumWindows(callback_A)
-  callback_A goi EnumSystemCodePagesW(callback_B)
-    callback_B goi EnumResourceTypesW(callback_C)
-      callback_C goi EnumDesktopsW(callback_D)
-        callback_D → code that su
-```
-
-Code nhay qua nhieu tang callback, lam cho cong cu phan tich
-khong the ve duoc "ban do" dung cua luong thuc thi.
-
-### 3.3 Thread Suspension — Dong bang moi thu
-
-**Giai thich don gian**:
-
-Mot chuong trinh co the chay nhieu "luong" (thread) cung luc —
-giong nhu nhieu nguoi lam viec song song.
-
-Malware **tam dung TAT CA cac thread khac** trong chuong trinh,
-chi de thread cua minh chay.
-
-Tai sao? Vi:
-- Neu co thread nao cua phan mem bao mat dang giam sat → no bi dung
-- Khong ai can tro khi malware thay doi bo nho va dang ky
-
-**Cach lam**:
+Thay vì gọi code A → B → C theo thứ tự bình thường:
 
 ```
-1. Liet ke tat ca thread trong process (CreateToolhelp32Snapshot)
-2. Voi moi thread (tru thread hien tai):
-   → Mo thread (OpenThread)
-   → Tam dung no (SuspendThread)
+DllMain gọi EnumWindows(callback_A)
+  callback_A gọi EnumSystemCodePagesW(callback_B)
+    callback_B gọi EnumResourceTypesW(callback_C)
+      callback_C gọi EnumDesktopsW(callback_D)
+        callback_D → code thật sự
 ```
 
-### 3.4 Control Flow Redirection — Chieu tro thong minh nhat
+Code nhảy qua nhiều tầng callback, làm cho công cụ phân tích
+không thể vẽ được "bản đồ" đúng của luồng thực thi.
 
-**Day la ky thuat sang tao nhat cua Kazuar v3.**
+### 3.3 Thread Suspension — Đóng băng mọi thứ
 
-> POC cua tac gia: https://github.com/TheEnergyStory/LoadLibraryControlFlowRedirection
+**Giải thích đơn giản**:
 
-**Giai thich don gian bang vi du doi thuc:**
+Một chương trình có thể chạy nhiều "luồng" (thread) cùng lúc —
+giống như nhiều người làm việc song song.
 
-Tuong tuong ban goi dien pizza:
-1. Ban goi → nha hang (LoadLibraryA)
-2. Nha hang chuyen cho bep (LoadLibraryExA)
-3. Bep lam xong pizza (LoadLibraryExW)
-4. Pizza duoc tra ve cho ban qua nha hang
+Malware **tạm dừng TẤT CẢ các thread khác** trong chương trình,
+chỉ để thread của mình chạy.
 
-**Chieu tro**: Hacker chen vao buoc 4 — khi pizza "tra ve" qua nha hang,
-no khong tra cho ban ma **re vao phong khac** (code doc hai) truoc,
-roi moi tra cho ban binh thuong.
+Tại sao? Vì:
+- Nếu có thread nào của phần mềm bảo mật đang giám sát → nó bị dừng
+- Không ai cản trở khi malware thay đổi bộ nhớ và đăng ký
 
-**Chi tiet ky thuat:**
+**Cách làm**:
 
 ```
-Stack khi LoadLibraryExW dang chay:
+1. Liệt kê tất cả thread trong process (CreateToolhelp32Snapshot)
+2. Với mỗi thread (trừ thread hiện tại):
+   → Mở thread (OpenThread)
+   → Tạm dừng nó (SuspendThread)
+```
 
-[LoadLibraryExW]  ← Dang chay
-[LoadLibraryExA]  ← Se return ve day
-[LoadLibraryA]    ← Se return ve day
-[DllMain]         ← Se return ve day
+### 3.4 Control Flow Redirection — Chiêu trò thông minh nhất
+
+**Đây là kỹ thuật sáng tạo nhất của Kazuar v3.**
+
+> POC của tác giả: https://github.com/TheEnergyStory/LoadLibraryControlFlowRedirection
+
+**Giải thích đơn giản bằng ví dụ đời thực:**
+
+Tưởng tượng bạn gọi điện pizza:
+1. Bạn gọi → nhà hàng (LoadLibraryA)
+2. Nhà hàng chuyển cho bếp (LoadLibraryExA)
+3. Bếp làm xong pizza (LoadLibraryExW)
+4. Pizza được trả về cho bạn qua nhà hàng
+
+**Chiêu trò**: Hacker chen vào bước 4 — khi pizza "trả về" qua nhà hàng,
+nó không trả cho bạn mà **rẽ vào phòng khác** (code độc hại) trước,
+rồi mới trả cho bạn bình thường.
+
+**Chi tiết kỹ thuật:**
+
+```
+Stack khi LoadLibraryExW đang chạy:
+
+[LoadLibraryExW]  ← Đang chạy
+[LoadLibraryExA]  ← Sẽ return về đây
+[LoadLibraryA]    ← Sẽ return về đây
+[DllMain]         ← Sẽ return về đây
 
 Hacker:
-1. Tim vi tri "return address" cua LoadLibraryExA tren stack
-2. Luu byte goc tai vi tri do
-3. Ghi de bang lenh CALL den code doc hai
-4. Khi LoadLibraryExW xong → return → nhay vao code doc hai
-5. Code doc hai chay xong → khoi phuc byte goc → moi thu binh thuong
+1. Tìm vị trí "return address" của LoadLibraryExA trên stack
+2. Lưu byte gốc tại vị trí đó
+3. Ghi đè bằng lệnh CALL đến code độc hại
+4. Khi LoadLibraryExW xong → return → nhảy vào code độc hại
+5. Code độc hại chạy xong → khôi phục byte gốc → mọi thứ bình thường
 ```
 
-**Tai sao kho phat hien?**
-Vi sau khi hook chay xong, no **TU DON DEP** — khoi phuc byte goc.
-Neu ban kiem tra bo nho sau do, moi thu trong binh thuong.
-Khong co dau vet nao con lai.
+**Tại sao khó phát hiện?**
+Vì sau khi hook chạy xong, nó **TỰ DỌN DẸP** — khôi phục byte gốc.
+Nếu bạn kiểm tra bộ nhớ sau đó, mọi thứ trông bình thường.
+Không có dấu vết nào còn lại.
 
 ---
 
-## 4. COM ABUSE — "MUON TAY NGUOI KHAC LAM VIEC BAN"
+## 4. COM ABUSE — "MƯỢN TAY NGƯỜI KHÁC LÀM VIỆC BẨN"
 
-### COM la gi? (Giai thich sieu don gian)
+### COM là gì? (Giải thích siêu đơn giản)
 
-COM (Component Object Model) giong nhu **dich vu giao hang**.
+COM (Component Object Model) giống như **dịch vụ giao hàng**.
 
-- Ban muon gui thu → ban den buu dien (COM object "Mail")
-- Ban muon doc Excel → ban goi Excel COM object
-- Ban muon ghi file → ban dung ADODB.Stream
+- Bạn muốn gửi thư → bạn đến bưu điện (COM object "Mail")
+- Bạn muốn đọc Excel → bạn gọi Excel COM object
+- Bạn muốn ghi file → bạn dùng ADODB.Stream
 
-Moi "dich vu" co mot **ma so duy nhat** goi la CLSID (giong so CMND).
-Windows tim CLSID trong Registry de biet load chuong trinh nao.
+Mỗi "dịch vụ" có một **mã số duy nhất** gọi là CLSID (giống số CMND).
+Windows tìm CLSID trong Registry để biết load chương trình nào.
 
-**Thu tu tim kiem**:
-1. HKCU (registry cua USER) ← **TIM TRUOC**
-2. HKLM/HKCR (registry cua MAY) ← Tim sau
+**Thứ tự tìm kiếm**:
+1. HKCU (registry của USER) ← **TÌM TRƯỚC**
+2. HKLM/HKCR (registry của MÁY) ← Tìm sau
 
-### Kazuar lam dung COM nhu the nao?
+### Kazuar lạm dụng COM như thế nào?
 
-#### Buoc 1: "Nhan ban" ADODB.Stream
+#### Bước 1: "Nhân bản" ADODB.Stream
 
-Malware **copy** dang ky COM cua ADODB.Stream tu HKCR (may) sang HKCU (user).
+Malware **copy** đăng ký COM của ADODB.Stream từ HKCR (máy) sang HKCU (user).
 
-Tai sao? Vi EDR (phan mem bao mat) thuong giam sat HKCR/HKLM (toan may).
-HKCU it bi giam sat hon. Va vi Windows tim HKCU truoc, ban copy ADODB.Stream
-se duoc dung thay vi ban goc.
+Tại sao? Vì EDR (phần mềm bảo mật) thường giám sát HKCR/HKLM (toàn máy).
+HKCU ít bị giám sát hơn. Và vì Windows tìm HKCU trước, bản copy ADODB.Stream
+sẽ được dùng thay vì bản gốc.
 
-#### Buoc 2: Dung WMI de ghi Registry
+#### Bước 2: Dùng WMI để ghi Registry
 
-**Van de**: Neu malware truc tiep ghi Registry, EDR se ghi nhan:
+**Vấn đề**: Nếu malware trực tiếp ghi Registry, EDR sẽ ghi nhận:
 ```
-Process: malware.dll → ghi Registry → CANH BAO!
-```
-
-**Giai phap**: Dung WMI (Windows Management Instrumentation):
-
-```
-Malware → goi WMI → wmiprvse.exe ghi Registry
+Process: malware.dll → ghi Registry → CẢNH BÁO!
 ```
 
-Khi EDR kiem tra log:
-```
-Process: wmiprvse.exe → ghi Registry → "A, day la Windows WMI, binh thuong."
-```
-
-WMI la cong cu quan ly he thong cua Windows, nen hanh vi cua `wmiprvse.exe`
-ghi Registry la **hoan toan binh thuong** trong mat EDR.
-
-#### Buoc 3: Tao folder bang explorer.exe
-
-Thay vi tu tao folder (se bi EDR ghi nhan), malware:
+**Giải pháp**: Dùng WMI (Windows Management Instrumentation):
 
 ```
-Malware → goi CLSID_ShellWindows → explorer.exe tao folder
+Malware → gọi WMI → wmiprvse.exe ghi Registry
 ```
 
-EDR thay: `explorer.exe` tao folder → **binh thuong 100%**.
-
-#### Buoc 4: Ghi file bang ADODB.Stream
-
-Thay vi dung `CreateFile` / `WriteFile` (bi EDR hook):
-
+Khi EDR kiểm tra log:
 ```
-Malware → tao ADODB.Stream → Open → Write → SaveToFile → Close
+Process: wmiprvse.exe → ghi Registry → "À, đây là Windows WMI, bình thường."
 ```
 
-ADODB.Stream la COM object, khong di qua cac API file thong thuong
-ma EDR dang giam sat.
+WMI là công cụ quản lý hệ thống của Windows, nên hành vi của `wmiprvse.exe`
+ghi Registry là **hoàn toàn bình thường** trong mắt EDR.
 
-#### Buoc 5: Dang ky COM class cho .NET assembly
+#### Bước 3: Tạo folder bằng explorer.exe
 
-Malware tao 3 CLSID entries trong Registry, tro den:
-- `mscoree.dll` — file CLR runtime (trinh chay .NET) cua WINDOWS
-- `jtjdypzmb.yqg` — file .NET assembly DOC HAI
+Thay vì tự tạo folder (sẽ bị EDR ghi nhận), malware:
 
-Khi Windows load COM object nay → `mscoree.dll` load file .NET doc hai
-→ chay trong `dllhost.exe` (COM surrogate).
+```
+Malware → gọi CLSID_ShellWindows → explorer.exe tạo folder
+```
 
-#### Buoc 6: Kich hoat — Moi thu chay trong dllhost.exe
+EDR thấy: `explorer.exe` tạo folder → **bình thường 100%**.
+
+#### Bước 4: Ghi file bằng ADODB.Stream
+
+Thay vì dùng `CreateFile` / `WriteFile` (bị EDR hook):
+
+```
+Malware → tạo ADODB.Stream → Open → Write → SaveToFile → Close
+```
+
+ADODB.Stream là COM object, không đi qua các API file thông thường
+mà EDR đang giám sát.
+
+#### Bước 5: Đăng ký COM class cho .NET assembly
+
+Malware tạo 3 CLSID entries trong Registry, trỏ đến:
+- `mscoree.dll` — file CLR runtime (trình chạy .NET) của WINDOWS
+- `jtjdypzmb.yqg` — file .NET assembly ĐỘC HẠI
+
+Khi Windows load COM object này → `mscoree.dll` load file .NET độc hại
+→ chạy trong `dllhost.exe` (COM surrogate).
+
+#### Bước 6: Kích hoạt — Mọi thứ chạy trong dllhost.exe
 
 ```
 CoCreateInstance(CLSID)
-  → Windows tim Registry
-  → Thay InprocServer32 = mscoree.dll
-  → mscoree.dll khoi dong CLR (.NET runtime)
+  → Windows tìm Registry
+  → Thấy InprocServer32 = mscoree.dll
+  → mscoree.dll khởi động CLR (.NET runtime)
   → CLR load jtjdypzmb.yqg
-  → Code doc hai chay trong dllhost.exe
+  → Code độc hại chạy trong dllhost.exe
 ```
 
-**Ket qua tong hop — Attribution Misdirection:**
+**Kết quả tổng hợp — Attribution Misdirection:**
 
-| Viec lam          | Ai lam (theo EDR) | That ra ai lam |
+| Việc làm          | Ai làm (theo EDR) | Thật ra ai làm |
 |-------------------|-------------------|----------------|
 | Ghi Registry      | wmiprvse.exe      | Malware (qua WMI) |
-| Tao folder        | explorer.exe      | Malware (qua Shell COM) |
-| Ghi file          | (khong thay)      | Malware (qua ADODB.Stream) |
-| Chay .NET payload | dllhost.exe       | Malware (qua COM surrogate) |
+| Tạo folder        | explorer.exe      | Malware (qua Shell COM) |
+| Ghi file          | (không thấy)      | Malware (qua ADODB.Stream) |
+| Chạy .NET payload | dllhost.exe       | Malware (qua COM surrogate) |
 
-→ Khong co tien trinh nao "dang ngo" trong mat EDR!
+→ Không có tiến trình nào "đáng ngờ" trong mắt EDR!
 
-> POC tao folder qua COM Shell:
+> POC tạo folder qua COM Shell:
 > https://github.com/TheEnergyStory/ShellWindowComFolderCreate
 
 ---
 
-## 5. EVASION TECHNIQUES — "NGHE THUAT TANG HINH"
+## 5. EVASION TECHNIQUES — "NGHỆ THUẬT TÀNG HÌNH"
 
-### 5.1 ETW la gi? Tai sao can tat?
+### 5.1 ETW là gì? Tại sao cần tắt?
 
-**ETW (Event Tracing for Windows)** giong nhu **he thong camera an ninh** cua Windows.
+**ETW (Event Tracing for Windows)** giống như **hệ thống camera an ninh** của Windows.
 
-Moi hoat dong quan trong deu duoc ghi lai:
+Mọi hoạt động quan trọng đều được ghi lại:
 - Load DLL → ghi
-- Tao process → ghi
-- Ket noi mang → ghi
+- Tạo process → ghi
+- Kết nối mạng → ghi
 - Ghi Registry → ghi
 
-**EDR (phan mem bao mat doanh nghiep) doc ETW de phat hien hanh vi dang ngo.**
+**EDR (phần mềm bảo mật doanh nghiệp) đọc ETW để phát hiện hành vi đáng ngờ.**
 
-Neu tat ETW → EDR bi "mu" → khong thay malware lam gi.
+Nếu tắt ETW → EDR bị "mù" → không thấy malware làm gì.
 
-### 5.2 AMSI la gi? Tai sao can tat?
+### 5.2 AMSI là gì? Tại sao cần tắt?
 
-**AMSI (Antimalware Scan Interface)** giong nhu **may quet an ninh o san bay**.
+**AMSI (Antimalware Scan Interface)** giống như **máy quét an ninh ở sân bay**.
 
-Truoc khi code .NET hoac PowerShell chay, Windows gui code do den antivirus de quet.
-Neu "sach" → cho chay. Neu "doc" → chan.
+Trước khi code .NET hoặc PowerShell chạy, Windows gửi code đó đến antivirus để quét.
+Nếu "sạch" → cho chạy. Nếu "độc" → chặn.
 
-Neu tat AMSI → antivirus khong duoc gui code de quet
-→ code doc hai chay thoai mai.
+Nếu tắt AMSI → antivirus không được gửi code để quét
+→ code độc hại chạy thoải mái.
 
-### 5.3 Cach bypass truyen thong (Patch-based) va van de
+### 5.3 Cách bypass truyền thống (Patch-based) và vấn đề
 
-**Cach cu**: Ghi de (patch) dau ham `AmsiScanBuffer` bang lenh `RET` (return ngay).
+**Cách cũ**: Ghi đè (patch) đầu hàm `AmsiScanBuffer` bằng lệnh `RET` (return ngay).
 
 ```
-Truoc khi patch:
+Trước khi patch:
   AmsiScanBuffer:
-    push rbp          ← Lenh goc
+    push rbp          ← Lệnh gốc
     mov rbp, rsp
-    ...               ← Logic quet
+    ...               ← Logic quét
 
 Sau khi patch:
   AmsiScanBuffer:
-    ret                ← Return ngay, KHONG quet gi ca
-    mov rbp, rsp       ← Khong bao gio chay den day
+    ret                ← Return ngay, KHÔNG quét gì cả
+    mov rbp, rsp       ← Không bao giờ chạy đến đây
     ...
 ```
 
-**Van de**: EDR hien dai so sanh bo nho voi file tren dia.
-Thay khong khop → **CANH BAO!**
+**Vấn đề**: EDR hiện đại so sánh bộ nhớ với file trên đĩa.
+Thấy không khớp → **CẢNH BÁO!**
 
-### 5.4 Patchless bypass cua Kazuar v3 — Dung Hardware Breakpoints
+### 5.4 Patchless bypass của Kazuar v3 — Dùng Hardware Breakpoints
 
 > POC: https://github.com/TheEnergyStory/PatchlessEtwAndAmsiBypass
 
-**Day la phan phuc tap nhat, toi se giai thich tung khai niem:**
+**Đây là phần phức tạp nhất, tôi sẽ giải thích từng khái niệm:**
 
-#### Hardware Breakpoint la gi?
+#### Hardware Breakpoint là gì?
 
-CPU (bo xu ly) co cac **thanh ghi dac biet** goi la Debug Registers (Dr0-Dr7):
-
-```
-Dr0: Dia chi breakpoint 1
-Dr1: Dia chi breakpoint 2
-Dr2: Dia chi breakpoint 3
-Dr3: Dia chi breakpoint 4
-Dr6: Status (breakpoint nao da kich hoat)
-Dr7: Dieu khien (bat/tat tung breakpoint)
-```
-
-Khi CPU dang thuc thi code, neu dia chi hien tai **TRUNG** voi dia chi
-trong Dr0-Dr3 → CPU tu dong **DUNG LAI** va tao exception.
-
-**DIEM QUAN TRONG**: Hardware breakpoint **KHONG sua doi code trong bo nho**.
-CPU tu dung khi gap dia chi do. Code van nguyen ven.
-
-#### VEH (Vectored Exception Handler) la gi?
-
-Khi exception xay ra (vi du hardware breakpoint triggered),
-Windows goi cac **handler** de xu ly.
-
-VEH la co che dang ky handler chay **TRUOC** tat ca cac handler khac.
+CPU (bộ xử lý) có các **thanh ghi đặc biệt** gọi là Debug Registers (Dr0-Dr7):
 
 ```
-Exception xay ra
-  → VEH handler chay TRUOC
-  → SEH handlers chay sau
-  → Windows default handler chay cuoi
+Dr0: Địa chỉ breakpoint 1
+Dr1: Địa chỉ breakpoint 2
+Dr2: Địa chỉ breakpoint 3
+Dr3: Địa chỉ breakpoint 4
+Dr6: Status (breakpoint nào đã kích hoạt)
+Dr7: Điều khiển (bật/tắt từng breakpoint)
 ```
 
-#### NtContinue la gi?
+Khi CPU đang thực thi code, nếu địa chỉ hiện tại **TRÙNG** với địa chỉ
+trong Dr0-Dr3 → CPU tự động **DỪNG LẠI** và tạo exception.
 
-La ham kernel (cap thap nhat) de **ap dung trang thai CPU** va tiep tuc thuc thi.
-"Trang thai CPU" (CONTEXT) gom tat ca register: RAX, RBX, RIP, Dr0-Dr7...
+**ĐIỂM QUAN TRỌNG**: Hardware breakpoint **KHÔNG sửa đổi code trong bộ nhớ**.
+CPU tự dừng khi gặp địa chỉ đó. Code vẫn nguyên vẹn.
 
-Tai sao khong dung `SetThreadContext`?
-Vi EDR thuong **hook** `SetThreadContext` (giam sat no).
-`NtContinue` it bi giam sat hon.
+#### VEH (Vectored Exception Handler) là gì?
 
-#### Quy trinh bypass 8 buoc
+Khi exception xảy ra (ví dụ hardware breakpoint triggered),
+Windows gọi các **handler** để xử lý.
 
-```
-Buoc 1: Dang ky VEH handler
-  → "Khi co exception, goi ham X cua toi truoc"
-
-Buoc 2: Tim dia chi 2 ham can bypass
-  → NtTraceControl (ham noi bo cua ETW)
-  → AmsiScanBuffer (ham quet AMSI)
-
-Buoc 3: Chup trang thai CPU hien tai
-  → GetThreadContext → lay toan bo register
-
-Buoc 4: Dat hardware breakpoints
-  → Dr0 = dia chi NtTraceControl
-  → Dr1 = dia chi AmsiScanBuffer
-  → Dr7 = bat ca 2 breakpoint o che do EXECUTE
-
-Buoc 5: Ap dung bang NtContinue
-  → Thay doi co hieu luc ngay lap tuc
-
---- Khi code goi NtTraceControl (ETW logging) ---
-
-Buoc 6a: CPU gap dia chi trong Dr0 → DUNG → tao exception
-  → VEH handler chay
-  → Handler dat RIP (con tro lenh) = return address
-  → NtTraceControl CHUA BAO GIO THUC SU CHAY
-  → ETW khong ghi gi ca
-
---- Khi code goi AmsiScanBuffer (quet antivirus) ---
-
-Buoc 6b: CPU gap dia chi trong Dr1 → DUNG → tao exception
-  → VEH handler chay
-  → Handler tim con tro AMSI_RESULT tren stack
-  → Ghi de gia tri = AMSI_RESULT_CLEAN (0 = sach)
-  → Dat RAX = S_OK (0 = thanh cong)
-  → Dat RIP = return address
-  → AmsiScanBuffer CHUA BAO GIO THUC SU CHAY
-  → Antivirus nhan duoc ket qua "code sach, cho chay"
-```
-
-#### Tai sao phuong phap nay "vo hinh"?
+VEH là cơ chế đăng ký handler chạy **TRƯỚC** tất cả các handler khác.
 
 ```
-So sanh:
+Exception xảy ra
+  → VEH handler chạy TRƯỚC
+  → SEH handlers chạy sau
+  → Windows default handler chạy cuối
+```
 
-Patch-based (cu):
-  - Sua code trong bo nho           → EDR phat hien
-  - Byte khong khop voi file goc    → CANH BAO
-  - Anh huong moi thread            → De phat hien
+#### NtContinue là gì?
+
+Là hàm kernel (cấp thấp nhất) để **áp dụng trạng thái CPU** và tiếp tục thực thi.
+"Trạng thái CPU" (CONTEXT) gồm tất cả register: RAX, RBX, RIP, Dr0-Dr7...
+
+Tại sao không dùng `SetThreadContext`?
+Vì EDR thường **hook** `SetThreadContext` (giám sát nó).
+`NtContinue` ít bị giám sát hơn.
+
+#### Quy trình bypass 8 bước
+
+```
+Bước 1: Đăng ký VEH handler
+  → "Khi có exception, gọi hàm X của tôi trước"
+
+Bước 2: Tìm địa chỉ 2 hàm cần bypass
+  → NtTraceControl (hàm nội bộ của ETW)
+  → AmsiScanBuffer (hàm quét AMSI)
+
+Bước 3: Chụp trạng thái CPU hiện tại
+  → GetThreadContext → lấy toàn bộ register
+
+Bước 4: Đặt hardware breakpoints
+  → Dr0 = địa chỉ NtTraceControl
+  → Dr1 = địa chỉ AmsiScanBuffer
+  → Dr7 = bật cả 2 breakpoint ở chế độ EXECUTE
+
+Bước 5: Áp dụng bằng NtContinue
+  → Thay đổi có hiệu lực ngay lập tức
+
+--- Khi code gọi NtTraceControl (ETW logging) ---
+
+Bước 6a: CPU gặp địa chỉ trong Dr0 → DỪNG → tạo exception
+  → VEH handler chạy
+  → Handler đặt RIP (con trỏ lệnh) = return address
+  → NtTraceControl CHƯA BAO GIỜ THỰC SỰ CHẠY
+  → ETW không ghi gì cả
+
+--- Khi code gọi AmsiScanBuffer (quét antivirus) ---
+
+Bước 6b: CPU gặp địa chỉ trong Dr1 → DỪNG → tạo exception
+  → VEH handler chạy
+  → Handler tìm con trỏ AMSI_RESULT trên stack
+  → Ghi đè giá trị = AMSI_RESULT_CLEAN (0 = sạch)
+  → Đặt RAX = S_OK (0 = thành công)
+  → Đặt RIP = return address
+  → AmsiScanBuffer CHƯA BAO GIỜ THỰC SỰ CHẠY
+  → Antivirus nhận được kết quả "code sạch, cho chạy"
+```
+
+#### Tại sao phương pháp này "vô hình"?
+
+```
+So sánh:
+
+Patch-based (cũ):
+  - Sửa code trong bộ nhớ           → EDR phát hiện
+  - Byte không khớp với file gốc    → CẢNH BÁO
+  - Ảnh hưởng mọi thread            → Dễ phát hiện
 
 Patchless (Kazuar v3):
-  - KHONG sua code trong bo nho     → EDR khong thay gi
-  - Byte van khop voi file goc      → Khong canh bao
-  - Chi anh huong thread hien tai   → Kho phat hien
-  - Debug register it bi giam sat   → Hau het EDR bo qua
+  - KHÔNG sửa code trong bộ nhớ     → EDR không thấy gì
+  - Byte vẫn khớp với file gốc      → Không cảnh báo
+  - Chỉ ảnh hưởng thread hiện tại   → Khó phát hiện
+  - Debug register ít bị giám sát   → Hầu hết EDR bỏ qua
 ```
 
 ---
 
-## 6. STAGE 2: .NET COM ASSEMBLY — "CAU NOI"
+## 6. STAGE 2: .NET COM ASSEMBLY — "CẦU NỐI"
 
-### 6.1 CLR Bridging — The gioi Native gap the gioi .NET
+### 6.1 CLR Bridging — Thế giới Native gặp thế giới .NET
 
-**Van de**: Stage 1 la code C/C++ (native). Stage 3 la code C#/.NET (managed).
-Hai the gioi nay "noi ngon ngu khac nhau".
+**Vấn đề**: Stage 1 là code C/C++ (native). Stage 3 là code C#/.NET (managed).
+Hai thế giới này "nói ngôn ngữ khác nhau".
 
-**Giai phap**: COM dong vai tro "phien dich vien":
+**Giải pháp**: COM đóng vai trò "phiên dịch viên":
 
 ```
 Code C/C++ (native)
-  → Goi COM interface
-  → CLR (Common Language Runtime) dich
-  → Code C#/.NET chay
+  → Gọi COM interface
+  → CLR (Common Language Runtime) dịch
+  → Code C#/.NET chạy
 ```
 
-CLR tao mot "lop boc" goi la **COM Callable Wrapper (CCW)**
-de code native co the goi code .NET nhu goi COM binh thuong.
+CLR tạo một "lớp bọc" gọi là **COM Callable Wrapper (CCW)**
+để code native có thể gọi code .NET như gọi COM bình thường.
 
-### 6.2 Pipeline giai ma — Chi tiet cho nguoi moi
+### 6.2 Pipeline giải mã — Chi tiết cho người mới
 
-Method `EeseOleAscaUtcent` nhan:
-- `byte[]` payload da ma hoa
+Method `EeseOleAscaUtcent` nhận:
+- `byte[]` payload đã mã hóa
 - `string` seed = "2337973361"
-- 3 `bool` flags (user/domain/machine binding — tat ca OFF trong mau nay)
+- 3 `bool` flags (user/domain/machine binding — tất cả OFF trong mẫu này)
 
 **Pipeline:**
 
 ```
-Buoc 1: Tao seed
+Bước 1: Tạo seed
   seed = "2337973361"
-  (Neu flags bat: seed = domain + machine + user + "2337973361")
+  (Nếu flags bật: seed = domain + machine + user + "2337973361")
 
-Buoc 2: Tinh Key va IV
+Bước 2: Tính Key và IV
   Key = SHA256("2337973361") → 32 bytes (cho AES-256)
   IV  = MD5("2337973361")   → 16 bytes (cho AES block)
 
-Buoc 3: Giai ma AES-256-CBC
+Bước 3: Giải mã AES-256-CBC
   plaintext_padded = AES_CBC_Decrypt(payload, Key, IV)
 
-Buoc 4: Bo padding ISO10126
-  byte cuoi cho biet can bo bao nhieu byte
+Bước 4: Bỏ padding ISO10126
+  byte cuối cho biết cần bỏ bao nhiêu byte
 
-Buoc 5: Giai nen (Raw Inflate)
+Bước 5: Giải nén (Raw Inflate)
   plaintext = zlib.decompress(plaintext_padded)
-  → Ket qua la file .NET assembly (PE file bat dau bang "MZ")
+  → Kết quả là file .NET assembly (PE file bắt đầu bằng "MZ")
 ```
 
-**Vi du cu the:**
+**Ví dụ cụ thể:**
 
 ```python
 import hashlib
@@ -613,41 +613,41 @@ iv  = hashlib.md5(seed.encode()).digest()       # 16 bytes
 cipher = AES.new(key, AES.MODE_CBC, iv)
 decrypted = cipher.decrypt(encrypted_payload)
 
-# Bo ISO10126 padding
+# Bỏ ISO10126 padding
 pad_len = decrypted[-1]
 decrypted = decrypted[:-pad_len]
 
 # Raw inflate
 result = zlib.decompress(decrypted, -15)
-# result bat dau bang b"MZ" → file PE hop le
+# result bắt đầu bằng b"MZ" → file PE hợp lệ
 ```
 
-### 6.3 Bypass ETW/AMSI lan 2
+### 6.3 Bypass ETW/AMSI lần 2
 
-**Tai sao can bypass LAN NUA?**
+**Tại sao cần bypass LẦN NỮA?**
 
-Stage 2 chay trong `dllhost.exe` — mot **tien trinh MOI**.
-Hardware breakpoints (Dr0-Dr7) la **per-thread**, khong duoc ke thua
-qua tien trinh moi.
+Stage 2 chạy trong `dllhost.exe` — một **tiến trình MỚI**.
+Hardware breakpoints (Dr0-Dr7) là **per-thread**, không được kế thừa
+qua tiến trình mới.
 
-→ Bypass tu Stage 1 KHONG con hieu luc → can setup lai.
+→ Bypass từ Stage 1 KHÔNG còn hiệu lực → cần setup lại.
 
-Lan nay dung C# (thay vi C/C++):
+Lần này dùng C# (thay vì C/C++):
 ```csharp
-// Lay dia chi ham can bypass
+// Lấy địa chỉ hàm cần bypass
 var ntTraceControl = GetProcAddress(ntdll, "NtTraceControl");
 var amsiScanBuffer = GetProcAddress(amsi, "AmsiScanBuffer");
 
-// Chuyen thanh delegate de goi tu C#
+// Chuyển thành delegate để gọi từ C#
 var func = GetDelegateForFunctionPointer(ntTraceControl, typeof(NtTraceControlDelegate));
 
-// Dat hardware breakpoints giong Stage 1
+// Đặt hardware breakpoints giống Stage 1
 // ...
 ```
 
 ---
 
-## 7. STAGE 3: KAZUAR PAYLOADS — "VU KHI CHINH"
+## 7. STAGE 3: KAZUAR PAYLOADS — "VŨ KHÍ CHÍNH"
 
 ### 3 Module
 
@@ -655,9 +655,9 @@ var func = GetDelegateForFunctionPointer(ntTraceControl, typeof(NtTraceControlDe
 ┌──────────────────────────────────────────────────────┐
 │                    KERNEL                             │
 │  (TyntGextctidv.exe)                                 │
-│  - Dieu phoi chinh: nhan lenh tu C2                  │
-│  - Keylogging: ghi lai phim bam                      │
-│  - Quan ly cau hinh va task                          │
+│  - Điều phối chính: nhận lệnh từ C2                  │
+│  - Keylogging: ghi lại phím bấm                      │
+│  - Quản lý cấu hình và task                          │
 │  - Agent label: AGN-RR-01                            │
 │  - Data dir: C:\ProgramData\WindowsGraphicalDevice   │
 └──────────────┬───────────────────┬───────────────────┘
@@ -666,91 +666,91 @@ var func = GetDelegateForFunctionPointer(ntTraceControl, typeof(NtTraceControlDe
     │      WORKER          │  │       BRIDGE           │
     │ (SthtbMexprVacu.exe) │  │ (CokeCefshsVeit.exe)  │
     │                      │  │                        │
-    │ Theo doi antivirus:  │  │ Lien lac C2:           │
+    │ Theo dõi antivirus:  │  │ Liên lạc C2:           │
     │ - Kaspersky (avp)    │  │ - HTTP / WebSocket     │
-    │ - Symantec (ccSvcH)  │  │ - WordPress bi hack:  │
+    │ - Symantec (ccSvcH)  │  │ - WordPress bị hack:  │
     │ - Dr.Web (dwengine)  │  │   originalapk.com     │
     │ - Defender (MsMpEng) │  │   northernfruit.com   │
     │                      │  │   arianeconseil.online │
-    │ Dieu chinh hanh vi   │  │                        │
-    │ theo AV dang chay    │  │ Exfiltration data      │
+    │ Điều chỉnh hành vi   │  │                        │
+    │ theo AV đang chạy    │  │ Exfiltration data      │
     └──────────────────────┘  └────────────────────────┘
 ```
 
-### C2 qua WordPress bi hack
+### C2 qua WordPress bị hack
 
-Hacker khong tu dung server cua minh lam C2 (de bi chan).
-Ho **hack cac trang WordPress hop phap** roi cai "cua sau" trong do.
+Hacker không tự dựng server của mình làm C2 (dễ bị chặn).
+Họ **hack các trang WordPress hợp pháp** rồi cài "cửa sau" trong đó.
 
 ```
-Nan nhan → HTTPS → WordPress (trang web binh thuong)
-                      └→ /wp-content/plugins/loginizer/styles/  ← Backdoor an
+Nạn nhân → HTTPS → WordPress (trang web bình thường)
+                      └→ /wp-content/plugins/loginizer/styles/  ← Backdoor ẩn
                                                                      |
-                                                           Hacker doc lenh o day
+                                                           Hacker đọc lệnh ở đây
 ```
 
-Tai sao hieu qua:
-- Domain la trang web **hop phap** → khong nam trong blacklist
-- Traffic HTTPS → noi dung bi ma hoa → khong bi doc
-- Duong dan `/wp-content/plugins/` la **chuan WordPress** → khong nghi ngo
-- Neu bi phat hien → chi can chuyen sang trang WordPress khac
+Tại sao hiệu quả:
+- Domain là trang web **hợp pháp** → không nằm trong blacklist
+- Traffic HTTPS → nội dung bị mã hóa → không bị đọc
+- Đường dẫn `/wp-content/plugins/` là **chuẩn WordPress** → không nghi ngờ
+- Nếu bị phát hiện → chỉ cần chuyển sang trang WordPress khác
 
 ---
 
-## 8. POC CUA TAC GIA
+## 8. POC CỦA TÁC GIẢ
 
-Tac gia Dominik Reichel da public 3 POC tren GitHub:
+Tác giả Dominik Reichel đã public 3 POC trên GitHub:
 
 ### 8.1 LoadLibraryControlFlowRedirection
 
 **Link**: https://github.com/TheEnergyStory/LoadLibraryControlFlowRedirection
 
-**La gi**: Demo ky thuat hook return address cua LoadLibrary
-de chay code tu y sau khi DLL load xong.
+**Là gì**: Demo kỹ thuật hook return address của LoadLibrary
+để chạy code tùy ý sau khi DLL load xong.
 
-**Lien quan den Kazuar**: Day la cach Stage 1 chay code doc hai
+**Liên quan đến Kazuar**: Đây là cách Stage 1 chạy code độc hại
 sau khi hpbprndi.exe load xong DLL.
 
 ### 8.2 PatchlessEtwAndAmsiBypass
 
 **Link**: https://github.com/TheEnergyStory/PatchlessEtwAndAmsiBypass
 
-**La gi**: Demo bypass ETW va AMSI bang hardware breakpoints (Dr0/Dr1/Dr7)
+**Là gì**: Demo bypass ETW và AMSI bằng hardware breakpoints (Dr0/Dr1/Dr7)
 + VEH handler + NtContinue.
 
-**Lien quan den Kazuar**: Day la cach Stage 1 va Stage 2 tat
-he thong giam sat cua Windows ma KHONG sua doi code trong bo nho.
+**Liên quan đến Kazuar**: Đây là cách Stage 1 và Stage 2 tắt
+hệ thống giám sát của Windows mà KHÔNG sửa đổi code trong bộ nhớ.
 
 ### 8.3 ShellWindowComFolderCreate
 
 **Link**: https://github.com/TheEnergyStory/ShellWindowComFolderCreate
 
-**La gi**: Demo tao folder thong qua COM Shell (CLSID_ShellWindows),
-viec tao folder duoc thuc hien boi explorer.exe thay vi process doc hai.
+**Là gì**: Demo tạo folder thông qua COM Shell (CLSID_ShellWindows),
+việc tạo folder được thực hiện bởi explorer.exe thay vì process độc hại.
 
-**Lien quan den Kazuar**: Day la cach Stage 1 tao folder
-ma EDR chi thay explorer.exe lam, khong thay malware.
+**Liên quan đến Kazuar**: Đây là cách Stage 1 tạo folder
+mà EDR chỉ thấy explorer.exe làm, không thấy malware.
 
 ---
 
-## 9. TONG KET
+## 9. TỔNG KẾT
 
-### Toan bo chuoi tan cong trong 1 hinh
+### Toàn bộ chuỗi tấn công trong 1 hình
 
 ```
-                     NGUOI DUNG
+                     NGƯỜI DÙNG
                         |
-                   Chay VBScript
+                   Chạy VBScript
                         |
                         v
     ┌───────────────────────────────────────┐
     │  VBScript (8RWRLT.vbs)                │
-    │  1. Tao folder gia HP                 │
-    │  2. Tai 5 file tu C2                  │
-    │  3. Dang ky Run key (persistence)     │
-    │  4. Thu thap thong tin may             │
+    │  1. Tạo folder giả HP                 │
+    │  2. Tải 5 file từ C2                  │
+    │  3. Đăng ký Run key (persistence)     │
+    │  4. Thu thập thông tin máy             │
     └───────────────────┬───────────────────┘
-                        │ Khoi dong lai
+                        │ Khởi động lại
                         v
     ┌───────────────────────────────────────┐
     │  hpbprndi.exe (HP signed)             │
@@ -760,14 +760,14 @@ ma EDR chi thay explorer.exe lam, khong thay malware.
                         v
     ┌───────────────────────────────────────┐
     │  NATIVE LOADER (hpbprndiLOC.dll)      │
-    │  1. Freeze tat ca thread khac         │
+    │  1. Freeze tất cả thread khác         │
     │  2. Hook LoadLibrary return address   │
     │  3. Bypass ETW (Dr0 + VEH)           │
     │  4. Bypass AMSI (Dr1 + VEH)          │
     │  5. COM: ghi Registry qua wmiprvse   │
-    │  6. COM: tao folder qua explorer     │
+    │  6. COM: tạo folder qua explorer     │
     │  7. COM: ghi file qua ADODB.Stream   │
-    │  8. Dang ky .NET assembly lam COM    │
+    │  8. Đăng ký .NET assembly làm COM    │
     │  9. CoCreateInstance → dllhost.exe   │
     └───────────────────┬───────────────────┘
                         │
@@ -775,39 +775,39 @@ ma EDR chi thay explorer.exe lam, khong thay malware.
     ┌───────────────────────────────────────┐
     │  dllhost.exe (COM surrogate)          │
     │  → Load .NET assembly (jtjdypzmb.yqg) │
-    │  1. Bypass ETW/AMSI lan 2            │
-    │  2. Giai ma payload (AES-256-CBC)    │
-    │  3. Load 3 module vao bo nho         │
+    │  1. Bypass ETW/AMSI lần 2            │
+    │  2. Giải mã payload (AES-256-CBC)    │
+    │  3. Load 3 module vào bộ nhớ         │
     └───────┬───────────┬───────────┬───────┘
             │           │           │
             v           v           v
     ┌───────────┐ ┌──────────┐ ┌──────────┐
     │  KERNEL   │ │  WORKER  │ │  BRIDGE  │
-    │ Dieu phoi │ │ Theo doi │ │ C2 comms │
+    │ Điều phối │ │ Theo dõi │ │ C2 comms │
     │ Keylog    │ │ AV prods │ │ Exfil    │
     └───────────┘ └──────────┘ └──────────┘
                                     │
                                     v
                         ┌──────────────────┐
-                        │ WordPress bi hack │
+                        │ WordPress bị hack │
                         │ (C2 servers)      │
                         └──────────────────┘
 ```
 
-### 4 nhom ky thuat Evasion chinh
+### 4 nhóm kỹ thuật Evasion chính
 
-| Nhom | Ky thuat | Muc dich |
+| Nhóm | Kỹ thuật | Mục đích |
 |------|----------|----------|
-| **Anti-Analysis** | XOR strings, fake API, junk code, nested callbacks, .NET obfuscation | Lam cham nha phan tich |
-| **Defense Evasion** | Patchless ETW/AMSI, AES encryption, host binding, thread suspension | Vo hieu hoa phan mem bao mat |
-| **Attribution Misdirection** | DLL sideloading, WMI registry, COM Shell folder, COM surrogate, ADODB.Stream | Day hanh vi sang process hop phap |
-| **Stealth C2** | WordPress C2, HTTPS, Let's Encrypt fake cert, Run key gia HP | Che giau giao tiep va duy tri |
+| **Anti-Analysis** | XOR strings, fake API, junk code, nested callbacks, .NET obfuscation | Làm chậm nhà phân tích |
+| **Defense Evasion** | Patchless ETW/AMSI, AES encryption, host binding, thread suspension | Vô hiệu hóa phần mềm bảo mật |
+| **Attribution Misdirection** | DLL sideloading, WMI registry, COM Shell folder, COM surrogate, ADODB.Stream | Đẩy hành vi sang process hợp pháp |
+| **Stealth C2** | WordPress C2, HTTPS, Let's Encrypt fake cert, Run key giả HP | Che giấu giao tiếp và duy trì |
 
 ### MITRE ATT&CK chính
 
-| ID | Ky thuat | O dau trong Kazuar |
+| ID | Kỹ thuật | Ở đâu trong Kazuar |
 |----|----------|-------------------|
-| T1059.005 | Visual Basic | VBScript ban dau |
+| T1059.005 | Visual Basic | VBScript ban đầu |
 | T1574.002 | DLL Side-Loading | hpbprndiLOC.dll |
 | T1547.001 | Registry Run Keys | "Hewlett Packard Drivers" |
 | T1562.001 | Disable Security Tools | Patchless ETW/AMSI bypass |
