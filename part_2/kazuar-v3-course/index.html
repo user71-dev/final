@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kazuar v3 Builder &amp; POC — Giải mã Cơ chế Song song</title>
+
+  <!-- Google Fonts: Bricolage Grotesque · DM Sans · JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    :root {
+      --color-accent:       #D94F30;
+      --color-accent-hover: #C4432A;
+      --color-accent-light: #FDEEE9;
+      --color-accent-muted: #E8836C;
+    }
+  </style>
+
+  <script src="main.js" defer></script>
+</head>
+<body>
+
+  <nav class="nav" id="nav">
+    <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+    <div class="nav-inner">
+      <span class="nav-title">Kazuar v3 Builder &amp; POC</span>
+      <div class="nav-dots" id="nav-dots" role="tablist">
+        <button class="nav-dot" data-target="module-1" data-tooltip="01 · Bức tranh toàn cảnh: Python ↔ POC" role="tab" aria-label="Module 1: Bức tranh toàn cảnh"></button>
+        <button class="nav-dot" data-target="module-2" data-tooltip="02 · PRF &amp; XOR String Obfuscation" role="tab" aria-label="Module 2: PRF và XOR String Obfuscation"></button>
+        <button class="nav-dot" data-target="module-3" data-tooltip="03 · Native XOR &amp; POC 1: Control Flow Redirection" role="tab" aria-label="Module 3: Native XOR và POC 1"></button>
+        <button class="nav-dot" data-target="module-4" data-tooltip="04 · Đường ống Mã hóa: Deflate → AES-256-CBC" role="tab" aria-label="Module 4: Đường ống Mã hóa"></button>
+        <button class="nav-dot" data-target="module-5" data-tooltip="05 · Header 41-Byte &amp; 3 Lớp Evasion Python" role="tab" aria-label="Module 5: Header 41-Byte và Evasion"></button>
+        <button class="nav-dot" data-target="module-6" data-tooltip="06 · POC 2 &amp; 3: Patchless Bypass &amp; COM Abuse" role="tab" aria-label="Module 6: POC 2 và POC 3"></button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- modules/*.html content is assembled here by build.sh -->
+<section class="module" id="module-1" style="background: var(--color-bg-warm)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">01</span>
+      <h1 class="module-title">Bức tranh Toàn cảnh: File Python &amp; Hệ sinh thái POC</h1>
+      <p class="module-subtitle">Hiểu rõ <code>kazuar_builder.py</code> tái tạo chính xác phần nào của Kazuar v3, và 3 POC của Dominik Reichel lấp đầy phần nào.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: Opening Hook & Metaphor -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Một chiến dịch 4 trạm gác — và Xưởng đóng gói Python</h2>
+        <p>Hãy hình dung chuỗi tấn công <span class="term" data-definition="Kazuar v3 là một backdoor (cửa hậu) nhiều tầng nổi tiếng của nhóm APT Turla, dùng để xâm nhập và điều khiển máy nạn nhân từ xa.">Kazuar v3</span> giống như một đội đặc nhiệm vận chuyển kiện hàng bí mật qua 4 trạm gác an ninh. Bạn không thể mang thẳng kiện hàng đi qua cửa chính: phải có người mở cửa, người đánh lạc hướng camera, người đóng gói niêm phong, rồi mới giải nén hàng ở bên trong.</p>
+        <p>File <code>kazuar_builder.py</code> dài 363 dòng chính là <strong>xưởng đóng gói &amp; giải mã</strong> mô phỏng lại toàn bộ tầng mật mã của Kazuar v3 bằng Python. Còn 3 <span class="term" data-definition="POC (Proof of Concept) là đoạn mã mẫu chứng minh một kỹ thuật hoặc lỗ hổng thực sự hoạt động ngoài đời thực, thường dùng cho nghiên cứu bảo mật.">POC</span> trên GitHub của nhà nghiên cứu Dominik Reichel chứng minh các chiêu thức tàng hình cấp hệ điều hành Windows.</p>
+
+        <div class="flow-steps stagger-children">
+          <div class="flow-step animate-in">
+            <div class="flow-step-num">S0</div>
+            <p><strong>VBScript</strong><br>Tạo thư mục giả HP &amp; tải 5 file</p>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step animate-in">
+            <div class="flow-step-num">S1</div>
+            <p><strong>Native DLL</strong><br>Sideload + POC 1, 2, 3 + Native XOR</p>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step animate-in">
+            <div class="flow-step-num">S2</div>
+            <p><strong>.NET COM</strong><br>Bypass lần 2 + AES/Deflate (Python tái tạo!)</p>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step animate-in">
+            <div class="flow-step-num">S3</div>
+            <p><strong>3 Payloads</strong><br>KERNEL · WORKER · BRIDGE trong RAM</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Interactive Architecture Diagram (Python <-> Real Kazuar / POC) -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bản đồ đối chiếu: Python làm gì vs. POC làm gì?</h2>
+        <p>Bấm vào từng khối bên dưới để xem chính xác thành phần nào nằm trong <code>kazuar_builder.py</code> (chạy được mọi nơi bằng Python) và thành phần nào thuộc cấp <span class="term" data-definition="OS-level (cấp hệ điều hành) là các kỹ thuật tác động trực tiếp vào nhân Windows, thanh ghi CPU, hoặc tiến trình hệ thống — Python thuần không thể tự làm mà cần mã native C/C++ hoặc Win32 API.">OS-level</span> trên Windows trong 3 POC.</p>
+
+        <div class="arch-diagram">
+          <div class="arch-zone arch-zone-browser">
+            <h4 class="arch-zone-label">Tái tạo đầy đủ trong kazuar_builder.py (Python)</h4>
+            <div class="arch-component" data-desc="PRF + XOR String Obfuscation (dòng 23-81): Tái tạo y hệt 4 class C# SetelpSvonseluee, GenermprveVennoli, OpanduplldGessegeq, CorrypanEncalle bằng phép toán 32-bit giả lập.">
+              <div class="arch-icon">🔐</div>
+              <span>XOR String PRF</span>
+            </div>
+            <div class="arch-component" data-desc="Native Loader XOR (dòng 88-110): Tái tạo 2 thuật toán XOR trong hpbprndiLOC.dll — Three-key running XOR (đổi 3 khóa mỗi byte) và Multiplicative LCG XOR (nhân khóa mỗi 4 byte).">
+              <div class="arch-icon">⚙️</div>
+              <span>Native XOR (DLL)</span>
+            </div>
+            <div class="arch-component" data-desc="Crypto Pipeline (dòng 117-208): Tái tạo WingmitDiokonem (SHA256 → Key), StcmbecconRssbjecti (MD5 → IV), và GaldpadngiPoro (Raw Deflate → PKCS7 → AES-256-CBC).">
+              <div class="arch-icon">📦</div>
+              <span>Deflate + AES-256</span>
+            </div>
+            <div class="arch-component" data-desc="Builder Header &amp; Evasion (dòng 214-301): Đóng gói header 41 byte 'KZ3B' cùng 3 cờ evasion: XOR ẩn header, SHA256 chống sửa file (anti-tamper), và khóa theo máy (machine binding).">
+              <div class="arch-icon">🛡️</div>
+              <span>Header KZ3B &amp; CLI</span>
+            </div>
+          </div>
+
+          <div class="arch-zone arch-zone-external">
+            <h4 class="arch-zone-label">3 POC OS-Level trên Windows (Không tái tạo bằng Python)</h4>
+            <div class="arch-component" data-desc="POC 1 — LoadLibraryControlFlowRedirection: Chạy ở Stage 1. Tìm return address của LoadLibraryExA trên stack, ghi đè lệnh CALL nhảy sang code độc, chạy xong tự khôi phục byte gốc để xóa dấu vết.">
+              <div class="arch-icon">🔀</div>
+              <span>POC 1: Stack Hook</span>
+            </div>
+            <div class="arch-component" data-desc="POC 2 — PatchlessEtwAndAmsiBypass: Chạy ở Stage 1 &amp; Stage 2. Đặt Hardware Breakpoints vào thanh ghi CPU Dr0/Dr1 + VEH + NtContinue để vô hiệu hóa ETW &amp; AMSI mà KHÔNG sửa bất kỳ byte code nào trong RAM.">
+              <div class="arch-icon">👻</div>
+              <span>POC 2: Patchless Bypass</span>
+            </div>
+            <div class="arch-component" data-desc="POC 3 — ShellWindowComFolderCreate: Chạy ở Stage 1. Gọi COM CLSID_ShellWindows để mượn tiến trình explorer.exe tạo thư mục hộ — đánh lừa EDR về danh tính tiến trình thực thi.">
+              <div class="arch-icon">🎭</div>
+              <span>POC 3: COM Shell</span>
+            </div>
+          </div>
+
+          <div class="arch-description" id="arch-desc">👆 Bấm vào bất kỳ khối nào ở trên để xem chi tiết cơ chế và đối chiếu với mã nguồn.</div>
+        </div>
+
+        <div class="callout callout-accent">
+          <div class="callout-icon">💡</div>
+          <div class="callout-content">
+            <strong class="callout-title">Tại sao tách bạch Python vs. POC lại quan trọng?</strong>
+            <p>Mật mã học (XOR, SHA256, MD5, Deflate, AES) là toán học thuần túy — viết bằng Python, C# hay C++ đều ra <strong>đúng từng byte giống nhau</strong>. Ngược lại, Hardware Breakpoints (<code>Dr0-Dr7</code>), hook stack, hay COM Surrogate phụ thuộc trực tiếp vào nhân Windows và CPU x64 nên phải học song song qua 3 POC.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Workspace File Map & CLI Entry Point -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Cấu trúc thư mục &amp; điểm khởi chạy CLI</h2>
+        <p>Khi bạn gõ lệnh chạy <code>kazuar_builder.py</code> trong <span class="term" data-definition="CLI (Command-Line Interface) là giao diện dòng lệnh như PowerShell hay Terminal, nơi bạn gõ lệnh kèm các tham số thay vì bấm nút chuột.">CLI</span>, hàm <code>main()</code> ở cuối file sẽ đọc các <span class="term" data-definition="Flag (cờ tham số) là tùy chọn gắn thêm vào lệnh chạy, ví dụ --evasion enable hoặc -m decrypt, để điều khiển hành vi chương trình mà không cần sửa code.">flag</span> bạn truyền vào rồi quyết định đóng gói (<code>encrypt</code>) hay giải nén (<code>decrypt</code>).</p>
+
+        <div class="file-tree">
+          <div class="ft-folder open">
+            <span class="ft-name">part_2/</span>
+            <span class="ft-desc">Thư mục dự án Kazuar v3</span>
+            <div class="ft-children">
+              <div class="ft-file">
+                <span class="ft-name">kazuar_builder.py</span>
+                <span class="ft-desc">363 dòng Python — chứa toàn bộ 5 tầng mật mã, header KZ3B &amp; CLI</span>
+              </div>
+              <div class="ft-file">
+                <span class="ft-name">kazuar_builder_code_mapping.md</span>
+                <span class="ft-desc">Bảng ánh xạ từng class C# (ILSpy) → hàm Python &amp; 3 POC</span>
+              </div>
+              <div class="ft-file">
+                <span class="ft-name">Kazuar_v3_Explained_For_Beginners.md</span>
+                <span class="ft-desc">Tài liệu giải thích toàn chuỗi tấn công Stage 0 → Stage 3</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">kazuar_builder.py · dòng 329–359</span>
+            <pre><code>
+<span class="code-line">    xor_obf = args.xor_obfuscation == <span class="code-string">"enable"</span></span>
+<span class="code-line">    anti_tamp = args.anti_tamper == <span class="code-string">"enable"</span></span>
+<span class="code-line">    machine_bind = args.machine_binding == <span class="code-string">"enable"</span></span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-keyword">if</span> args.evasion:</span>
+<span class="code-line">        flag = args.evasion == <span class="code-string">"enable"</span></span>
+<span class="code-line">        xor_obf = anti_tamp = machine_bind = flag</span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-keyword">if</span> args.mode == <span class="code-string">"encrypt"</span>:</span>
+<span class="code-line">        output_data = <span class="code-function">build_payload</span>(input_data, args.seed,</span>
+<span class="code-line">                                    xor_obfuscation=xor_obf,</span>
+<span class="code-line">                                    anti_tamper=anti_tamp,</span>
+<span class="code-line">                                    machine_binding=machine_bind)</span>
+<span class="code-line">    <span class="code-keyword">else</span>:</span>
+<span class="code-line">        output_data = <span class="code-function">extract_payload</span>(input_data, args.seed, machine_binding=machine_bind)</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI NGHĨA TỪNG DÒNG</span>
+            <div class="translation-lines">
+              <p class="tl">Đọc 3 công tắc evasion riêng lẻ từ dòng lệnh: ẩn header bằng XOR, kiểm tra toàn vẹn (anti-tamper), và khóa theo máy.</p>
+              <p class="tl"><strong>Công tắc tổng:</strong> Nếu người dùng truyền <code>--evasion enable</code> (hoặc <code>disable</code>), nó sẽ ghi đè bật/tắt cả 3 lớp cùng lúc cho tiện.</p>
+              <p class="tl">Nếu chế độ là <code>encrypt</code> (mặc định), đưa toàn bộ <span class="term" data-definition="Payload là phần dữ liệu hoặc chương trình thực thi chính mà loader cần bảo vệ, vận chuyển và giải mã để chạy.">payload</span> gốc vào <code>build_payload()</code> để nén, mã hóa AES và gắn header.</p>
+              <p class="tl">Ngược lại (<code>-m decrypt</code>), gọi <code>extract_payload()</code> để gỡ lớp XOR header, kiểm tra hash toàn vẹn, rồi giải mã lấy lại file gốc.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Module 1 Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Kiểm tra nhanh tư duy kiến trúc</h2>
+        <div class="quiz-container" id="quiz-module1">
+          <div class="quiz-question-block"
+               data-correct="opt-b"
+               data-explanation-right="Chính xác! Lệnh --evasion là công tắc tổng: khi nó có mặt (dòng 333-335), nó ghi đè cả 3 biến xor_obf, anti_tamp và machine_bind thành cùng một giá trị."
+               data-explanation-wrong="Chưa đúng rồi. Hãy nhìn lại dòng 333-335 trong main(): khối if args.evasion chạy SAU khi đọc 3 cờ riêng lẻ, nên nó sẽ ghi đè tất cả.">
+            <h3 class="quiz-question">1. Bạn chạy lệnh với cả <code>--anti-tamper disable</code> lẫn <code>--evasion enable</code>. Chuyện gì sẽ xảy ra với lớp Anti-Tamper?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="opt-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Anti-Tamper bị tắt vì cờ chi tiết luôn ưu tiên hơn cờ tổng.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Anti-Tamper vẫn BẬT vì <code>if args.evasion:</code> chạy sau và ghi đè cả 3 biến.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Chương trình báo lỗi xung đột tham số và thoát ngay lập tức.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="opt-c"
+               data-explanation-right="Chuẩn xác! Hardware Breakpoints (Dr0-Dr7) và VEH là cơ chế ở cấp CPU/nhân Windows x64, không phải thuật toán xử lý byte thuần túy như AES hay XOR."
+               data-explanation-wrong="Chưa chính xác. Các thuật toán mã hóa dữ liệu như AES, Deflate hay XOR đều đã được viết đầy đủ trong kazuar_builder.py; chỉ các kỹ thuật can thiệp trực tiếp vào hệ điều hành Windows mới nằm ở POC native.">
+            <h3 class="quiz-question">2. Vì sao <code>kazuar_builder.py</code> tái tạo được tầng giải mã của Stage 2 nhưng KHÔNG tái tạo <code>PatchlessEtwAndAmsiBypass</code>?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="opt-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì Python không có thư viện tính toán mã hóa AES và SHA256.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì Kazuar v3 không sử dụng kỹ thuật bypass ETW/AMSI ở Stage 2.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì bypass patchless đòi hỏi thao tác thanh ghi debug CPU (Dr0-Dr7), VEH và NtContinue ở cấp hệ điều hành Windows native.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module1')">Kiểm tra đáp án</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module1')">Làm lại</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>
+<section class="module" id="module-2" style="background: var(--color-bg)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">02</span>
+      <h1 class="module-title">Ẩn chuỗi bằng PRF &amp; XOR: Giả lập toán 32-bit C#</h1>
+      <p class="module-subtitle">Cách Kazuar giấu sạch tên API nhạy cảm như <code>AmsiScanBuffer</code> khỏi mắt Antivirus — và bí mật của 2 hàm <code>_i32()</code>, <code>_u32()</code>.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: Metaphor & C# <-> Python Mapping -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Ổ khóa số tự xoay theo từng vị trí</h2>
+        <p>Nếu bạn ghi thẳng chuỗi <code>"AmsiScanBuffer"</code> vào mã nguồn, bất kỳ phần mềm diệt virus nào quét file cũng sẽ bắt gặp ngay lập tức. Kazuar giải quyết bằng một <strong>ổ khóa số tự xoay</strong>: mỗi cụm 4 byte của chuỗi sẽ được trộn với một con số khác nhau, sinh ra từ một <span class="term" data-definition="PRF (Pseudo-Random Function — Hàm giả ngẫu nhiên) là công thức toán học nhận vào hạt giống (seed) và số thứ tự (index) để sinh ra một con số trông có vẻ ngẫu nhiên, nhưng luôn cho ra ĐÚNG kết quả đó nếu nhập lại cùng đầu vào.">PRF</span> tùy chỉnh.</p>
+        <p>Khi dịch ngược file .NET của Kazuar bằng <span class="term" data-definition="ILSpy là công cụ dịch ngược (decompiler) mã nguồn C# từ các file thực thi .NET (.exe/.dll), giúp nhà nghiên cứu đọc lại logic bên trong.">ILSpy</span>, các class có tên bị làm rối kỳ dị. Trong <code>kazuar_builder.py</code>, 4 class này được ánh xạ 1-đối-1 sang Python:</p>
+
+        <div class="pattern-cards stagger-children">
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-1)">
+            <div class="pattern-icon" style="background: var(--color-actor-1)">🔢</div>
+            <h4 class="pattern-title">SetelpSvonseluee.cs</h4>
+            <p class="pattern-desc">→ <code>GLOBAL_KEY, C1, C2, C3</code> (dòng 24–27). Lưu 4 hằng số lõi cho bộ sinh khóa PRF.</p>
+          </div>
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-2)">
+            <div class="pattern-icon" style="background: var(--color-actor-2)">🌀</div>
+            <h4 class="pattern-title">GenermprveVennoli.cs</h4>
+            <p class="pattern-desc">→ <code>prf_keystream(seed, index)</code> (dòng 43–48). Trộn bit qua 3 tầng để tạo khóa cho từng vị trí.</p>
+          </div>
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-3)">
+            <div class="pattern-icon" style="background: var(--color-actor-3)">🔓</div>
+            <h4 class="pattern-title">OpanduplldGessegeq.cs</h4>
+            <p class="pattern-desc">→ <code>xor_decrypt_string()</code> (dòng 72–81). Lấy seed từ phần tử 0 rồi XOR ngược để khôi phục chuỗi gốc.</p>
+          </div>
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-5)">
+            <div class="pattern-icon" style="background: var(--color-actor-5)">🔒</div>
+            <h4 class="pattern-title">CorrypanEncalle.cs</h4>
+            <p class="pattern-desc">→ <code>xor_encrypt_string()</code> (dòng 51–69). Chiều ngược lại của hàm giải mã: tạo seed ngẫu nhiên và mã hóa chuỗi.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: 32-bit Overflow Emulation + PRF Code Translation -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bí mật sinh tử: Tại sao phải có <code>_u32()</code> và <code>_i32()</code>?</h2>
+        <p>Trong C#, kiểu <code>int</code> chỉ rộng đúng <strong>32 bit</strong>: nếu nhân hai số lớn vượt giới hạn 2,147,483,647, nó sẽ tự động <span class="term" data-definition="Integer Overflow (tràn số nguyên) xảy ra khi kết quả phép toán vượt quá sức chứa của số bit cố định (như 32-bit), làm giá trị quay vòng giống đồng hồ công-tơ-mét ô tô quay về 0 hoặc số âm.">tràn số (overflow)</span> và quay vòng. Ngược lại, Python dùng số nguyên vô hạn kích thước nên <strong>không bao giờ tràn số</strong> — nếu không ép về 32-bit bằng <code>_u32()</code> và <code>_i32()</code>, kết quả PRF sẽ sai lệch hoàn toàn so với Kazuar thật!</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">kazuar_builder.py · dòng 24–48</span>
+            <pre><code>
+<span class="code-line">GLOBAL_KEY = <span class="code-number">1883610031</span></span>
+<span class="code-line">C1 = <span class="code-number">0xC56CE1E2</span> ^ GLOBAL_KEY</span>
+<span class="code-line">C2 = <span class="code-number">0x18A6860B</span> ^ GLOBAL_KEY</span>
+<span class="code-line">C3 = <span class="code-number">0x6B135F46</span> ^ GLOBAL_KEY</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">_u32</span>(x: int) -> int:</span>
+<span class="code-line">    <span class="code-keyword">return</span> x &amp; <span class="code-number">0xFFFFFFFF</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">_i32</span>(x: int) -> int:</span>
+<span class="code-line">    x = x &amp; <span class="code-number">0xFFFFFFFF</span></span>
+<span class="code-line">    <span class="code-keyword">return</span> x - <span class="code-number">0x100000000</span> <span class="code-keyword">if</span> x >= <span class="code-number">0x80000000</span> <span class="code-keyword">else</span> x</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">prf_keystream</span>(seed: int, index: int) -> int:</span>
+<span class="code-line">    <span class="code-comment">"""PRF tạo keystream — tái tạo GenermprveVennoli."""</span></span>
+<span class="code-line">    state1 = <span class="code-function">_i32</span>(index * <span class="code-function">_i32</span>(C1) + <span class="code-function">_i32</span>(seed))</span>
+<span class="code-line">    state2 = <span class="code-function">_i32</span>((state1 ^ (<span class="code-function">_u32</span>(state1) >> <span class="code-number">8</span>)) + <span class="code-function">_i32</span>(C2))</span>
+<span class="code-line">    state3 = <span class="code-function">_i32</span>((state2 ^ ((state2 &lt;&lt; <span class="code-number">8</span>) &amp; <span class="code-number">0xFFFFFFFF</span>)) * <span class="code-function">_i32</span>(C3))</span>
+<span class="code-line">    <span class="code-keyword">return</span> <span class="code-function">_u32</span>(state3 ^ (<span class="code-function">_u32</span>(state3) >> <span class="code-number">8</span>))</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI NGHĨA TỪNG DÒNG</span>
+            <div class="translation-lines">
+              <p class="tl">4 hằng số rút ra từ <code>SetelpSvonseluee</code>. Ba hằng <code>C1, C2, C3</code> tự chúng cũng bị <span class="term" data-definition="XOR (^) là phép toán bit cực kỳ phổ biến trong mật mã: hai bit giống nhau cho ra 0, khác nhau cho ra 1. Điểm kỳ diệu: (A ^ B) ^ B = A, tức là mã hóa và giải mã dùng chung một phép toán!">XOR</span> với <code>GLOBAL_KEY</code> để giấu giá trị thật.</p>
+              <p class="tl"><code>_u32(x)</code> cắt gọn số nguyên chỉ giữ lại đúng 32 bit thấp nhất (không dấu, từ 0 đến 4,294,967,295).</p>
+              <p class="tl"><code>_i32(x)</code> mô phỏng kiểu <code>int</code> 32-bit có dấu của C#: nếu bit cao nhất bằng 1 (<code>&gt;= 0x80000000</code>), đổi thành số âm theo chuẩn bù hai.</p>
+              <p class="tl"><strong>Tầng 1:</strong> Nhân vị trí <code>index</code> với <code>C1</code> rồi cộng <code>seed</code> — giúp mỗi vị trí trong chuỗi có một trạng thái khởi đầu hoàn toàn khác.</p>
+              <p class="tl"><strong>Tầng 2:</strong> Dịch phải 8 bit không dấu (<code>_u32(state1) &gt;&gt; 8</code>, tương đương <code>&gt;&gt;&gt;</code> trong C#), XOR với chính nó rồi cộng <code>C2</code>.</p>
+              <p class="tl"><strong>Tầng 3 &amp; Kết quả:</strong> Dịch trái 8 bit, XOR, nhân <code>C3</code>, rồi dịch phải XOR lần cuối để trộn đều mọi bit trước khi trả về 4 byte <span class="term" data-definition="Keystream (dòng khóa) là chuỗi các byte giả ngẫu nhiên được sinh ra liên tục để XOR từng phần với dữ liệu gốc.">keystream</span>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Encrypt & Decrypt String Side-by-Side -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Cách đóng gói hạt giống ngay ở ô đầu tiên <code>encoded[0]</code></h2>
+        <p>Một thiết kế rất khéo của Kazuar: mỗi chuỗi được mã hóa với một <code>raw_seed</code> ngẫu nhiên hoàn toàn mới, rồi nhét thẳng <code>raw_seed</code> đó vào phần tử <code>encoded[0]</code>! Nhờ vậy, hai lần mã hóa cùng chuỗi <code>"AmsiScanBuffer"</code> sẽ cho ra hai mảng số khác hẳn nhau, nhưng hàm giải mã vẫn tự mở được.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">kazuar_builder.py · dòng 51–81</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">xor_encrypt_string</span>(plaintext: str, global_key: int = GLOBAL_KEY,</span>
+<span class="code-line">                       mvid_key: int = <span class="code-number">0</span>) -> tuple[list[int], int]:</span>
+<span class="code-line">    data = plaintext.<span class="code-function">encode</span>(<span class="code-string">"utf-8"</span>)</span>
+<span class="code-line">    output_length = <span class="code-function">len</span>(data)</span>
+<span class="code-line">    padding = (<span class="code-number">4</span> - (<span class="code-function">len</span>(data) % <span class="code-number">4</span>)) % <span class="code-number">4</span></span>
+<span class="code-line">    data += <span class="code-string">b"\x00"</span> * padding</span>
+<span class="code-line">    num_ints = <span class="code-function">len</span>(data) // <span class="code-number">4</span></span>
+<span class="code-line"></span>
+<span class="code-line">    raw_seed = struct.<span class="code-function">unpack</span>(<span class="code-string">"&lt;I"</span>, os.<span class="code-function">urandom</span>(<span class="code-number">4</span>))[<span class="code-number">0</span>]</span>
+<span class="code-line">    seed = <span class="code-function">_u32</span>(raw_seed ^ global_key ^ mvid_key)</span>
+<span class="code-line"></span>
+<span class="code-line">    plain_ints = [struct.<span class="code-function">unpack</span>(<span class="code-string">"&lt;i"</span>, data[i*<span class="code-number">4</span>:(i+<span class="code-number">1</span>)*<span class="code-number">4</span>])[<span class="code-number">0</span>] <span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(num_ints)]</span>
+<span class="code-line">    encoded = [<span class="code-function">_i32</span>(raw_seed)]</span>
+<span class="code-line">    <span class="code-keyword">for</span> i, val <span class="code-keyword">in</span> <span class="code-function">enumerate</span>(plain_ints, start=<span class="code-number">1</span>):</span>
+<span class="code-line">        encoded.<span class="code-function">append</span>(<span class="code-function">_i32</span>(val ^ <span class="code-function">prf_keystream</span>(seed, i)))</span>
+<span class="code-line">    <span class="code-keyword">return</span> encoded, output_length</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI NGHĨA TỪNG DÒNG</span>
+            <div class="translation-lines">
+              <p class="tl">Đổi chuỗi sang byte UTF-8, nhớ lấy độ dài thật <code>output_length</code> rồi chèn thêm byte <code>0x00</code> cho tròn bội số của 4 (vì mỗi số <code>int32</code> chiếm 4 byte).</p>
+              <p class="tl">Bốc ngẫu nhiên 4 byte từ hệ điều hành làm <code>raw_seed</code>. Sau đó XOR với <code>global_key</code> và <span class="term" data-definition="MVID (Module Version ID) là mã GUID duy nhất mà trình biên dịch .NET gán cho mỗi lần build file. Kazuar trộn MVID vào khóa để nếu ai đó biên dịch lại hoặc sửa file .NET, chuỗi sẽ giải mã sai sạch!">mvid_key</span> để ra <code>seed</code> thực sự.</p>
+              <p class="tl">Chặt chuỗi byte thành từng cục 4 byte theo chuẩn <span class="term" data-definition="Little-Endian ('&lt;i' hoặc '&lt;I') là quy ước lưu byte nhỏ nhất đứng trước trong bộ nhớ, chuẩn mặc định của CPU Intel/AMD x86-x64.">Little-Endian</span>.</p>
+              <p class="tl">Đặt <code>raw_seed</code> vào ô <code>encoded[0]</code>. Từ ô <code>i = 1</code> trở đi, mỗi cục 4 byte được XOR với <code>prf_keystream(seed, i)</code>. Khi giải mã, <code>xor_decrypt_string()</code> chỉ việc lấy lại <code>encoded[0] ^ global_key ^ mvid_key</code> và chạy vòng lặp ngược y hệt!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-info">
+          <div class="callout-icon">🔗</div>
+          <div class="callout-content">
+            <strong class="callout-title">Liên hệ với thực tế Kazuar v3</strong>
+            <p>Nhờ tham số <code>mvid_key</code>, Kazuar trói chặt các chuỗi mã hóa vào đúng bản build gốc của file .NET. Nếu nhà phân tích cố tình sửa bytecode rồi lưu lại làm thay đổi MVID, toàn bộ chuỗi API giải mã ra sẽ biến thành rác — một kỹ thuật chống chỉnh sửa (anti-tamper) rất tinh vi.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Spot the Bug Challenge -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Thử thách: Tìm dòng code làm hỏng PRF!</h2>
+        <p>Giả sử một lập trình viên viết lại hàm <code>prf_keystream</code> từ C# sang Python nhưng kết quả giải mã chuỗi luôn ra ký tự rác. Hãy bấm vào <strong>dòng chứa lỗi nghiêm trọng</strong> dưới đây:</p>
+
+        <div class="bug-challenge">
+          <h3>Tìm lỗi trong bản chuyển đổi C# → Python này:</h3>
+          <div class="bug-code">
+            <div class="bug-line" data-line="1" data-hint="Dòng khai báo hàm này hoàn toàn bình thường — hãy kiểm tra các phép dịch bit ở bên dưới." onclick="checkBugLine(this, false)">
+              <span class="line-num">1</span>
+              <code>def prf_keystream(seed: int, index: int) -> int:</code>
+            </div>
+            <div class="bug-line" data-line="2" data-hint="Dòng state1 đã bọc _i32() cẩn thận nên mô phỏng tràn số 32-bit chính xác." onclick="checkBugLine(this, false)">
+              <span class="line-num">2</span>
+              <code>    state1 = _i32(index * _i32(C1) + _i32(seed))</code>
+            </div>
+            <div class="bug-line bug-target" data-line="3" data-explanation="Chính xác! Trong Python, nếu state1 là số âm, phép dịch phải (state1 >> 8) sẽ chèn thêm bit 1 vào bên trái (signed arithmetic shift), khác hoàn toàn phép dịch không dấu (>>>) của C#! Phải bọc _u32(state1) >> 8 như trong kazuar_builder.py." onclick="checkBugLine(this, true)">
+              <span class="line-num">3</span>
+              <code>    state2 = _i32((state1 ^ (state1 >> 8)) + _i32(C2))</code>
+            </div>
+            <div class="bug-line" data-line="4" data-hint="Dòng state3 đã dùng mặt nạ & 0xFFFFFFFF khi dịch trái và bọc _i32(), hoàn toàn chuẩn." onclick="checkBugLine(this, false)">
+              <span class="line-num">4</span>
+              <code>    state3 = _i32((state2 ^ ((state2 &lt;&lt; 8) &amp; 0xFFFFFFFF)) * _i32(C3))</code>
+            </div>
+            <div class="bug-line" data-line="5" data-hint="Dòng return đã bọc _u32(state3) >> 8 rất chuẩn — hãy nhìn lên dòng state2 xem thiếu gì!" onclick="checkBugLine(this, false)">
+              <span class="line-num">5</span>
+              <code>    return _u32(state3 ^ (_u32(state3) >> 8))</code>
+            </div>
+          </div>
+          <div class="bug-feedback" id="bug-feedback-m2"></div>
+        </div>
+      </section>
+
+      <!-- Screen 5: Module 2 Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Kiểm tra hiểu sâu Module 2</h2>
+        <div class="quiz-container" id="quiz-module2">
+          <div class="quiz-question-block"
+               data-correct="opt-a"
+               data-explanation-right="Chính xác! Vì raw_seed được sinh ngẫu nhiên bằng os.urandom(4) mỗi lần gọi và lưu vào encoded[0], toàn bộ keystream đều thay đổi theo — khiến chữ ký tĩnh (static signature) của Antivirus không thể bắt cố định."
+               data-explanation-wrong="Chưa đúng. Hãy nhớ dòng 61: raw_seed = struct.unpack('&lt;I', os.urandom(4))[0] — mỗi lần chạy sinh ra một seed ngẫu nhiên mới hoàn toàn.">
+            <h3 class="quiz-question">1. Nếu bạn gọi <code>xor_encrypt_string("AmsiScanBuffer")</code> hai lần liên tiếp, hai mảng kết quả có giống nhau không?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="opt-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Khác nhau hoàn toàn, vì mỗi lần gọi đều bốc 4 byte <code>raw_seed</code> ngẫu nhiên mới.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Giống hệt nhau, vì <code>GLOBAL_KEY</code> và <code>C1, C2, C3</code> là hằng số cố định.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Chỉ khác nhau ở phần tử đầu tiên <code>encoded[0]</code>, các phần tử sau giống hệt.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="opt-b"
+               data-explanation-right="Đúng rồi! Vì chuỗi gốc được pad thêm byte 0x00 cho tròn bội số 4 byte. Nếu không lưu output_length để cắt raw[:output_length], chuỗi giải mã ra sẽ bị dính thêm 1 đến 3 ký tự null ở cuối."
+               data-explanation-wrong="Không phải thế — encoded[0] đã chứa raw_seed rồi. Hãy nhớ bước padding thêm b'\x00' lên bội số của 4 trước khi chia thành mảng int32.">
+            <h3 class="quiz-question">2. Tại sao <code>xor_decrypt_string()</code> bắt buộc phải nhận thêm tham số <code>output_length</code> bên cạnh mảng <code>encoded_ints</code>?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="opt-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Để tính ra giá trị <code>seed</code> ban đầu.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Để cắt bỏ các byte đệm <code>0x00</code> (padding) đã thêm vào cho tròn bội số 4 byte.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Để ngăn tràn số nguyên 32-bit trong hàm PRF.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module2')">Kiểm tra đáp án</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module2')">Làm lại</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>
+<section class="module" id="module-3" style="background: var(--color-bg-warm)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">03</span>
+      <h1 class="module-title">Native Loader XOR &amp; POC 1: Control Flow Redirection</h1>
+      <p class="module-subtitle">Hai thuật toán XOR tốc độ cao trong <code>hpbprndiLOC.dll</code> — đặt song song với kỹ thuật bẻ lái luồng thực thi trên Stack của POC 1.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: Python Side — Native XOR Algorithms -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bánh răng đồng hồ kéo nhau quay: 2 thuật toán XOR trong <code>hpbprndiLOC.dll</code></h2>
+        <p>Ở Stage 1, loader viết bằng C/C++ (<span class="term" data-definition="Native code là mã máy biên dịch thẳng từ C/C++ để CPU chạy trực tiếp, không cần môi trường trung gian như Python hay .NET CLR.">native code</span>) nằm trong <code>hpbprndiLOC.dll</code> cần giải mã các chuỗi và cấu hình cực nhanh. Thay vì dùng 1 byte khóa cố định dễ bị phá, tác giả thiết kế hai bộ máy giống <strong>bánh răng đồng hồ</strong>: cứ mỗi lần giải mã xong 1 nhịp, các khóa tự xoay sang giá trị mới phụ thuộc vào khóa trước đó.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">kazuar_builder.py · dòng 88–110</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">native_xor_three_key</span>(data: bytes, key1: int, key2: int, key3: int) -> bytes:</span>
+<span class="code-line">    <span class="code-comment">"""Three-key running XOR — XOR đối xứng nên encrypt = decrypt."""</span></span>
+<span class="code-line">    result = <span class="code-function">bytearray</span>()</span>
+<span class="code-line">    k1, k2, k3 = key1 &amp; <span class="code-number">0xFF</span>, key2 &amp; <span class="code-number">0xFF</span>, key3 &amp; <span class="code-number">0xFF</span></span>
+<span class="code-line">    <span class="code-keyword">for</span> byte <span class="code-keyword">in</span> data:</span>
+<span class="code-line">        result.<span class="code-function">append</span>(byte ^ ((k1 + k2 ^ k3) &amp; <span class="code-number">0xFF</span>))</span>
+<span class="code-line">        k1 = (k1 + <span class="code-number">3</span>) &amp; <span class="code-number">0xFF</span></span>
+<span class="code-line">        k2 = (k2 ^ (k1 + <span class="code-number">7</span>)) &amp; <span class="code-number">0xFF</span></span>
+<span class="code-line">        k3 = (k3 + k2 + <span class="code-number">1</span>) &amp; <span class="code-number">0xFF</span></span>
+<span class="code-line">    <span class="code-keyword">return</span> <span class="code-function">bytes</span>(result)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">native_xor_multiplicative</span>(data: bytes, constant: int, multiplier: int) -> bytes:</span>
+<span class="code-line">    <span class="code-comment">"""Multiplicative key stream XOR — xử lý 4 byte/lần, XOR đối xứng."""</span></span>
+<span class="code-line">    result = <span class="code-function">bytearray</span>()</span>
+<span class="code-line">    c = constant &amp; <span class="code-number">0xFFFFFFFF</span></span>
+<span class="code-line">    <span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(<span class="code-number">0</span>, <span class="code-function">len</span>(data), <span class="code-number">4</span>):</span>
+<span class="code-line">        key_bytes = c.<span class="code-function">to_bytes</span>(<span class="code-number">4</span>, <span class="code-string">"little"</span>)</span>
+<span class="code-line">        chunk = data[i:i+<span class="code-number">4</span>]</span>
+<span class="code-line">        <span class="code-keyword">for</span> j <span class="code-keyword">in</span> <span class="code-function">range</span>(<span class="code-function">len</span>(chunk)):</span>
+<span class="code-line">            result.<span class="code-function">append</span>(chunk[j] ^ key_bytes[j])</span>
+<span class="code-line">        c = (c * multiplier) &amp; <span class="code-number">0xFFFFFFFF</span></span>
+<span class="code-line">    <span class="code-keyword">return</span> <span class="code-function">bytes</span>(result)</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI NGHĨA TỪNG DÒNG</span>
+            <div class="translation-lines">
+              <p class="tl"><strong>Thuật toán 1 (Three-key running XOR):</strong> Ép 3 khóa ban đầu về đúng 1 byte (<code>&amp; 0xFF</code>, giá trị 0–255).</p>
+              <p class="tl">Mỗi byte dữ liệu được XOR với tổ hợp <code>(k1 + k2 ^ k3)</code>. Xong 1 byte, 3 bánh răng lập tức xoay dây chuyền: <code>k1</code> tăng 3 → <code>k2</code> XOR với <code>k1 + 7</code> → <code>k3</code> cộng <code>k2 + 1</code>.</p>
+              <p class="tl"><strong>Thuật toán 2 (Multiplicative LCG XOR):</strong> Xử lý theo từng cụm 4 byte (<code>range(0, len, 4)</code>) dựa trên bộ sinh <span class="term" data-definition="LCG (Linear Congruential Generator) là thuật toán sinh số giả ngẫu nhiên bằng cách nhân số hiện tại với một hằng số rồi lấy phần dư theo 2^32.">LCG</span>.</p>
+              <p class="tl">Đổi số nguyên 32-bit <code>c</code> thành 4 byte Little-Endian, XOR lần lượt với cụm 4 byte dữ liệu, rồi nhân <code>c = (c * multiplier) &amp; 0xFFFFFFFF</code> cho cụm tiếp theo.</p>
+              <p class="tl"><strong>Điểm chung cực hay:</strong> Vì khóa chỉ phụ thuộc vị trí (không phụ thuộc dữ liệu gốc) và phép XOR có tính đối xứng, bạn gọi <strong>cùng một hàm</strong> lần 1 để mã hóa, gọi lần 2 với cùng khóa sẽ giải mã nguyên vẹn!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Parallel POC 1 — DLL Sideloading + LoadLibraryControlFlowRedirection -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Song song POC 1: Làm sao <code>hpbprndiLOC.dll</code> cướp luồng chạy mà không để lại dấu vết?</h2>
+        <p>Biết cách DLL giải mã dữ liệu rồi — nhưng làm sao nó được Windows nạp lên và chạy mã độc một cách êm ru? Câu trả lời nằm ở bộ đôi <span class="term" data-definition="DLL Sideloading là kỹ thuật lợi dụng thứ tự tìm kiếm thư viện của Windows: chương trình .exe hợp pháp (có chữ ký số của hãng lớn như HP) sẽ ưu tiên nạp file .dll cùng tên nằm chung thư mục với nó trước khi tìm trong System32.">DLL Sideloading</span> và <strong>POC 1: <code>LoadLibraryControlFlowRedirection</code></strong>.</p>
+        <p>Hãy hình dung một <strong>trạm chuyển phát nhanh bị tráo địa chỉ hoàn trả</strong>: khi <code>hpbprndi.exe</code> (file HP thật có chữ ký số) nạp <code>hpbprndiLOC.dll</code>, hệ điều hành đi qua chuỗi gọi hàm trên <span class="term" data-definition="Stack (ngăn xếp) là vùng nhớ lưu vết các hàm đang gọi lồng nhau. Mỗi khi hàm A gọi hàm B, CPU ghi 'địa chỉ quay về' (return address) của A lên stack để khi B chạy xong biết đường trở về đúng chỗ cũ.">stack</span>. Mã độc tạm dừng toàn bộ luồng khác, lén ghi đè địa chỉ quay về của <code>LoadLibraryExA</code> để rẽ sang chạy mã độc — chạy xong thì <strong>tự trả lại byte gốc</strong>!</p>
+
+        <div class="flow-animation" data-steps='[
+          {"highlight":"flow-m3-actor-1","label":"1. Windows chạy hpbprndi.exe (file HP có chữ ký số hợp lệ). Nó gọi LoadLibraryA để nạp gói ngôn ngữ hpbprndiLOC.dll cùng thư mục."},
+          {"highlight":"flow-m3-actor-2","label":"2. Chuỗi gọi chuẩn trên Stack: LoadLibraryA → LoadLibraryExA → LoadLibraryExW nạp DLL độc vào RAM và kích hoạt DllMain.","packet":true,"from":"m3-actor-1","to":"m3-actor-2"},
+          {"highlight":"flow-m3-actor-3","label":"3. Bên trong DllMain (POC 1): đóng băng mọi thread khác bằng SuspendThread, tìm địa chỉ return của LoadLibraryExA trên stack và lưu lại byte gốc.","packet":true,"from":"m3-actor-2","to":"m3-actor-3"},
+          {"highlight":"flow-m3-actor-3","label":"4. Ghi đè vị trí return bằng lệnh CALL nhảy tới shellcode/Native Loader. Khi LoadLibraryExW kết thúc, CPU tự động rẽ nhánh vào mã độc!"},
+          {"highlight":"flow-m3-actor-4","label":"5. Mã độc giải mã cấu hình bằng Native XOR (hàm Python ở trên), thiết lập Stage 2 rồi KHÔI PHỤC nguyên vẹn byte gốc của LoadLibraryExA — không để lại dấu hook!","packet":true,"from":"m3-actor-3","to":"m3-actor-4"}
+        ]'>
+          <div class="flow-actors">
+            <div class="flow-actor" id="flow-m3-actor-1">
+              <div class="flow-actor-icon">🖨️</div>
+              <span>hpbprndi.exe<br><small>(HP Signed)</small></span>
+            </div>
+            <div class="flow-actor" id="flow-m3-actor-2">
+              <div class="flow-actor-icon">📚</div>
+              <span>LoadLibrary<br><small>(Stack Chain)</small></span>
+            </div>
+            <div class="flow-actor" id="flow-m3-actor-3">
+              <div class="flow-actor-icon">🔀</div>
+              <span>POC 1 Hook<br><small>(Return Addr)</small></span>
+            </div>
+            <div class="flow-actor" id="flow-m3-actor-4">
+              <div class="flow-actor-icon">🧹</div>
+              <span>Native XOR &amp;<br><small>Tự dọn dấu vết</small></span>
+            </div>
+          </div>
+
+          <div class="flow-packet" id="flow-packet-m3"></div>
+          <div class="flow-step-label">Bấm "Bước tiếp theo" để xem từng bước POC 1 bẻ lái luồng thực thi</div>
+
+          <div class="flow-controls">
+            <button class="btn flow-next-btn">Bước tiếp theo →</button>
+            <button class="btn flow-reset-btn">Chạy lại</button>
+            <span class="flow-progress"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Why POC 1 + Thread Suspension matter -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Tại sao không chạy thẳng trong <code>DllMain</code> mà phải vòng vèo qua POC 1?</h2>
+        <p>Trong Windows, <span class="term" data-definition="Loader Lock là khóa đồng bộ nội bộ của Windows khi đang chạy hàm DllMain. Nếu code trong DllMain gọi các API phức tạp (như COM, tạo thread, nạp thêm DLL khác), chương trình sẽ bị treo cứng (deadlock).">Loader Lock</span> cấm bạn làm nhiều việc nhạy cảm (như gọi COM hay nạp thêm DLL) bên trong <code>DllMain</code>. POC 1 giải quyết trọn vẹn bài toán này bằng 3 nước đi:</p>
+
+        <div class="step-cards stagger-children">
+          <div class="step-card animate-in">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <strong>Đóng băng các luồng khác (Thread Suspension)</strong>
+              <p>Dùng <code>CreateToolhelp32Snapshot</code> + <code>SuspendThread</code> để tạm dừng mọi thread khác trong tiến trình <code>hpbprndi.exe</code> — ngăn thread giám sát của <span class="term" data-definition="EDR (Endpoint Detection and Response) là phần mềm bảo mật doanh nghiệp theo dõi hành vi thời gian thực của mọi tiến trình trên máy tính.">EDR</span> can thiệp khi đang sửa stack.</p>
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <strong>Chờ thoát khỏi Loader Lock rồi mới rẽ nhánh</strong>
+              <p>Nhờ hook vào điểm trả về của <code>LoadLibraryExA</code>, mã độc chỉ thực sự chạy <em>ngay sau khi</em> Windows vừa nhả Loader Lock — tha hồ gọi COM, tạo file, kích hoạt Stage 2 mà không bao giờ bị treo.</p>
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <strong>Tự dọn dẹp sạch sẽ (Self-Cleaning Hook)</strong>
+              <p>Ngay khi rẽ nhánh thành công, mã độc trả lại các byte gốc đã sao lưu. Nếu EDR quét bộ nhớ sau đó, hàm <code>LoadLibraryExA</code> trông hoàn toàn nguyên bản!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-accent">
+          <div class="callout-icon">💡</div>
+          <div class="callout-content">
+            <strong class="callout-title">Góc nhìn phân tích mã độc</strong>
+            <p>Trong <code>hpbprndiLOC.dll</code>, các chuỗi API dùng để gọi <code>SuspendThread</code> hay tìm địa chỉ stack đều được giấu bằng đúng 2 hàm <code>native_xor_three_key()</code> và <code>native_xor_multiplicative()</code> mà bạn vừa đọc trong <code>kazuar_builder.py</code>!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Module 3 Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Kiểm tra hiểu sâu Module 3</h2>
+        <div class="quiz-container" id="quiz-module3">
+          <div class="quiz-question-block"
+               data-correct="opt-b"
+               data-explanation-right="Chính xác! Trong native_xor_three_key, việc cập nhật k1, k2, k3 chỉ dựa vào giá trị khóa trước đó (không phụ thuộc vào byte plaintext hay ciphertext). Kết hợp tính chất (X ^ K) ^ K = X của XOR, chạy lại cùng hàm với cùng (key1, key2, key3) sẽ khôi phục 100% dữ liệu gốc."
+               data-explanation-wrong="Chưa đúng. Hãy để ý các dòng 94-96: k1, k2, k3 hoàn toàn không dùng biến byte để cập nhật, nên chuỗi running key sinh ra ở lần mã hóa và lần giải mã giống hệt nhau.">
+            <h3 class="quiz-question">1. Trong <code>kazuar_builder.py</code> chỉ có duy nhất 1 hàm <code>native_xor_three_key()</code> mà không có hàm decrypt riêng. Vì sao vẫn giải mã được?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="opt-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì <code>native_xor_three_key</code> chỉ dùng để băm một chiều (hash), không giải mã lại được.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì chuỗi khóa chạy (running key) chỉ phụ thuộc 3 khóa đầu vào và phép XOR có tính đối xứng: áp dụng lần 2 sẽ hoàn nguyên dữ liệu.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì hàm tự động phát hiện dữ liệu đã mã hóa hay chưa bằng magic bytes.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="opt-c"
+               data-explanation-right="Chuẩn không cần chỉnh! Hook tạm thời trên LoadLibraryExA tự khôi phục byte gốc ngay khi mã độc giành quyền điều khiển, nên mọi công cụ quét phát hiện hook bộ nhớ sau đó sẽ thấy vùng nhớ sạch bóng."
+               data-explanation-wrong="Chưa chính xác. POC 1 thực chất CÓ ghi đè tạm thời lệnh CALL vào vùng thực thi, nhưng bí quyết tàng hình nằm ở việc nó lưu byte gốc và khôi phục lại ngay lập tức sau khi nhảy vào payload.">
+            <h3 class="quiz-question">2. Điểm thông minh nhất giúp POC 1 (<code>LoadLibraryControlFlowRedirection</code>) qua mặt các trình quét bộ nhớ sau khi chạy là gì?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="opt-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Nó chạy toàn bộ mã độc trong Python thay vì C/C++.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Nó xóa vĩnh viễn file <code>hpbprndi.exe</code> khỏi ổ cứng ngay khi vừa khởi động.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Nó lưu byte gốc trước khi ghi đè lệnh CALL, và ngay khi chuyển luồng xong sẽ khôi phục lại nguyên vẹn để xóa sạch dấu vết hook.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module3')">Kiểm tra đáp án</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module3')">Làm lại</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>
+<section class="module" id="module-4" style="background: var(--color-bg)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">04</span>
+      <h1 class="module-title">Đường ống Mã hóa: Seed → Deflate → AES-256-CBC</h1>
+      <p class="module-subtitle">Trái tim của Stage 2 (<code>GaldpadngiPoro.cs</code>) được tái tạo từng bước trong Python — từ chuỗi seed <code>"2337973361"</code> đến file thực thi <code>MZ</code>.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: Metaphor & Interactive Data Flow -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Hút chân không rồi khóa trong két sắt nối dây chuyền</h2>
+        <p>Để cất giấu 3 payload Stage 3 (<code>KERNEL</code>, <code>WORKER</code>, <code>BRIDGE</code>) dưới dạng các file vô hại như <code>jayb.dadk</code>, Stage 2 dùng quy trình 3 bước như <strong>đóng gói hàng mật</strong>: trước tiên <em>hút chân không</em> cho gọn (<span class="term" data-definition="Raw Deflate là thuật toán nén dữ liệu (giống ruột của file ZIP) nhưng bỏ đi phần tiêu đề (header) và mã kiểm tra (checksum) bên ngoài để tránh bị công cụ nhận diện định dạng nén.">Raw Deflate</span>), sau đó <em>lấp đầy hộp 16 byte</em> (<span class="term" data-definition="PKCS7 Padding là quy tắc chèn thêm N byte có giá trị bằng N vào cuối dữ liệu sao cho tổng độ dài chia hết cho 16 byte — kích thước khối bắt buộc của thuật toán AES.">PKCS7 Padding</span>), cuối cùng <em>khóa bằng két sắt dây chuyền</em> (<span class="term" data-definition="AES-256-CBC là chuẩn mã hóa khối cực mạnh dùng khóa 256-bit (32 byte). Chế độ CBC (Cipher Block Chaining) móc xích mỗi khối dữ liệu với khối đã mã hóa đứng trước nó bằng phép XOR, bắt đầu từ IV.">AES-256-CBC</span>).</p>
+
+        <div class="flow-animation" data-steps='[
+          {"highlight":"flow-m4-actor-1","label":"1. Đầu vào: File .NET PE (bắt đầu bằng 2 byte MZ) và chuỗi seed mặc định của Kazuar v3 là 2337973361."},
+          {"highlight":"flow-m4-actor-2","label":"2. Key Derivation: SHA256(seed) sinh ra Key 32 byte (WingmitDiokonem.cs) và MD5(seed) sinh ra IV 16 byte (StcmbecconRssbjecti.cs).","packet":true,"from":"m4-actor-1","to":"m4-actor-2"},
+          {"highlight":"flow-m4-actor-3","label":"3. Raw Deflate: zlib.compress(plaintext, 9)[2:-4] nén tối đa rồi cắt bỏ 2 byte header zlib và 4 byte Adler-32 trailer.","packet":true,"from":"m4-actor-1","to":"m4-actor-3"},
+          {"highlight":"flow-m4-actor-4","label":"4. PKCS7 Pad + AES-256-CBC Encrypt: Bọc đầy bội số 16 byte rồi mã hóa bằng Key + IV → ra Ciphertext không còn dấu vết MZ!","packet":true,"from":"m4-actor-3","to":"m4-actor-4"},
+          {"highlight":"flow-m4-actor-1","label":"5. Chiều Giải mã (Stage 2 trong RAM): AES Decrypt → bỏ padding → zlib.decompress(data, -15) → phục hồi nguyên vẹn file MZ!","packet":true,"from":"m4-actor-4","to":"m4-actor-1"}
+        ]'>
+          <div class="flow-actors">
+            <div class="flow-actor" id="flow-m4-actor-1">
+              <div class="flow-actor-icon">📄</div>
+              <span>Plaintext PE<br><small>(MZ + Seed)</small></span>
+            </div>
+            <div class="flow-actor" id="flow-m4-actor-2">
+              <div class="flow-actor-icon">🔑</div>
+              <span>SHA256 &amp; MD5<br><small>(Key 32B / IV 16B)</small></span>
+            </div>
+            <div class="flow-actor" id="flow-m4-actor-3">
+              <div class="flow-actor-icon">🗜️</div>
+              <span>Raw Deflate<br><small>([2:-4] / -15)</small></span>
+            </div>
+            <div class="flow-actor" id="flow-m4-actor-4">
+              <div class="flow-actor-icon">🔐</div>
+              <span>AES-256-CBC<br><small>(Ciphertext)</small></span>
+            </div>
+          </div>
+
+          <div class="flow-packet" id="flow-packet-m4"></div>
+          <div class="flow-step-label">Bấm "Bước tiếp theo" để theo dõi dòng chảy của 1 payload qua đường ống mã hóa</div>
+
+          <div class="flow-controls">
+            <button class="btn flow-next-btn">Bước tiếp theo →</button>
+            <button class="btn flow-reset-btn">Chạy lại</button>
+            <span class="flow-progress"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Key Derivation & Encrypt/Decrypt Pipeline Code Translation -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Đọc code thật: Tại sao lại có <code>[2:-4]</code> và <code>-15</code>?</h2>
+        <p>Đây là hai chi tiết nhỏ nhưng cực kỳ dễ vấp nếu bạn tự viết lại công cụ giải mã Kazuar. Hàm <code>zlib.compress()</code> mặc định bọc thêm 2 byte tiêu đề ở đầu và 4 byte <span class="term" data-definition="Checksum (mã kiểm tra lỗi, cụ thể là Adler-32 trong zlib) là 4 byte gắn ở cuối dữ liệu nén để kiểm tra xem dữ liệu có bị hỏng khi truyền tải không.">checksum</span> ở cuối, trong khi <code>DeflateStream</code> của C# (.NET) dùng <strong>Raw Deflate</strong> trần trụi không vỏ bọc!</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">kazuar_builder.py · dòng 117–123 &amp; 198–208</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">derive_key</span>(seed: str) -> bytes:</span>
+<span class="code-line">    <span class="code-keyword">return</span> hashlib.<span class="code-function">sha256</span>(seed.<span class="code-function">encode</span>(<span class="code-string">"utf-8"</span>)).<span class="code-function">digest</span>()</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">derive_iv</span>(seed: str) -> bytes:</span>
+<span class="code-line">    <span class="code-keyword">return</span> hashlib.<span class="code-function">md5</span>(seed.<span class="code-function">encode</span>(<span class="code-string">"utf-8"</span>)).<span class="code-function">digest</span>()</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">encrypt_payload</span>(plaintext: bytes, seed: str) -> bytes:</span>
+<span class="code-line">    <span class="code-comment">"""Plaintext -> Raw Deflate -> AES-256-CBC -> Output"""</span></span>
+<span class="code-line">    compressed = zlib.<span class="code-function">compress</span>(plaintext, level=<span class="code-number">9</span>)[<span class="code-number">2</span>:-<span class="code-number">4</span>]</span>
+<span class="code-line">    <span class="code-keyword">return</span> <span class="code-function">aes_cbc_encrypt</span>(compressed, <span class="code-function">derive_key</span>(seed), <span class="code-function">derive_iv</span>(seed))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">decrypt_payload</span>(ciphertext: bytes, seed: str) -> bytes:</span>
+<span class="code-line">    <span class="code-comment">"""Ciphertext -> AES decrypt -> Raw Inflate -> Plaintext"""</span></span>
+<span class="code-line">    compressed = <span class="code-function">aes_cbc_decrypt</span>(ciphertext, <span class="code-function">derive_key</span>(seed), <span class="code-function">derive_iv</span>(seed))</span>
+<span class="code-line">    <span class="code-keyword">return</span> zlib.<span class="code-function">decompress</span>(compressed, -<span class="code-number">15</span>)</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI NGHĨA TỪNG DÒNG</span>
+            <div class="translation-lines">
+              <p class="tl">Băm chuỗi <code>seed</code> bằng <strong>SHA256</strong> để luôn nhận đúng 32 byte (256 bit) làm khóa AES — khớp class <code>WingmitDiokonem.cs</code>.</p>
+              <p class="tl">Băm cùng chuỗi <code>seed</code> bằng <strong>MD5</strong> để luôn nhận đúng 16 byte (128 bit) làm <span class="term" data-definition="IV (Initialization Vector — Vector khởi tạo) là khối 16 byte đầu tiên trộn với khối dữ liệu số 1 trong chế độ AES-CBC để làm xáo trộn ngay từ khối đầu.">IV</span> — khớp class <code>StcmbecconRssbjecti.cs</code>.</p>
+              <p class="tl">Nén tối đa mức 9 rồi cắt <code>[2:-4]</code>: lột bỏ 2 byte header <code>78 DA</code> và 4 byte checksum cuối để thành chuẩn Raw Deflate y hệt .NET <code>DeflateStream</code>.</p>
+              <p class="tl">Gửi dữ liệu đã nén sang <code>aes_cbc_encrypt()</code> cùng Key và IV vừa tạo.</p>
+              <p class="tl">Chiều ngược lại: giải mã AES trước, rồi gọi <code>zlib.decompress(compressed, -15)</code>. Số âm <code>-15</code> dặn zlib: <em>"Đây là Raw Inflate, đừng tìm header zlib hay gzip nhé!"</em></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Layer Toggle Demo (Inspecting Payload Transformation + 3-Tier Fallback) -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Soi cận cảnh dữ liệu biến hình qua 3 lớp &amp; Cơ chế Fallback</h2>
+        <p>Bấm chuyển giữa 3 thẻ dưới đây để thấy cùng một payload trông như thế nào qua từng trạm trong <code>encrypt_payload()</code>, và cơ chế 3 tầng thư viện của <code>aes_cbc_encrypt()</code>:</p>
+
+        <div class="layer-demo">
+          <div class="layer-tabs">
+            <button class="layer-tab active" onclick="showLayer('layer-m4-1', this)">1. Plaintext (.NET PE)</button>
+            <button class="layer-tab" onclick="showLayer('layer-m4-2', this)">2. Raw Deflate + PKCS7</button>
+            <button class="layer-tab" onclick="showLayer('layer-m4-3', this)">3. AES-256-CBC (3-Tier)</button>
+          </div>
+          <div class="layer-viewport">
+            <div class="layer" id="layer-m4-1" style="display:block">
+              <div class="badge-list">
+                <div class="badge-item">
+                  <code class="badge-code">4D 5A 90 00 ...</code>
+                  <span class="badge-desc">Mở đầu bằng <strong>"MZ"</strong> — chữ ký đặc trưng của file thực thi Windows (.exe/.dll). Antivirus nhận ra ngay lập tức nếu để trần.</span>
+                </div>
+                <div class="badge-item">
+                  <code class="badge-code">seed = "2337973361"</code>
+                  <span class="badge-desc">Key SHA256 = <code>7e16afd5...a58664d9</code> (32B) · IV MD5 = <code>ddc934ac...195d5da12</code> (16B).</span>
+                </div>
+              </div>
+            </div>
+            <div class="layer" id="layer-m4-2" style="display:none">
+              <div class="badge-list">
+                <div class="badge-item">
+                  <code class="badge-code">zlib.compress(...)[2:-4]</code>
+                  <span class="badge-desc">Nén kích thước xuống còn khoảng 35–50%, cắt sạch 2B đầu + 4B cuối để không lộ chữ ký <code>78 DA</code> của zlib.</span>
+                </div>
+                <div class="badge-item">
+                  <code class="badge-code">_pkcs7_pad(data, 16)</code>
+                  <span class="badge-desc">Nếu dữ liệu dư 11 byte (thiếu 5 byte nữa tròn 16), chèn thêm <code>\x05\x05\x05\x05\x05</code> vào cuối. (Kazuar C# dùng ISO10126 — cũng đọc byte cuối để cắt y hệt!)</span>
+                </div>
+              </div>
+            </div>
+            <div class="layer" id="layer-m4-3" style="display:none">
+              <div class="badge-list">
+                <div class="badge-item">
+                  <code class="badge-code">Ưu tiên 1: pycryptodome</code>
+                  <span class="badge-desc">Thử <code>from Crypto.Cipher import AES</code> trước — chuẩn AES-256-CBC thực thụ, tương thích 100% với Kazuar C#.</span>
+                </div>
+                <div class="badge-item">
+                  <code class="badge-code">Ưu tiên 2: cryptography</code>
+                  <span class="badge-desc">Nếu chưa cài pycryptodome, tự động chuyển sang thư viện <code>cryptography</code> (vẫn là AES-256-CBC thật).</span>
+                </div>
+                <div class="badge-item">
+                  <code class="badge-code">Ưu tiên 3: XOR Demo</code>
+                  <span class="badge-desc">Nếu máy hoàn toàn không cài thư viện ngoài (chỉ có Python gốc), fallback sang vòng lặp CBC-XOR (dòng 163–170) để script vẫn chạy demo được mà không crash!</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-warning">
+          <div class="callout-icon">⚠️</div>
+          <div class="callout-content">
+            <strong class="callout-title">Cạm bẫy thực chiến khi debug</strong>
+            <p>Nếu bạn mã hóa trên máy A (đã cài <code>pycryptodome</code> → dùng AES thật) rồi mang file sang máy B (không cài thư viện nào → rơi vào nhánh Fallback XOR demo ở dòng 190), hàm <code>extract_payload()</code> sẽ giải mã ra rác và báo lỗi padding! Hãy luôn cài <code>pip install pycryptodome</code> khi cần tương thích mẫu Kazuar thật.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Module 4 Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Kiểm tra hiểu sâu Module 4</h2>
+        <div class="quiz-container" id="quiz-module4">
+          <div class="quiz-question-block"
+               data-correct="opt-a"
+               data-explanation-right="Chính xác! Vì bước nén đã cắt [2:-4] bỏ header zlib, nếu gọi zlib.decompress(compressed) mặc định (wbits=+15), zlib sẽ đi tìm 2 byte header 78 9C/78 DA, không thấy và ném ngay lỗi 'incorrect header check'."
+               data-explanation-wrong="Chưa đúng rồi. zlib.decompress() không tự đoán được raw deflate — bạn bắt buộc truyền wbits=-15 (giá trị âm) để báo nó giải nén luồng deflate trần không có header.">
+            <h3 class="quiz-question">1. Nếu bạn sửa dòng 207 từ <code>zlib.decompress(compressed, -15)</code> thành <code>zlib.decompress(compressed)</code>, chuyện gì sẽ xảy ra?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="opt-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Ném lỗi <code>zlib.error: Error -3 (incorrect header check)</code> vì dữ liệu nén đã bị cắt mất 2 byte zlib header bằng <code>[2:-4]</code>.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vẫn giải nén bình thường, chỉ chậm hơn một chút.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Chỉ bị mất 15 byte cuối cùng của file payload.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="opt-c"
+               data-explanation-right="Đúng chuẩn mật mã học! Dữ liệu nén xong có entropy thấp hơn trước khi nén bị lộ quy luật nếu nén sau mã hóa (vì ciphertext gần như ngẫu nhiên nên không nén được nữa). Nén trước vừa thu nhỏ kích thước, vừa làm mờ cấu trúc PE trước khi AES khóa lại."
+               data-explanation-wrong="Hãy nghĩ về tính chất của AES: đầu ra của AES giống như nhiễu ngẫu nhiên hoàn toàn, nên thuật toán nén Deflate không thể tìm thấy mẫu lặp để nén được nữa!">
+            <h3 class="quiz-question">2. Vì sao cả Kazuar v3 lẫn <code>encrypt_payload()</code> đều phải nén Deflate TRƯỚC rồi mới mã hóa AES-256-CBC (chứ không làm ngược lại)?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="opt-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì thư viện AES của Python không hỗ trợ đầu vào lớn hơn 1MB.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì <code>zlib.compress()</code> bắt buộc đầu vào phải bắt đầu bằng 2 byte <code>MZ</code>.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì dữ liệu sau khi mã hóa AES có tính ngẫu nhiên rất cao nên gần như không thể nén giảm dung lượng được nữa.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module4')">Kiểm tra đáp án</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module4')">Làm lại</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>
+<section class="module" id="module-5" style="background: var(--color-bg-warm)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">05</span>
+      <h1 class="module-title">Header 41-Byte &amp; 3 Lớp Evasion trong Python</h1>
+      <p class="module-subtitle">Cách <code>build_payload()</code> và <code>extract_payload()</code> đóng gói file <code>KZ3B</code> với 3 lớp bảo vệ: khóa theo máy, dấu sáp chống sửa, và mực tàng hình.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: Metaphor & 41-Byte Header Structure -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Phong bì ngoại giao: Dấu sáp · Mực tàng hình · Khóa theo căn phòng</h2>
+        <p>Sau khi mã hóa payload bằng AES-256-CBC ở Module 4, <code>kazuar_builder.py</code> bọc nó vào một <strong>phong bì ngoại giao</strong> có 41 byte tiêu đề (<span class="term" data-definition="Header (phần đầu file) là một đoạn byte cố định đặt ngay đầu tệp tin, chứa siêu dữ liệu (metadata) giúp chương trình đọc biết định dạng file, các cờ đã bật và kích thước gốc.">header</span>) đứng ngay phía trước. Bên trong phong bì này tích hợp 3 cơ chế phòng vệ song song với class <code>EeseOleAscaUtcent.cs</code> của Kazuar v3:</p>
+
+        <div class="badge-list stagger-children">
+          <div class="badge-item animate-in">
+            <code class="badge-code">0x00 · 4 bytes</code>
+            <span class="badge-desc"><strong>Magic <code>"KZ3B"</code></strong> — Chữ ký nhận diện định dạng (nếu bật <code>xor_obfuscation</code>, 4 byte này cũng bị XOR biến mất như mực tàng hình!).</span>
+          </div>
+          <div class="badge-item animate-in">
+            <code class="badge-code">0x04 · 1 byte</code>
+            <span class="badge-desc"><strong>Flags <span class="term" data-definition="Bitmask (mặt nạ bit) là kỹ thuật nhét nhiều công tắc bật/tắt (True/False) vào chung 1 byte bằng phép OR bit (|): bit 0 = 0x01, bit 1 = 0x02, bit 2 = 0x04.">bitmask</span></strong> — <code>0x01</code> = XOR Header · <code>0x02</code> = Anti-Tamper · <code>0x04</code> = Machine Binding.</span>
+          </div>
+          <div class="badge-item animate-in">
+            <code class="badge-code">0x05 · 4 bytes</code>
+            <span class="badge-desc"><strong>Original Size (uint32 LE)</strong> — Kích thước gốc của payload trước khi nén, dùng để đối chiếu lại sau khi giải mã.</span>
+          </div>
+          <div class="badge-item animate-in">
+            <code class="badge-code">0x09 · 32 bytes</code>
+            <span class="badge-desc"><strong>SHA256 Integrity Hash</strong> — "Dấu sáp niêm phong" của phần ciphertext (nếu tắt anti-tamper thì điền 32 byte <code>0x00</code>).</span>
+          </div>
+          <div class="badge-item animate-in">
+            <code class="badge-code">0x29 · N bytes</code>
+            <span class="badge-desc"><strong>Encrypted Payload</strong> — Dữ liệu đã nén Raw Deflate + mã hóa AES-256-CBC nối ngay phía sau byte thứ 41.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: build_payload() Code Translation -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bên trong <code>build_payload()</code>: Đóng gói &amp; Khóa theo máy</h2>
+        <p>Trong Kazuar thật (<code>EeseOleAscaUtcent.cs</code>), mã độc có 3 biến boolean ghép <code>domain + machine + user</code> vào trước seed <code>"2337973361"</code> để payload chỉ mở được trên đúng máy nạn nhân (<span class="term" data-definition="Machine Binding (khóa theo máy / Environmental Keying) là kỹ thuật trộn định danh máy tính vào khóa giải mã. Nếu nhà nghiên cứu copy file sang máy lab hoặc Sandbox để phân tích, giải mã sẽ thất bại vì khác máy!">Machine Binding</span>). Python tái tạo nguyên vẹn cơ chế đó:</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">kazuar_builder.py · dòng 229–266</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">build_machine_bound_seed</span>(base_seed: str) -> str:</span>
+<span class="code-line">    <span class="code-keyword">return</span> <span class="code-function">get_machine_id</span>() + base_seed</span>
+<span class="code-line"></span>
+<span class="code-line">MAGIC = <span class="code-string">b"KZ3B"</span></span>
+<span class="code-line">HEADER_SIZE = <span class="code-number">4</span> + <span class="code-number">1</span> + <span class="code-number">4</span> + <span class="code-number">32</span>  <span class="code-comment"># 41 bytes</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">build_payload</span>(input_data: bytes, seed: str,</span>
+<span class="code-line">                  xor_obfuscation: bool = <span class="code-keyword">False</span>,</span>
+<span class="code-line">                  anti_tamper: bool = <span class="code-keyword">False</span>,</span>
+<span class="code-line">                  machine_binding: bool = <span class="code-keyword">False</span>) -> bytes:</span>
+<span class="code-line">    effective_seed = <span class="code-function">build_machine_bound_seed</span>(seed) <span class="code-keyword">if</span> machine_binding <span class="code-keyword">else</span> seed</span>
+<span class="code-line">    flags = (<span class="code-number">0x01</span> <span class="code-keyword">if</span> xor_obfuscation <span class="code-keyword">else</span> <span class="code-number">0</span>) | \</span>
+<span class="code-line">            (<span class="code-number">0x02</span> <span class="code-keyword">if</span> anti_tamper <span class="code-keyword">else</span> <span class="code-number">0</span>) | \</span>
+<span class="code-line">            (<span class="code-number">0x04</span> <span class="code-keyword">if</span> machine_binding <span class="code-keyword">else</span> <span class="code-number">0</span>)</span>
+<span class="code-line">    encrypted = <span class="code-function">encrypt_payload</span>(input_data, effective_seed)</span>
+<span class="code-line">    integrity = <span class="code-function">compute_integrity_hash</span>(encrypted) <span class="code-keyword">if</span> anti_tamper <span class="code-keyword">else</span> <span class="code-string">b"\x00"</span> * <span class="code-number">32</span></span>
+<span class="code-line">    header = MAGIC + struct.<span class="code-function">pack</span>(<span class="code-string">"&lt;B"</span>, flags) + struct.<span class="code-function">pack</span>(<span class="code-string">"&lt;I"</span>, <span class="code-function">len</span>(input_data)) + integrity</span>
+<span class="code-line">    output = header + encrypted</span>
+<span class="code-line">    <span class="code-keyword">if</span> xor_obfuscation:</span>
+<span class="code-line">        xor_key = <span class="code-function">derive_key</span>(effective_seed)</span>
+<span class="code-line">        obf = <span class="code-function">bytearray</span>(header)</span>
+<span class="code-line">        <span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(<span class="code-function">len</span>(MAGIC), <span class="code-function">len</span>(header)):</span>
+<span class="code-line">            obf[i] ^= xor_key[i % <span class="code-function">len</span>(xor_key)]</span>
+<span class="code-line">        obf[:<span class="code-number">4</span>] = <span class="code-function">_xor_bytes</span>(MAGIC, xor_key[:<span class="code-number">4</span>])</span>
+<span class="code-line">        output = <span class="code-function">bytes</span>(obf) + encrypted</span>
+<span class="code-line">    <span class="code-keyword">return</span> output</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI NGHĨA TỪNG DÒNG</span>
+            <div class="translation-lines">
+              <p class="tl">Nếu bật <code>machine_binding</code>, ghép <code>hostname + username + USERDOMAIN</code> vào đầu <code>seed</code>. Nếu mang file sang máy khác, <code>effective_seed</code> sẽ sai ngay từ bước này!</p>
+              <p class="tl">Nén cả 3 công tắc bật/tắt vào 1 byte <code>flags</code> duy nhất bằng phép OR bit (<code>|</code>). Ví dụ bật cả 3 thì <code>flags = 0x07</code> (nhị phân <code>00000111</code>).</p>
+              <p class="tl">Gọi <code>encrypt_payload()</code> nén &amp; mã hóa AES, sau đó băm SHA256 phần <code>encrypted</code> làm dấu niêm phong chống sửa đổi.</p>
+              <p class="tl">Ghép 41 byte header: <code>KZ3B</code> (4B) + <code>flags</code> (1B) + <code>len(input_data)</code> (4B) + <code>integrity</code> (32B).</p>
+              <p class="tl"><strong>Lớp mực tàng hình:</strong> Nếu bật <code>xor_obfuscation</code>, dùng chính 32 byte <code>SHA256(effective_seed)</code> để XOR xoay vòng toàn bộ 41 byte header — trình quét file sẽ không còn thấy chuỗi <code>"KZ3B"</code> đâu nữa!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: extract_payload() Self-Detection Trick -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Cách <code>extract_payload()</code> tự nhận ra header đang bị ẩn XOR</h2>
+        <p>Một câu hỏi thú vị: khi giải mã, bạn <em>không hề truyền cờ</em> <code>--xor-obfuscation</code> vào lệnh <code>-m decrypt</code>! Làm sao <code>extract_payload()</code> tự biết header có bị XOR hay không? Hãy xem mẹo nhận diện cực gọn ở dòng 274–294:</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">kazuar_builder.py · dòng 274–294</span>
+            <pre><code>
+<span class="code-line">    xor_key = <span class="code-function">derive_key</span>(effective_seed)</span>
+<span class="code-line">    <span class="code-keyword">if</span> packed_data[:<span class="code-number">4</span>] != MAGIC <span class="code-keyword">and</span> <span class="code-function">_xor_bytes</span>(packed_data[:<span class="code-number">4</span>], xor_key[:<span class="code-number">4</span>]) == MAGIC:</span>
+<span class="code-line">        header = <span class="code-function">bytearray</span>(packed_data[:HEADER_SIZE])</span>
+<span class="code-line">        <span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(HEADER_SIZE):</span>
+<span class="code-line">            header[i] ^= xor_key[i % <span class="code-function">len</span>(xor_key)]</span>
+<span class="code-line">        packed_data = <span class="code-function">bytes</span>(header) + packed_data[HEADER_SIZE:]</span>
+<span class="code-line">    <span class="code-keyword">elif</span> packed_data[:<span class="code-number">4</span>] != MAGIC:</span>
+<span class="code-line">        <span class="code-keyword">raise</span> <span class="code-function">ValueError</span>(<span class="code-string">"Invalid format hoặc sai seed/machine"</span>)</span>
+<span class="code-line"></span>
+<span class="code-line">    flags = packed_data[<span class="code-number">4</span>]</span>
+<span class="code-line">    original_size = struct.<span class="code-function">unpack</span>(<span class="code-string">"&lt;I"</span>, packed_data[<span class="code-number">5</span>:<span class="code-number">9</span>])[<span class="code-number">0</span>]</span>
+<span class="code-line">    stored_hash = packed_data[<span class="code-number">9</span>:<span class="code-number">41</span>]</span>
+<span class="code-line">    encrypted = packed_data[HEADER_SIZE:]</span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-keyword">if</span> flags &amp; <span class="code-number">0x02</span>:</span>
+<span class="code-line">        <span class="code-keyword">if</span> <span class="code-function">compute_integrity_hash</span>(encrypted) != stored_hash:</span>
+<span class="code-line">            <span class="code-keyword">raise</span> <span class="code-function">ValueError</span>(<span class="code-string">"Integrity check FAILED — file bị tampered"</span>)</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI NGHĨA TỪNG DÒNG</span>
+            <div class="translation-lines">
+              <p class="tl">Nếu 4 byte đầu không phải <code>"KZ3B"</code>, hàm <strong>thử XOR 4 byte đầu</strong> với 4 byte đầu của <code>xor_key</code>. Nếu kết quả bật ra đúng <code>"KZ3B"</code> → đích thị header đã bị ẩn XOR, giải XOR toàn bộ 41 byte!</p>
+              <p class="tl">Nếu thử cả 2 cách vẫn không ra <code>"KZ3B"</code> → file không hợp lệ, hoặc bạn nhập sai seed / chạy sai máy.</p>
+              <p class="tl">Tách <code>flags</code>, <code>original_size</code>, <code>stored_hash</code> và phần <code>encrypted</code> ở đúng các vị trí cố định.</p>
+              <p class="tl">Kiểm tra bit số 1 (<code>flags &amp; 0x02</code>): nếu Anti-Tamper đang bật, tính lại SHA256 của <code>encrypted</code>. Chỉ cần ai đó sửa 1 bit trong file, hash lệch ngay và chương trình từ chối giải mã!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Drag-and-Drop Matching -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Ghép đúng cơ chế với vai trò trong Header 41-Byte</h2>
+        <p>Kéo (hoặc chạm giữ trên di động) từng thẻ bên trên thả vào đúng ô mô tả tương ứng:</p>
+
+        <div class="dnd-container" id="dnd-module5">
+          <div class="dnd-chips">
+            <div class="dnd-chip" draggable="true" data-answer="flag-01">Bit 0x01 (XOR Header)</div>
+            <div class="dnd-chip" draggable="true" data-answer="flag-02">Bit 0x02 (Anti-Tamper)</div>
+            <div class="dnd-chip" draggable="true" data-answer="flag-04">Bit 0x04 (Machine Bind)</div>
+            <div class="dnd-chip" draggable="true" data-answer="orig-size">Offset 0x05 (4 bytes)</div>
+          </div>
+          <div class="dnd-zones">
+            <div class="dnd-zone" data-correct="flag-04">
+              <p class="dnd-zone-label">Ghép hostname + username + USERDOMAIN vào seed để file chỉ giải mã được trên đúng máy tạo ra nó.</p>
+              <div class="dnd-zone-target">Thả vào đây</div>
+            </div>
+            <div class="dnd-zone" data-correct="flag-01">
+              <p class="dnd-zone-label">Che giấu chữ ký <code>"KZ3B"</code> và toàn bộ 41 byte đầu bằng <code>SHA256(effective_seed)</code> để qua mặt file scanner.</p>
+              <div class="dnd-zone-target">Thả vào đây</div>
+            </div>
+            <div class="dnd-zone" data-correct="flag-02">
+              <p class="dnd-zone-label">Lưu SHA256 của phần ciphertext vào offset <code>0x09..0x28</code>; nếu file bị sửa dù chỉ 1 byte sẽ báo lỗi ngay.</p>
+              <div class="dnd-zone-target">Thả vào đây</div>
+            </div>
+            <div class="dnd-zone" data-correct="orig-size">
+              <p class="dnd-zone-label">Lưu độ dài gốc của payload (uint32 Little-Endian) để đối chiếu lại sau khi giải mã và giải nén xong.</p>
+              <div class="dnd-zone-target">Thả vào đây</div>
+            </div>
+          </div>
+          <div style="margin-top: var(--space-4); display: flex; gap: var(--space-3);">
+            <button class="btn" onclick="checkDnD('dnd-module5')">Kiểm tra ghép cặp</button>
+            <button class="btn" onclick="resetDnD('dnd-module5')">Làm lại</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 5: Module 5 Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Kiểm tra tư duy gỡ lỗi Module 5</h2>
+        <div class="quiz-container" id="quiz-module5">
+          <div class="quiz-question-block"
+               data-correct="opt-b"
+               data-explanation-right="Chính xác! Vì bật --evasion enable nghĩa là cả xor_obfuscation lẫn machine_binding đều BẬT. Trên máy B, get_machine_id() trả về chuỗi khác máy A → xor_key khác → bước thử XOR 4 byte đầu không ra 'KZ3B' → ném lỗi ở dòng 283 ngay trước khi kịp đọc flags!"
+               data-explanation-wrong="Hãy lần theo thứ tự thực thi của extract_payload() từ dòng 271 đến 283: khi bật cả xor_obfuscation và machine_binding, sai máy sẽ làm sai xor_key ngay ở bước kiểm tra 4 byte MAGIC đầu tiên.">
+            <h3 class="quiz-question">1. Bạn đóng gói <code>packed.bin</code> trên máy A với <code>--evasion enable</code>, rồi copy sang máy B chạy <code>-m decrypt --machine-binding enable</code>. Lỗi nào sẽ xuất hiện ĐẦU TIÊN?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="opt-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span><code>Integrity check FAILED — file bị tampered</code></span>
+              </button>
+              <button class="quiz-option" data-value="opt-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span><code>Invalid format hoặc sai seed/machine</code> (vì <code>xor_key</code> tính từ máy B không giải ra được <code>"KZ3B"</code>).</span>
+              </button>
+              <button class="quiz-option" data-value="opt-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span><code>Kích thước không khớp</code> sau khi giải nén zlib.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module5')">Kiểm tra đáp án</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module5')">Làm lại</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>
+<section class="module" id="module-6" style="background: var(--color-bg)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">06</span>
+      <h1 class="module-title">Song song POC 2 &amp; POC 3: Nghệ thuật Tàng hình OS-Level</h1>
+      <p class="module-subtitle">Khi mã hóa Python thôi là chưa đủ: Cách Kazuar v3 làm mù ETW/AMSI không cần sửa RAM (POC 2) và mượn tay Windows làm việc bẩn (POC 3).</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: Metaphor & POC 2 (PatchlessEtwAndAmsiBypass) -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">POC 2: Bẻ hướng camera mà không cần đập vỡ ống kính</h2>
+        <p>Khi Stage 2 giải mã xong file .NET bằng đúng thuật toán AES + Raw Inflate (Module 4), Windows sẽ lập tức quét đoạn code đó qua <span class="term" data-definition="AMSI (Antimalware Scan Interface) là trạm kiểm soát an ninh của Windows: trước khi chạy code .NET hoặc PowerShell trong RAM, Windows gửi bộ nhớ đó cho Antivirus quét.">AMSI</span> và ghi nhật ký hành vi bằng <span class="term" data-definition="ETW (Event Tracing for Windows) là hệ thống camera nhật ký cấp sâu của Windows, ghi lại mọi lần nạp DLL, tạo tiến trình, ghi Registry để EDR theo dõi.">ETW</span>. Cách bypass cũ (ghi đè lệnh <code>RET</code> lên đầu hàm <code>AmsiScanBuffer</code>) bị EDR phát hiện ngay vì byte trong RAM khác với file gốc trên ổ cứng.</p>
+        <p><strong>POC 2 (<code>PatchlessEtwAndAmsiBypass</code>)</strong> dùng một chiêu thiên tài — giống như <strong>bẻ hướng camera bằng điều khiển từ xa mà không hề chạm tay vào ống kính</strong>: lợi dụng các <span class="term" data-definition="Hardware Breakpoints (Dr0–Dr7) là các thanh ghi gỡ lỗi tích hợp sẵn trong phần cứng CPU Intel/AMD. Khi CPU chạy tới đúng địa chỉ lưu trong Dr0–Dr3, nó tự dừng lại và phát tín hiệu ngoại lệ (exception) mà KHÔNG sửa đổi bất kỳ byte code nào trong RAM!">Hardware Breakpoints (Dr0–Dr7)</span> kết hợp <span class="term" data-definition="VEH (Vectored Exception Handler) là cơ chế cho phép chương trình đăng ký một hàm xử lý ngoại lệ chạy TRƯỚC tất cả mọi bộ xử lý khác của Windows.">VEH</span> và <code>NtContinue</code>.</p>
+
+        <div class="step-cards stagger-children">
+          <div class="step-card animate-in">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <strong>Đăng ký VEH &amp; Định vị 2 mục tiêu</strong>
+              <p>Đăng ký hàm VEH đón đầu mọi ngoại lệ, đồng thời tìm địa chỉ trong RAM của <code>NtTraceControl</code> (cửa ngõ ETW) và <code>AmsiScanBuffer</code> (cửa ngõ AMSI).</p>
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <strong>Gài bẫy vào thanh ghi CPU <code>Dr0 / Dr1 / Dr7</code> qua <code>NtContinue</code></strong>
+              <p>Đặt <code>Dr0 = NtTraceControl</code>, <code>Dr1 = AmsiScanBuffer</code>, bật cờ <code>Dr7</code> ở chế độ EXECUTE, rồi nạp trạng thái CPU bằng <code>NtContinue</code> (né hàm <code>SetThreadContext</code> vốn bị EDR giám sát gắt).</p>
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <strong>Đánh tráo kết quả trong chớp mắt — 0 byte RAM bị sửa!</strong>
+              <p>Khi Windows gọi <code>AmsiScanBuffer</code>, CPU chạm <code>Dr1</code> → nhảy vào VEH → VEH ghi <code>AMSI_RESULT_CLEAN (0)</code>, đặt <code>RAX = S_OK</code> và nhảy thẳng con trỏ lệnh <code>RIP</code> về địa chỉ trả về. Hàm quét <strong>chưa từng chạy lấy 1 lệnh</strong>, còn bộ nhớ vẫn nguyên vẹn 100%!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: POC 3 (ShellWindowComFolderCreate) + COM Attribution Misdirection -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">POC 3: Mượn thẻ nhân viên nội bộ đi mở cửa (COM Abuse)</h2>
+        <p>Tắt được camera rồi, nhưng nếu DLL lạ tự tay tạo thư mục hay ghi Registry, EDR vẫn sẽ nghi ngờ. <strong>POC 3 (<code>ShellWindowComFolderCreate</code>)</strong> chứng minh cách Kazuar dùng <span class="term" data-definition="COM (Component Object Model) là kiến trúc 'gọi dịch vụ hộ' của Windows: một tiến trình có thể yêu cầu tiến trình hệ thống khác (như explorer.exe hoặc dllhost.exe) thực hiện thao tác thay mình thông qua mã định danh CLSID.">COM</span> để đánh tráo danh tính thủ phạm (<em>Attribution Misdirection</em>):</p>
+
+        <div class="icon-rows stagger-children">
+          <div class="icon-row animate-in">
+            <div class="icon-circle" style="background: var(--color-actor-1)">📝</div>
+            <div>
+              <strong>Ghi Registry → EDR thấy <code>wmiprvse.exe</code></strong>
+              <p>Thay vì gọi trực tiếp Win32 Registry API, malware ra lệnh qua WMI — để tiến trình quản trị hợp pháp của Windows ghi Registry hộ.</p>
+            </div>
+          </div>
+          <div class="icon-row animate-in">
+            <div class="icon-circle" style="background: var(--color-actor-2)">📁</div>
+            <div>
+              <strong>Tạo thư mục (POC 3) → EDR thấy <code>explorer.exe</code></strong>
+              <p>Gọi COM <code>CLSID_ShellWindows</code> nhờ Windows Explorer tự tay tạo thư mục — hành vi 100% bình thường trong mắt mọi bộ lọc EDR.</p>
+            </div>
+          </div>
+          <div class="icon-row animate-in">
+            <div class="icon-circle" style="background: var(--color-actor-3)">💾</div>
+            <div>
+              <strong>Ghi file ẩn → Qua <code>ADODB.Stream</code> (bản sao HKCU)</strong>
+              <p>Nhân bản COM <code>ADODB.Stream</code> từ <code>HKCR</code> sang <code>HKCU</code> (Windows luôn ưu tiên tìm HKCU trước) để ghi file mà né các hook trên <code>CreateFile/WriteFile</code>.</p>
+            </div>
+          </div>
+          <div class="icon-row animate-in">
+            <div class="icon-circle" style="background: var(--color-actor-5)">🚀</div>
+            <div>
+              <strong>Chạy Stage 2 .NET → EDR thấy <code>dllhost.exe</code></strong>
+              <p>Đăng ký CLSID trỏ vào <code>mscoree.dll</code> + <code>jtjdypzmb.yqg</code> rồi gọi <code>CoCreateInstance()</code> → mã .NET chạy gọn trong tiến trình COM Surrogate <code>dllhost.exe</code>!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Group Chat Animation — All Actors + POCs Working Together -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Phòng chat hậu trường: Toàn bộ chuỗi Kazuar + 3 POC phối hợp ra sao?</h2>
+        <p>Bấm <strong>"Tin nhắn tiếp theo"</strong> (hoặc <strong>"Chạy tất cả"</strong>) để nghe các nhân vật trao đổi trực tiếp từ lúc Stage 1 kích hoạt đến khi giải mã xong Stage 3 bằng đúng pipeline của <code>kazuar_builder.py</code>:</p>
+
+        <div class="chat-window" id="chat-module6">
+          <div class="chat-messages">
+            <div class="chat-message" data-msg="0" data-sender="loader" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-1)">L1</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-1)">hpbprndiLOC.dll (Stage 1)</span>
+                <p>Tôi vừa lọt vào qua DLL Sideloading của HP! POC 1 đã hook xong return address của LoadLibraryExA và tự khôi phục byte gốc sạch bóng.</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="1" data-sender="veh" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-2)">Dr</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-2)">CPU Dr0/Dr1 + VEH (POC 2)</span>
+                <p>Đã nhận lệnh qua NtContinue! Tôi gài sẵn Dr0 vào NtTraceControl và Dr1 vào AmsiScanBuffer. Không sửa 1 byte RAM nào — camera ETW &amp; AMSI đã mù!</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="2" data-sender="explorer" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-4)">Ex</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-4)">explorer.exe (POC 3)</span>
+                <p>Tôi vừa tạo thư mục hộ qua CLSID_ShellWindows, còn wmiprvse.exe đã ghi xong 3 CLSID đăng ký file .NET jtjdypzmb.yqg vào Registry.</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="3" data-sender="edr" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-3)">🛡</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-3)">EDR Security Monitor</span>
+                <p>Hmm... kiểm tra log: HP signed exe chạy bình thường, explorer.exe tạo folder, wmiprvse.exe sửa Registry, bộ nhớ AmsiScanBuffer nguyên vẹn. Mọi thứ đều sạch!</p>
+              </div>
+            </div>
+            <div class="chat-message" data-msg="4" data-sender="dllhost" style="display:none">
+              <div class="chat-avatar" style="background: var(--color-actor-5)">S2</div>
+              <div class="chat-bubble">
+                <span class="chat-sender" style="color: var(--color-actor-5)">dllhost.exe (Stage 2 .NET)</span>
+                <p>Tới lượt tôi! Vì tôi là tiến trình MỚI nên Dr0/Dr1 của Stage 1 không truyền sang được — tôi vừa bật lại POC 2 lần 2 bằng C#, rồi chạy SHA256/MD5("2337973361") → AES-256-CBC → Raw Inflate (-15) để bung 3 module KERNEL, WORKER, BRIDGE thẳng vào RAM!</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-typing" style="display:none">
+            <div class="chat-avatar" id="chat-module6-typing-avatar">?</div>
+            <div class="chat-typing-dots">
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+            </div>
+          </div>
+
+          <div class="chat-controls">
+            <button class="btn chat-next-btn">Tin nhắn tiếp theo →</button>
+            <button class="btn chat-all-btn">Chạy tất cả</button>
+            <button class="btn chat-reset-btn">Xem lại</button>
+            <span class="chat-progress"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Layer Toggle Comparison + Final Bridge to Python -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">So sánh nhanh 3 thế hệ kỹ thuật Evasion</h2>
+        <div class="layer-demo">
+          <div class="layer-tabs">
+            <button class="layer-tab active" onclick="showLayer('layer-m6-1', this)">Patch RAM cũ (Dễ lộ)</button>
+            <button class="layer-tab" onclick="showLayer('layer-m6-2', this)">POC 2: Patchless (Dr0/Dr1)</button>
+            <button class="layer-tab" onclick="showLayer('layer-m6-3', this)">Python Builder + Stage 2</button>
+          </div>
+          <div class="layer-viewport">
+            <div class="layer" id="layer-m6-1" style="display:block">
+              <p>Ghi đè lệnh <code>RET</code> lên đầu <code>AmsiScanBuffer</code>. Byte trong bộ nhớ khác file <code>amsi.dll</code> trên ổ cứng → EDR quét integrity phát hiện và chặn ngay lập tức.</p>
+            </div>
+            <div class="layer" id="layer-m6-2" style="display:none">
+              <p>Không sửa 1 byte nào trong <code>amsi.dll</code> hay <code>ntdll.dll</code>. Dùng thanh ghi phần cứng <code>Dr0/Dr1</code> + VEH + <code>NtContinue</code>, chỉ tác động trên đúng thread hiện tại → qua mặt gần như mọi bộ kiểm tra tính toàn vẹn bộ nhớ.</p>
+            </div>
+            <div class="layer" id="layer-m6-3" style="display:none">
+              <p>Bảo vệ payload <strong>trước khi chạy</strong> (khi còn nằm trên ổ cứng dưới tên <code>jayb.dadk</code>, <code>kgjlj.sil</code>, <code>pkrfsu.ldy</code>): che giấu chuỗi bằng PRF XOR, nén Raw Deflate + AES-256-CBC, ẩn header <code>KZ3B</code> bằng XOR và kiểm tra SHA256 chống chỉnh sửa.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-accent">
+          <div class="callout-icon">🎯</div>
+          <div class="callout-content">
+            <strong class="callout-title">Mảnh ghép cuối cùng: Kết nối Python &amp; 3 POC thành một thể thống nhất</strong>
+            <p><strong>Python Builder (<code>kazuar_builder.py</code>)</strong> bảo vệ payload lúc <em>tĩnh</em> (trên đĩa &amp; lúc giải mã toán học). <strong>3 POC (Stack Hook, Patchless Dr0/Dr1, COM Shell)</strong> bảo vệ quá trình <em>động</em> (lúc nạp lên Windows, tạo thư mục, qua mặt EDR/AMSI để đưa payload đó vào RAM chạy).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 5: Final Mastery Scenario Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bài kiểm tra tổng hợp: Kết nối toàn bộ cơ chế</h2>
+        <div class="quiz-container" id="quiz-module6">
+          <div class="quiz-question-block"
+               data-correct="opt-a"
+               data-explanation-right="Chính xác tuyệt đối! Thanh ghi Debug Registers (Dr0-Dr7) gắn riêng với từng thread trong một tiến trình. Khi Stage 1 dùng COM khởi chạy Stage 2 trong một tiến trình hoàn toàn mới là dllhost.exe, các thanh ghi Dr0/Dr1 không được kế thừa — nên Stage 2 bắt buộc phải dựng lại POC 2 trước khi giải mã 3 payload Stage 3."
+               data-explanation-wrong="Chưa đúng rồi. Hardware Breakpoints không phải là biến toàn cục của toàn Windows — chúng là trạng thái thanh ghi phần cứng gắn theo từng thread (per-thread). Sang tiến trình mới dllhost.exe là mất sạch!">
+            <h3 class="quiz-question">1. Stage 1 đã bypass xong ETW và AMSI bằng POC 2 rồi. Vì sao khi chuyển sang Stage 2 (<code>jtjdypzmb.yqg</code> chạy trong <code>dllhost.exe</code>), Kazuar lại phải thực hiện POC 2 thêm MỘT LẦN NỮA?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="opt-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì <code>dllhost.exe</code> là một tiến trình mới và thanh ghi <code>Dr0–Dr7</code> chỉ có hiệu lực theo từng thread, không tự kế thừa sang tiến trình mới.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì POC 2 ở Stage 1 chỉ tắt được ETW, không tắt được AMSI.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì AES-256-CBC ở Stage 2 tự động bật lại AMSI sau khi giải mã xong.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="opt-c"
+               data-explanation-right="Xuất sắc! Bạn đã nắm trọn cả 2 nửa: tầng tĩnh (kazuar_builder.py) và tầng động (3 POC). Khi phân tích một mẫu mới, bạn sẽ biết ngay cần dùng Python tái tạo phần mật mã, còn phần kiểm soát tiến trình/bypass phải soi ở tầng Win32/COM/CPU."
+               data-explanation-wrong="Hãy đối chiếu lại bảng tổng hợp: tạo thư mục qua explorer.exe là POC 3 (ShellWindowComFolderCreate), ẩn chuỗi API bằng PRF là Module 2 (Python), còn nén + mã hóa payload là Module 4 (Python).">
+            <h3 class="quiz-question">2. Tình huống thực tế: Bạn thấy nhật ký EDR ghi nhận <code>explorer.exe</code> đột ngột tạo một thư mục lạ, còn trên ổ cứng có file nhị phân không có header <code>MZ</code> nhưng giải mã bằng <code>SHA256("2337973361")</code> + Raw Inflate lại ra file .NET. Hai dấu hiệu này tương ứng với bộ đôi nào?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="opt-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>POC 1 (LoadLibrary Stack Hook) + <code>native_xor_three_key()</code>.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>POC 2 (Patchless Dr0/Dr1) + <code>prf_keystream()</code>.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>POC 3 (<code>ShellWindowComFolderCreate</code>) + đường ống <code>encrypt_payload() / decrypt_payload()</code> của Stage 2.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module6')">Kiểm tra đáp án</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module6')">Làm lại</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>
+  </main>
+
+</body>
+</html>

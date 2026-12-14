@@ -1,0 +1,219 @@
+<section class="module" id="module-2" style="background: var(--color-bg)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">02</span>
+      <h1 class="module-title">Ẩn chuỗi bằng PRF &amp; XOR: Giả lập toán 32-bit C#</h1>
+      <p class="module-subtitle">Cách Kazuar giấu sạch tên API nhạy cảm như <code>AmsiScanBuffer</code> khỏi mắt Antivirus — và bí mật của 2 hàm <code>_i32()</code>, <code>_u32()</code>.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: Metaphor & C# <-> Python Mapping -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Ổ khóa số tự xoay theo từng vị trí</h2>
+        <p>Nếu bạn ghi thẳng chuỗi <code>"AmsiScanBuffer"</code> vào mã nguồn, bất kỳ phần mềm diệt virus nào quét file cũng sẽ bắt gặp ngay lập tức. Kazuar giải quyết bằng một <strong>ổ khóa số tự xoay</strong>: mỗi cụm 4 byte của chuỗi sẽ được trộn với một con số khác nhau, sinh ra từ một <span class="term" data-definition="PRF (Pseudo-Random Function — Hàm giả ngẫu nhiên) là công thức toán học nhận vào hạt giống (seed) và số thứ tự (index) để sinh ra một con số trông có vẻ ngẫu nhiên, nhưng luôn cho ra ĐÚNG kết quả đó nếu nhập lại cùng đầu vào.">PRF</span> tùy chỉnh.</p>
+        <p>Khi dịch ngược file .NET của Kazuar bằng <span class="term" data-definition="ILSpy là công cụ dịch ngược (decompiler) mã nguồn C# từ các file thực thi .NET (.exe/.dll), giúp nhà nghiên cứu đọc lại logic bên trong.">ILSpy</span>, các class có tên bị làm rối kỳ dị. Trong <code>kazuar_builder.py</code>, 4 class này được ánh xạ 1-đối-1 sang Python:</p>
+
+        <div class="pattern-cards stagger-children">
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-1)">
+            <div class="pattern-icon" style="background: var(--color-actor-1)">🔢</div>
+            <h4 class="pattern-title">SetelpSvonseluee.cs</h4>
+            <p class="pattern-desc">→ <code>GLOBAL_KEY, C1, C2, C3</code> (dòng 24–27). Lưu 4 hằng số lõi cho bộ sinh khóa PRF.</p>
+          </div>
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-2)">
+            <div class="pattern-icon" style="background: var(--color-actor-2)">🌀</div>
+            <h4 class="pattern-title">GenermprveVennoli.cs</h4>
+            <p class="pattern-desc">→ <code>prf_keystream(seed, index)</code> (dòng 43–48). Trộn bit qua 3 tầng để tạo khóa cho từng vị trí.</p>
+          </div>
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-3)">
+            <div class="pattern-icon" style="background: var(--color-actor-3)">🔓</div>
+            <h4 class="pattern-title">OpanduplldGessegeq.cs</h4>
+            <p class="pattern-desc">→ <code>xor_decrypt_string()</code> (dòng 72–81). Lấy seed từ phần tử 0 rồi XOR ngược để khôi phục chuỗi gốc.</p>
+          </div>
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-5)">
+            <div class="pattern-icon" style="background: var(--color-actor-5)">🔒</div>
+            <h4 class="pattern-title">CorrypanEncalle.cs</h4>
+            <p class="pattern-desc">→ <code>xor_encrypt_string()</code> (dòng 51–69). Chiều ngược lại của hàm giải mã: tạo seed ngẫu nhiên và mã hóa chuỗi.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: 32-bit Overflow Emulation + PRF Code Translation -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bí mật sinh tử: Tại sao phải có <code>_u32()</code> và <code>_i32()</code>?</h2>
+        <p>Trong C#, kiểu <code>int</code> chỉ rộng đúng <strong>32 bit</strong>: nếu nhân hai số lớn vượt giới hạn 2,147,483,647, nó sẽ tự động <span class="term" data-definition="Integer Overflow (tràn số nguyên) xảy ra khi kết quả phép toán vượt quá sức chứa của số bit cố định (như 32-bit), làm giá trị quay vòng giống đồng hồ công-tơ-mét ô tô quay về 0 hoặc số âm.">tràn số (overflow)</span> và quay vòng. Ngược lại, Python dùng số nguyên vô hạn kích thước nên <strong>không bao giờ tràn số</strong> — nếu không ép về 32-bit bằng <code>_u32()</code> và <code>_i32()</code>, kết quả PRF sẽ sai lệch hoàn toàn so với Kazuar thật!</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">kazuar_builder.py · dòng 24–48</span>
+            <pre><code>
+<span class="code-line">GLOBAL_KEY = <span class="code-number">1883610031</span></span>
+<span class="code-line">C1 = <span class="code-number">0xC56CE1E2</span> ^ GLOBAL_KEY</span>
+<span class="code-line">C2 = <span class="code-number">0x18A6860B</span> ^ GLOBAL_KEY</span>
+<span class="code-line">C3 = <span class="code-number">0x6B135F46</span> ^ GLOBAL_KEY</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">_u32</span>(x: int) -> int:</span>
+<span class="code-line">    <span class="code-keyword">return</span> x &amp; <span class="code-number">0xFFFFFFFF</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">_i32</span>(x: int) -> int:</span>
+<span class="code-line">    x = x &amp; <span class="code-number">0xFFFFFFFF</span></span>
+<span class="code-line">    <span class="code-keyword">return</span> x - <span class="code-number">0x100000000</span> <span class="code-keyword">if</span> x >= <span class="code-number">0x80000000</span> <span class="code-keyword">else</span> x</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">prf_keystream</span>(seed: int, index: int) -> int:</span>
+<span class="code-line">    <span class="code-comment">"""PRF tạo keystream — tái tạo GenermprveVennoli."""</span></span>
+<span class="code-line">    state1 = <span class="code-function">_i32</span>(index * <span class="code-function">_i32</span>(C1) + <span class="code-function">_i32</span>(seed))</span>
+<span class="code-line">    state2 = <span class="code-function">_i32</span>((state1 ^ (<span class="code-function">_u32</span>(state1) >> <span class="code-number">8</span>)) + <span class="code-function">_i32</span>(C2))</span>
+<span class="code-line">    state3 = <span class="code-function">_i32</span>((state2 ^ ((state2 &lt;&lt; <span class="code-number">8</span>) &amp; <span class="code-number">0xFFFFFFFF</span>)) * <span class="code-function">_i32</span>(C3))</span>
+<span class="code-line">    <span class="code-keyword">return</span> <span class="code-function">_u32</span>(state3 ^ (<span class="code-function">_u32</span>(state3) >> <span class="code-number">8</span>))</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI NGHĨA TỪNG DÒNG</span>
+            <div class="translation-lines">
+              <p class="tl">4 hằng số rút ra từ <code>SetelpSvonseluee</code>. Ba hằng <code>C1, C2, C3</code> tự chúng cũng bị <span class="term" data-definition="XOR (^) là phép toán bit cực kỳ phổ biến trong mật mã: hai bit giống nhau cho ra 0, khác nhau cho ra 1. Điểm kỳ diệu: (A ^ B) ^ B = A, tức là mã hóa và giải mã dùng chung một phép toán!">XOR</span> với <code>GLOBAL_KEY</code> để giấu giá trị thật.</p>
+              <p class="tl"><code>_u32(x)</code> cắt gọn số nguyên chỉ giữ lại đúng 32 bit thấp nhất (không dấu, từ 0 đến 4,294,967,295).</p>
+              <p class="tl"><code>_i32(x)</code> mô phỏng kiểu <code>int</code> 32-bit có dấu của C#: nếu bit cao nhất bằng 1 (<code>&gt;= 0x80000000</code>), đổi thành số âm theo chuẩn bù hai.</p>
+              <p class="tl"><strong>Tầng 1:</strong> Nhân vị trí <code>index</code> với <code>C1</code> rồi cộng <code>seed</code> — giúp mỗi vị trí trong chuỗi có một trạng thái khởi đầu hoàn toàn khác.</p>
+              <p class="tl"><strong>Tầng 2:</strong> Dịch phải 8 bit không dấu (<code>_u32(state1) &gt;&gt; 8</code>, tương đương <code>&gt;&gt;&gt;</code> trong C#), XOR với chính nó rồi cộng <code>C2</code>.</p>
+              <p class="tl"><strong>Tầng 3 &amp; Kết quả:</strong> Dịch trái 8 bit, XOR, nhân <code>C3</code>, rồi dịch phải XOR lần cuối để trộn đều mọi bit trước khi trả về 4 byte <span class="term" data-definition="Keystream (dòng khóa) là chuỗi các byte giả ngẫu nhiên được sinh ra liên tục để XOR từng phần với dữ liệu gốc.">keystream</span>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Encrypt & Decrypt String Side-by-Side -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Cách đóng gói hạt giống ngay ở ô đầu tiên <code>encoded[0]</code></h2>
+        <p>Một thiết kế rất khéo của Kazuar: mỗi chuỗi được mã hóa với một <code>raw_seed</code> ngẫu nhiên hoàn toàn mới, rồi nhét thẳng <code>raw_seed</code> đó vào phần tử <code>encoded[0]</code>! Nhờ vậy, hai lần mã hóa cùng chuỗi <code>"AmsiScanBuffer"</code> sẽ cho ra hai mảng số khác hẳn nhau, nhưng hàm giải mã vẫn tự mở được.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">kazuar_builder.py · dòng 51–81</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">xor_encrypt_string</span>(plaintext: str, global_key: int = GLOBAL_KEY,</span>
+<span class="code-line">                       mvid_key: int = <span class="code-number">0</span>) -> tuple[list[int], int]:</span>
+<span class="code-line">    data = plaintext.<span class="code-function">encode</span>(<span class="code-string">"utf-8"</span>)</span>
+<span class="code-line">    output_length = <span class="code-function">len</span>(data)</span>
+<span class="code-line">    padding = (<span class="code-number">4</span> - (<span class="code-function">len</span>(data) % <span class="code-number">4</span>)) % <span class="code-number">4</span></span>
+<span class="code-line">    data += <span class="code-string">b"\x00"</span> * padding</span>
+<span class="code-line">    num_ints = <span class="code-function">len</span>(data) // <span class="code-number">4</span></span>
+<span class="code-line"></span>
+<span class="code-line">    raw_seed = struct.<span class="code-function">unpack</span>(<span class="code-string">"&lt;I"</span>, os.<span class="code-function">urandom</span>(<span class="code-number">4</span>))[<span class="code-number">0</span>]</span>
+<span class="code-line">    seed = <span class="code-function">_u32</span>(raw_seed ^ global_key ^ mvid_key)</span>
+<span class="code-line"></span>
+<span class="code-line">    plain_ints = [struct.<span class="code-function">unpack</span>(<span class="code-string">"&lt;i"</span>, data[i*<span class="code-number">4</span>:(i+<span class="code-number">1</span>)*<span class="code-number">4</span>])[<span class="code-number">0</span>] <span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(num_ints)]</span>
+<span class="code-line">    encoded = [<span class="code-function">_i32</span>(raw_seed)]</span>
+<span class="code-line">    <span class="code-keyword">for</span> i, val <span class="code-keyword">in</span> <span class="code-function">enumerate</span>(plain_ints, start=<span class="code-number">1</span>):</span>
+<span class="code-line">        encoded.<span class="code-function">append</span>(<span class="code-function">_i32</span>(val ^ <span class="code-function">prf_keystream</span>(seed, i)))</span>
+<span class="code-line">    <span class="code-keyword">return</span> encoded, output_length</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI NGHĨA TỪNG DÒNG</span>
+            <div class="translation-lines">
+              <p class="tl">Đổi chuỗi sang byte UTF-8, nhớ lấy độ dài thật <code>output_length</code> rồi chèn thêm byte <code>0x00</code> cho tròn bội số của 4 (vì mỗi số <code>int32</code> chiếm 4 byte).</p>
+              <p class="tl">Bốc ngẫu nhiên 4 byte từ hệ điều hành làm <code>raw_seed</code>. Sau đó XOR với <code>global_key</code> và <span class="term" data-definition="MVID (Module Version ID) là mã GUID duy nhất mà trình biên dịch .NET gán cho mỗi lần build file. Kazuar trộn MVID vào khóa để nếu ai đó biên dịch lại hoặc sửa file .NET, chuỗi sẽ giải mã sai sạch!">mvid_key</span> để ra <code>seed</code> thực sự.</p>
+              <p class="tl">Chặt chuỗi byte thành từng cục 4 byte theo chuẩn <span class="term" data-definition="Little-Endian ('&lt;i' hoặc '&lt;I') là quy ước lưu byte nhỏ nhất đứng trước trong bộ nhớ, chuẩn mặc định của CPU Intel/AMD x86-x64.">Little-Endian</span>.</p>
+              <p class="tl">Đặt <code>raw_seed</code> vào ô <code>encoded[0]</code>. Từ ô <code>i = 1</code> trở đi, mỗi cục 4 byte được XOR với <code>prf_keystream(seed, i)</code>. Khi giải mã, <code>xor_decrypt_string()</code> chỉ việc lấy lại <code>encoded[0] ^ global_key ^ mvid_key</code> và chạy vòng lặp ngược y hệt!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-info">
+          <div class="callout-icon">🔗</div>
+          <div class="callout-content">
+            <strong class="callout-title">Liên hệ với thực tế Kazuar v3</strong>
+            <p>Nhờ tham số <code>mvid_key</code>, Kazuar trói chặt các chuỗi mã hóa vào đúng bản build gốc của file .NET. Nếu nhà phân tích cố tình sửa bytecode rồi lưu lại làm thay đổi MVID, toàn bộ chuỗi API giải mã ra sẽ biến thành rác — một kỹ thuật chống chỉnh sửa (anti-tamper) rất tinh vi.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Spot the Bug Challenge -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Thử thách: Tìm dòng code làm hỏng PRF!</h2>
+        <p>Giả sử một lập trình viên viết lại hàm <code>prf_keystream</code> từ C# sang Python nhưng kết quả giải mã chuỗi luôn ra ký tự rác. Hãy bấm vào <strong>dòng chứa lỗi nghiêm trọng</strong> dưới đây:</p>
+
+        <div class="bug-challenge">
+          <h3>Tìm lỗi trong bản chuyển đổi C# → Python này:</h3>
+          <div class="bug-code">
+            <div class="bug-line" data-line="1" data-hint="Dòng khai báo hàm này hoàn toàn bình thường — hãy kiểm tra các phép dịch bit ở bên dưới." onclick="checkBugLine(this, false)">
+              <span class="line-num">1</span>
+              <code>def prf_keystream(seed: int, index: int) -> int:</code>
+            </div>
+            <div class="bug-line" data-line="2" data-hint="Dòng state1 đã bọc _i32() cẩn thận nên mô phỏng tràn số 32-bit chính xác." onclick="checkBugLine(this, false)">
+              <span class="line-num">2</span>
+              <code>    state1 = _i32(index * _i32(C1) + _i32(seed))</code>
+            </div>
+            <div class="bug-line bug-target" data-line="3" data-explanation="Chính xác! Trong Python, nếu state1 là số âm, phép dịch phải (state1 >> 8) sẽ chèn thêm bit 1 vào bên trái (signed arithmetic shift), khác hoàn toàn phép dịch không dấu (>>>) của C#! Phải bọc _u32(state1) >> 8 như trong kazuar_builder.py." onclick="checkBugLine(this, true)">
+              <span class="line-num">3</span>
+              <code>    state2 = _i32((state1 ^ (state1 >> 8)) + _i32(C2))</code>
+            </div>
+            <div class="bug-line" data-line="4" data-hint="Dòng state3 đã dùng mặt nạ & 0xFFFFFFFF khi dịch trái và bọc _i32(), hoàn toàn chuẩn." onclick="checkBugLine(this, false)">
+              <span class="line-num">4</span>
+              <code>    state3 = _i32((state2 ^ ((state2 &lt;&lt; 8) &amp; 0xFFFFFFFF)) * _i32(C3))</code>
+            </div>
+            <div class="bug-line" data-line="5" data-hint="Dòng return đã bọc _u32(state3) >> 8 rất chuẩn — hãy nhìn lên dòng state2 xem thiếu gì!" onclick="checkBugLine(this, false)">
+              <span class="line-num">5</span>
+              <code>    return _u32(state3 ^ (_u32(state3) >> 8))</code>
+            </div>
+          </div>
+          <div class="bug-feedback" id="bug-feedback-m2"></div>
+        </div>
+      </section>
+
+      <!-- Screen 5: Module 2 Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Kiểm tra hiểu sâu Module 2</h2>
+        <div class="quiz-container" id="quiz-module2">
+          <div class="quiz-question-block"
+               data-correct="opt-a"
+               data-explanation-right="Chính xác! Vì raw_seed được sinh ngẫu nhiên bằng os.urandom(4) mỗi lần gọi và lưu vào encoded[0], toàn bộ keystream đều thay đổi theo — khiến chữ ký tĩnh (static signature) của Antivirus không thể bắt cố định."
+               data-explanation-wrong="Chưa đúng. Hãy nhớ dòng 61: raw_seed = struct.unpack('&lt;I', os.urandom(4))[0] — mỗi lần chạy sinh ra một seed ngẫu nhiên mới hoàn toàn.">
+            <h3 class="quiz-question">1. Nếu bạn gọi <code>xor_encrypt_string("AmsiScanBuffer")</code> hai lần liên tiếp, hai mảng kết quả có giống nhau không?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="opt-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Khác nhau hoàn toàn, vì mỗi lần gọi đều bốc 4 byte <code>raw_seed</code> ngẫu nhiên mới.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Giống hệt nhau, vì <code>GLOBAL_KEY</code> và <code>C1, C2, C3</code> là hằng số cố định.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Chỉ khác nhau ở phần tử đầu tiên <code>encoded[0]</code>, các phần tử sau giống hệt.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="opt-b"
+               data-explanation-right="Đúng rồi! Vì chuỗi gốc được pad thêm byte 0x00 cho tròn bội số 4 byte. Nếu không lưu output_length để cắt raw[:output_length], chuỗi giải mã ra sẽ bị dính thêm 1 đến 3 ký tự null ở cuối."
+               data-explanation-wrong="Không phải thế — encoded[0] đã chứa raw_seed rồi. Hãy nhớ bước padding thêm b'\x00' lên bội số của 4 trước khi chia thành mảng int32.">
+            <h3 class="quiz-question">2. Tại sao <code>xor_decrypt_string()</code> bắt buộc phải nhận thêm tham số <code>output_length</code> bên cạnh mảng <code>encoded_ints</code>?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="opt-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Để tính ra giá trị <code>seed</code> ban đầu.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Để cắt bỏ các byte đệm <code>0x00</code> (padding) đã thêm vào cho tròn bội số 4 byte.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Để ngăn tràn số nguyên 32-bit trong hàm PRF.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module2')">Kiểm tra đáp án</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module2')">Làm lại</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>

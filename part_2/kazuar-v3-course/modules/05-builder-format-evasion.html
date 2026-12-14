@@ -1,0 +1,200 @@
+<section class="module" id="module-5" style="background: var(--color-bg-warm)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">05</span>
+      <h1 class="module-title">Header 41-Byte &amp; 3 Lớp Evasion trong Python</h1>
+      <p class="module-subtitle">Cách <code>build_payload()</code> và <code>extract_payload()</code> đóng gói file <code>KZ3B</code> với 3 lớp bảo vệ: khóa theo máy, dấu sáp chống sửa, và mực tàng hình.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: Metaphor & 41-Byte Header Structure -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Phong bì ngoại giao: Dấu sáp · Mực tàng hình · Khóa theo căn phòng</h2>
+        <p>Sau khi mã hóa payload bằng AES-256-CBC ở Module 4, <code>kazuar_builder.py</code> bọc nó vào một <strong>phong bì ngoại giao</strong> có 41 byte tiêu đề (<span class="term" data-definition="Header (phần đầu file) là một đoạn byte cố định đặt ngay đầu tệp tin, chứa siêu dữ liệu (metadata) giúp chương trình đọc biết định dạng file, các cờ đã bật và kích thước gốc.">header</span>) đứng ngay phía trước. Bên trong phong bì này tích hợp 3 cơ chế phòng vệ song song với class <code>EeseOleAscaUtcent.cs</code> của Kazuar v3:</p>
+
+        <div class="badge-list stagger-children">
+          <div class="badge-item animate-in">
+            <code class="badge-code">0x00 · 4 bytes</code>
+            <span class="badge-desc"><strong>Magic <code>"KZ3B"</code></strong> — Chữ ký nhận diện định dạng (nếu bật <code>xor_obfuscation</code>, 4 byte này cũng bị XOR biến mất như mực tàng hình!).</span>
+          </div>
+          <div class="badge-item animate-in">
+            <code class="badge-code">0x04 · 1 byte</code>
+            <span class="badge-desc"><strong>Flags <span class="term" data-definition="Bitmask (mặt nạ bit) là kỹ thuật nhét nhiều công tắc bật/tắt (True/False) vào chung 1 byte bằng phép OR bit (|): bit 0 = 0x01, bit 1 = 0x02, bit 2 = 0x04.">bitmask</span></strong> — <code>0x01</code> = XOR Header · <code>0x02</code> = Anti-Tamper · <code>0x04</code> = Machine Binding.</span>
+          </div>
+          <div class="badge-item animate-in">
+            <code class="badge-code">0x05 · 4 bytes</code>
+            <span class="badge-desc"><strong>Original Size (uint32 LE)</strong> — Kích thước gốc của payload trước khi nén, dùng để đối chiếu lại sau khi giải mã.</span>
+          </div>
+          <div class="badge-item animate-in">
+            <code class="badge-code">0x09 · 32 bytes</code>
+            <span class="badge-desc"><strong>SHA256 Integrity Hash</strong> — "Dấu sáp niêm phong" của phần ciphertext (nếu tắt anti-tamper thì điền 32 byte <code>0x00</code>).</span>
+          </div>
+          <div class="badge-item animate-in">
+            <code class="badge-code">0x29 · N bytes</code>
+            <span class="badge-desc"><strong>Encrypted Payload</strong> — Dữ liệu đã nén Raw Deflate + mã hóa AES-256-CBC nối ngay phía sau byte thứ 41.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: build_payload() Code Translation -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bên trong <code>build_payload()</code>: Đóng gói &amp; Khóa theo máy</h2>
+        <p>Trong Kazuar thật (<code>EeseOleAscaUtcent.cs</code>), mã độc có 3 biến boolean ghép <code>domain + machine + user</code> vào trước seed <code>"2337973361"</code> để payload chỉ mở được trên đúng máy nạn nhân (<span class="term" data-definition="Machine Binding (khóa theo máy / Environmental Keying) là kỹ thuật trộn định danh máy tính vào khóa giải mã. Nếu nhà nghiên cứu copy file sang máy lab hoặc Sandbox để phân tích, giải mã sẽ thất bại vì khác máy!">Machine Binding</span>). Python tái tạo nguyên vẹn cơ chế đó:</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">kazuar_builder.py · dòng 229–266</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">build_machine_bound_seed</span>(base_seed: str) -> str:</span>
+<span class="code-line">    <span class="code-keyword">return</span> <span class="code-function">get_machine_id</span>() + base_seed</span>
+<span class="code-line"></span>
+<span class="code-line">MAGIC = <span class="code-string">b"KZ3B"</span></span>
+<span class="code-line">HEADER_SIZE = <span class="code-number">4</span> + <span class="code-number">1</span> + <span class="code-number">4</span> + <span class="code-number">32</span>  <span class="code-comment"># 41 bytes</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">build_payload</span>(input_data: bytes, seed: str,</span>
+<span class="code-line">                  xor_obfuscation: bool = <span class="code-keyword">False</span>,</span>
+<span class="code-line">                  anti_tamper: bool = <span class="code-keyword">False</span>,</span>
+<span class="code-line">                  machine_binding: bool = <span class="code-keyword">False</span>) -> bytes:</span>
+<span class="code-line">    effective_seed = <span class="code-function">build_machine_bound_seed</span>(seed) <span class="code-keyword">if</span> machine_binding <span class="code-keyword">else</span> seed</span>
+<span class="code-line">    flags = (<span class="code-number">0x01</span> <span class="code-keyword">if</span> xor_obfuscation <span class="code-keyword">else</span> <span class="code-number">0</span>) | \</span>
+<span class="code-line">            (<span class="code-number">0x02</span> <span class="code-keyword">if</span> anti_tamper <span class="code-keyword">else</span> <span class="code-number">0</span>) | \</span>
+<span class="code-line">            (<span class="code-number">0x04</span> <span class="code-keyword">if</span> machine_binding <span class="code-keyword">else</span> <span class="code-number">0</span>)</span>
+<span class="code-line">    encrypted = <span class="code-function">encrypt_payload</span>(input_data, effective_seed)</span>
+<span class="code-line">    integrity = <span class="code-function">compute_integrity_hash</span>(encrypted) <span class="code-keyword">if</span> anti_tamper <span class="code-keyword">else</span> <span class="code-string">b"\x00"</span> * <span class="code-number">32</span></span>
+<span class="code-line">    header = MAGIC + struct.<span class="code-function">pack</span>(<span class="code-string">"&lt;B"</span>, flags) + struct.<span class="code-function">pack</span>(<span class="code-string">"&lt;I"</span>, <span class="code-function">len</span>(input_data)) + integrity</span>
+<span class="code-line">    output = header + encrypted</span>
+<span class="code-line">    <span class="code-keyword">if</span> xor_obfuscation:</span>
+<span class="code-line">        xor_key = <span class="code-function">derive_key</span>(effective_seed)</span>
+<span class="code-line">        obf = <span class="code-function">bytearray</span>(header)</span>
+<span class="code-line">        <span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(<span class="code-function">len</span>(MAGIC), <span class="code-function">len</span>(header)):</span>
+<span class="code-line">            obf[i] ^= xor_key[i % <span class="code-function">len</span>(xor_key)]</span>
+<span class="code-line">        obf[:<span class="code-number">4</span>] = <span class="code-function">_xor_bytes</span>(MAGIC, xor_key[:<span class="code-number">4</span>])</span>
+<span class="code-line">        output = <span class="code-function">bytes</span>(obf) + encrypted</span>
+<span class="code-line">    <span class="code-keyword">return</span> output</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI NGHĨA TỪNG DÒNG</span>
+            <div class="translation-lines">
+              <p class="tl">Nếu bật <code>machine_binding</code>, ghép <code>hostname + username + USERDOMAIN</code> vào đầu <code>seed</code>. Nếu mang file sang máy khác, <code>effective_seed</code> sẽ sai ngay từ bước này!</p>
+              <p class="tl">Nén cả 3 công tắc bật/tắt vào 1 byte <code>flags</code> duy nhất bằng phép OR bit (<code>|</code>). Ví dụ bật cả 3 thì <code>flags = 0x07</code> (nhị phân <code>00000111</code>).</p>
+              <p class="tl">Gọi <code>encrypt_payload()</code> nén &amp; mã hóa AES, sau đó băm SHA256 phần <code>encrypted</code> làm dấu niêm phong chống sửa đổi.</p>
+              <p class="tl">Ghép 41 byte header: <code>KZ3B</code> (4B) + <code>flags</code> (1B) + <code>len(input_data)</code> (4B) + <code>integrity</code> (32B).</p>
+              <p class="tl"><strong>Lớp mực tàng hình:</strong> Nếu bật <code>xor_obfuscation</code>, dùng chính 32 byte <code>SHA256(effective_seed)</code> để XOR xoay vòng toàn bộ 41 byte header — trình quét file sẽ không còn thấy chuỗi <code>"KZ3B"</code> đâu nữa!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: extract_payload() Self-Detection Trick -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Cách <code>extract_payload()</code> tự nhận ra header đang bị ẩn XOR</h2>
+        <p>Một câu hỏi thú vị: khi giải mã, bạn <em>không hề truyền cờ</em> <code>--xor-obfuscation</code> vào lệnh <code>-m decrypt</code>! Làm sao <code>extract_payload()</code> tự biết header có bị XOR hay không? Hãy xem mẹo nhận diện cực gọn ở dòng 274–294:</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">kazuar_builder.py · dòng 274–294</span>
+            <pre><code>
+<span class="code-line">    xor_key = <span class="code-function">derive_key</span>(effective_seed)</span>
+<span class="code-line">    <span class="code-keyword">if</span> packed_data[:<span class="code-number">4</span>] != MAGIC <span class="code-keyword">and</span> <span class="code-function">_xor_bytes</span>(packed_data[:<span class="code-number">4</span>], xor_key[:<span class="code-number">4</span>]) == MAGIC:</span>
+<span class="code-line">        header = <span class="code-function">bytearray</span>(packed_data[:HEADER_SIZE])</span>
+<span class="code-line">        <span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(HEADER_SIZE):</span>
+<span class="code-line">            header[i] ^= xor_key[i % <span class="code-function">len</span>(xor_key)]</span>
+<span class="code-line">        packed_data = <span class="code-function">bytes</span>(header) + packed_data[HEADER_SIZE:]</span>
+<span class="code-line">    <span class="code-keyword">elif</span> packed_data[:<span class="code-number">4</span>] != MAGIC:</span>
+<span class="code-line">        <span class="code-keyword">raise</span> <span class="code-function">ValueError</span>(<span class="code-string">"Invalid format hoặc sai seed/machine"</span>)</span>
+<span class="code-line"></span>
+<span class="code-line">    flags = packed_data[<span class="code-number">4</span>]</span>
+<span class="code-line">    original_size = struct.<span class="code-function">unpack</span>(<span class="code-string">"&lt;I"</span>, packed_data[<span class="code-number">5</span>:<span class="code-number">9</span>])[<span class="code-number">0</span>]</span>
+<span class="code-line">    stored_hash = packed_data[<span class="code-number">9</span>:<span class="code-number">41</span>]</span>
+<span class="code-line">    encrypted = packed_data[HEADER_SIZE:]</span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-keyword">if</span> flags &amp; <span class="code-number">0x02</span>:</span>
+<span class="code-line">        <span class="code-keyword">if</span> <span class="code-function">compute_integrity_hash</span>(encrypted) != stored_hash:</span>
+<span class="code-line">            <span class="code-keyword">raise</span> <span class="code-function">ValueError</span>(<span class="code-string">"Integrity check FAILED — file bị tampered"</span>)</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI NGHĨA TỪNG DÒNG</span>
+            <div class="translation-lines">
+              <p class="tl">Nếu 4 byte đầu không phải <code>"KZ3B"</code>, hàm <strong>thử XOR 4 byte đầu</strong> với 4 byte đầu của <code>xor_key</code>. Nếu kết quả bật ra đúng <code>"KZ3B"</code> → đích thị header đã bị ẩn XOR, giải XOR toàn bộ 41 byte!</p>
+              <p class="tl">Nếu thử cả 2 cách vẫn không ra <code>"KZ3B"</code> → file không hợp lệ, hoặc bạn nhập sai seed / chạy sai máy.</p>
+              <p class="tl">Tách <code>flags</code>, <code>original_size</code>, <code>stored_hash</code> và phần <code>encrypted</code> ở đúng các vị trí cố định.</p>
+              <p class="tl">Kiểm tra bit số 1 (<code>flags &amp; 0x02</code>): nếu Anti-Tamper đang bật, tính lại SHA256 của <code>encrypted</code>. Chỉ cần ai đó sửa 1 bit trong file, hash lệch ngay và chương trình từ chối giải mã!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Drag-and-Drop Matching -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Ghép đúng cơ chế với vai trò trong Header 41-Byte</h2>
+        <p>Kéo (hoặc chạm giữ trên di động) từng thẻ bên trên thả vào đúng ô mô tả tương ứng:</p>
+
+        <div class="dnd-container" id="dnd-module5">
+          <div class="dnd-chips">
+            <div class="dnd-chip" draggable="true" data-answer="flag-01">Bit 0x01 (XOR Header)</div>
+            <div class="dnd-chip" draggable="true" data-answer="flag-02">Bit 0x02 (Anti-Tamper)</div>
+            <div class="dnd-chip" draggable="true" data-answer="flag-04">Bit 0x04 (Machine Bind)</div>
+            <div class="dnd-chip" draggable="true" data-answer="orig-size">Offset 0x05 (4 bytes)</div>
+          </div>
+          <div class="dnd-zones">
+            <div class="dnd-zone" data-correct="flag-04">
+              <p class="dnd-zone-label">Ghép hostname + username + USERDOMAIN vào seed để file chỉ giải mã được trên đúng máy tạo ra nó.</p>
+              <div class="dnd-zone-target">Thả vào đây</div>
+            </div>
+            <div class="dnd-zone" data-correct="flag-01">
+              <p class="dnd-zone-label">Che giấu chữ ký <code>"KZ3B"</code> và toàn bộ 41 byte đầu bằng <code>SHA256(effective_seed)</code> để qua mặt file scanner.</p>
+              <div class="dnd-zone-target">Thả vào đây</div>
+            </div>
+            <div class="dnd-zone" data-correct="flag-02">
+              <p class="dnd-zone-label">Lưu SHA256 của phần ciphertext vào offset <code>0x09..0x28</code>; nếu file bị sửa dù chỉ 1 byte sẽ báo lỗi ngay.</p>
+              <div class="dnd-zone-target">Thả vào đây</div>
+            </div>
+            <div class="dnd-zone" data-correct="orig-size">
+              <p class="dnd-zone-label">Lưu độ dài gốc của payload (uint32 Little-Endian) để đối chiếu lại sau khi giải mã và giải nén xong.</p>
+              <div class="dnd-zone-target">Thả vào đây</div>
+            </div>
+          </div>
+          <div style="margin-top: var(--space-4); display: flex; gap: var(--space-3);">
+            <button class="btn" onclick="checkDnD('dnd-module5')">Kiểm tra ghép cặp</button>
+            <button class="btn" onclick="resetDnD('dnd-module5')">Làm lại</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 5: Module 5 Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Kiểm tra tư duy gỡ lỗi Module 5</h2>
+        <div class="quiz-container" id="quiz-module5">
+          <div class="quiz-question-block"
+               data-correct="opt-b"
+               data-explanation-right="Chính xác! Vì bật --evasion enable nghĩa là cả xor_obfuscation lẫn machine_binding đều BẬT. Trên máy B, get_machine_id() trả về chuỗi khác máy A → xor_key khác → bước thử XOR 4 byte đầu không ra 'KZ3B' → ném lỗi ở dòng 283 ngay trước khi kịp đọc flags!"
+               data-explanation-wrong="Hãy lần theo thứ tự thực thi của extract_payload() từ dòng 271 đến 283: khi bật cả xor_obfuscation và machine_binding, sai máy sẽ làm sai xor_key ngay ở bước kiểm tra 4 byte MAGIC đầu tiên.">
+            <h3 class="quiz-question">1. Bạn đóng gói <code>packed.bin</code> trên máy A với <code>--evasion enable</code>, rồi copy sang máy B chạy <code>-m decrypt --machine-binding enable</code>. Lỗi nào sẽ xuất hiện ĐẦU TIÊN?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="opt-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span><code>Integrity check FAILED — file bị tampered</code></span>
+              </button>
+              <button class="quiz-option" data-value="opt-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span><code>Invalid format hoặc sai seed/machine</code> (vì <code>xor_key</code> tính từ máy B không giải ra được <code>"KZ3B"</code>).</span>
+              </button>
+              <button class="quiz-option" data-value="opt-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span><code>Kích thước không khớp</code> sau khi giải nén zlib.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module5')">Kiểm tra đáp án</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module5')">Làm lại</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>

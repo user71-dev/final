@@ -1,0 +1,211 @@
+<section class="module" id="module-4" style="background: var(--color-bg)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">04</span>
+      <h1 class="module-title">Đường ống Mã hóa: Seed → Deflate → AES-256-CBC</h1>
+      <p class="module-subtitle">Trái tim của Stage 2 (<code>GaldpadngiPoro.cs</code>) được tái tạo từng bước trong Python — từ chuỗi seed <code>"2337973361"</code> đến file thực thi <code>MZ</code>.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: Metaphor & Interactive Data Flow -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Hút chân không rồi khóa trong két sắt nối dây chuyền</h2>
+        <p>Để cất giấu 3 payload Stage 3 (<code>KERNEL</code>, <code>WORKER</code>, <code>BRIDGE</code>) dưới dạng các file vô hại như <code>jayb.dadk</code>, Stage 2 dùng quy trình 3 bước như <strong>đóng gói hàng mật</strong>: trước tiên <em>hút chân không</em> cho gọn (<span class="term" data-definition="Raw Deflate là thuật toán nén dữ liệu (giống ruột của file ZIP) nhưng bỏ đi phần tiêu đề (header) và mã kiểm tra (checksum) bên ngoài để tránh bị công cụ nhận diện định dạng nén.">Raw Deflate</span>), sau đó <em>lấp đầy hộp 16 byte</em> (<span class="term" data-definition="PKCS7 Padding là quy tắc chèn thêm N byte có giá trị bằng N vào cuối dữ liệu sao cho tổng độ dài chia hết cho 16 byte — kích thước khối bắt buộc của thuật toán AES.">PKCS7 Padding</span>), cuối cùng <em>khóa bằng két sắt dây chuyền</em> (<span class="term" data-definition="AES-256-CBC là chuẩn mã hóa khối cực mạnh dùng khóa 256-bit (32 byte). Chế độ CBC (Cipher Block Chaining) móc xích mỗi khối dữ liệu với khối đã mã hóa đứng trước nó bằng phép XOR, bắt đầu từ IV.">AES-256-CBC</span>).</p>
+
+        <div class="flow-animation" data-steps='[
+          {"highlight":"flow-m4-actor-1","label":"1. Đầu vào: File .NET PE (bắt đầu bằng 2 byte MZ) và chuỗi seed mặc định của Kazuar v3 là 2337973361."},
+          {"highlight":"flow-m4-actor-2","label":"2. Key Derivation: SHA256(seed) sinh ra Key 32 byte (WingmitDiokonem.cs) và MD5(seed) sinh ra IV 16 byte (StcmbecconRssbjecti.cs).","packet":true,"from":"m4-actor-1","to":"m4-actor-2"},
+          {"highlight":"flow-m4-actor-3","label":"3. Raw Deflate: zlib.compress(plaintext, 9)[2:-4] nén tối đa rồi cắt bỏ 2 byte header zlib và 4 byte Adler-32 trailer.","packet":true,"from":"m4-actor-1","to":"m4-actor-3"},
+          {"highlight":"flow-m4-actor-4","label":"4. PKCS7 Pad + AES-256-CBC Encrypt: Bọc đầy bội số 16 byte rồi mã hóa bằng Key + IV → ra Ciphertext không còn dấu vết MZ!","packet":true,"from":"m4-actor-3","to":"m4-actor-4"},
+          {"highlight":"flow-m4-actor-1","label":"5. Chiều Giải mã (Stage 2 trong RAM): AES Decrypt → bỏ padding → zlib.decompress(data, -15) → phục hồi nguyên vẹn file MZ!","packet":true,"from":"m4-actor-4","to":"m4-actor-1"}
+        ]'>
+          <div class="flow-actors">
+            <div class="flow-actor" id="flow-m4-actor-1">
+              <div class="flow-actor-icon">📄</div>
+              <span>Plaintext PE<br><small>(MZ + Seed)</small></span>
+            </div>
+            <div class="flow-actor" id="flow-m4-actor-2">
+              <div class="flow-actor-icon">🔑</div>
+              <span>SHA256 &amp; MD5<br><small>(Key 32B / IV 16B)</small></span>
+            </div>
+            <div class="flow-actor" id="flow-m4-actor-3">
+              <div class="flow-actor-icon">🗜️</div>
+              <span>Raw Deflate<br><small>([2:-4] / -15)</small></span>
+            </div>
+            <div class="flow-actor" id="flow-m4-actor-4">
+              <div class="flow-actor-icon">🔐</div>
+              <span>AES-256-CBC<br><small>(Ciphertext)</small></span>
+            </div>
+          </div>
+
+          <div class="flow-packet" id="flow-packet-m4"></div>
+          <div class="flow-step-label">Bấm "Bước tiếp theo" để theo dõi dòng chảy của 1 payload qua đường ống mã hóa</div>
+
+          <div class="flow-controls">
+            <button class="btn flow-next-btn">Bước tiếp theo →</button>
+            <button class="btn flow-reset-btn">Chạy lại</button>
+            <span class="flow-progress"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Key Derivation & Encrypt/Decrypt Pipeline Code Translation -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Đọc code thật: Tại sao lại có <code>[2:-4]</code> và <code>-15</code>?</h2>
+        <p>Đây là hai chi tiết nhỏ nhưng cực kỳ dễ vấp nếu bạn tự viết lại công cụ giải mã Kazuar. Hàm <code>zlib.compress()</code> mặc định bọc thêm 2 byte tiêu đề ở đầu và 4 byte <span class="term" data-definition="Checksum (mã kiểm tra lỗi, cụ thể là Adler-32 trong zlib) là 4 byte gắn ở cuối dữ liệu nén để kiểm tra xem dữ liệu có bị hỏng khi truyền tải không.">checksum</span> ở cuối, trong khi <code>DeflateStream</code> của C# (.NET) dùng <strong>Raw Deflate</strong> trần trụi không vỏ bọc!</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">kazuar_builder.py · dòng 117–123 &amp; 198–208</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">derive_key</span>(seed: str) -> bytes:</span>
+<span class="code-line">    <span class="code-keyword">return</span> hashlib.<span class="code-function">sha256</span>(seed.<span class="code-function">encode</span>(<span class="code-string">"utf-8"</span>)).<span class="code-function">digest</span>()</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">derive_iv</span>(seed: str) -> bytes:</span>
+<span class="code-line">    <span class="code-keyword">return</span> hashlib.<span class="code-function">md5</span>(seed.<span class="code-function">encode</span>(<span class="code-string">"utf-8"</span>)).<span class="code-function">digest</span>()</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">encrypt_payload</span>(plaintext: bytes, seed: str) -> bytes:</span>
+<span class="code-line">    <span class="code-comment">"""Plaintext -> Raw Deflate -> AES-256-CBC -> Output"""</span></span>
+<span class="code-line">    compressed = zlib.<span class="code-function">compress</span>(plaintext, level=<span class="code-number">9</span>)[<span class="code-number">2</span>:-<span class="code-number">4</span>]</span>
+<span class="code-line">    <span class="code-keyword">return</span> <span class="code-function">aes_cbc_encrypt</span>(compressed, <span class="code-function">derive_key</span>(seed), <span class="code-function">derive_iv</span>(seed))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">def</span> <span class="code-function">decrypt_payload</span>(ciphertext: bytes, seed: str) -> bytes:</span>
+<span class="code-line">    <span class="code-comment">"""Ciphertext -> AES decrypt -> Raw Inflate -> Plaintext"""</span></span>
+<span class="code-line">    compressed = <span class="code-function">aes_cbc_decrypt</span>(ciphertext, <span class="code-function">derive_key</span>(seed), <span class="code-function">derive_iv</span>(seed))</span>
+<span class="code-line">    <span class="code-keyword">return</span> zlib.<span class="code-function">decompress</span>(compressed, -<span class="code-number">15</span>)</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI NGHĨA TỪNG DÒNG</span>
+            <div class="translation-lines">
+              <p class="tl">Băm chuỗi <code>seed</code> bằng <strong>SHA256</strong> để luôn nhận đúng 32 byte (256 bit) làm khóa AES — khớp class <code>WingmitDiokonem.cs</code>.</p>
+              <p class="tl">Băm cùng chuỗi <code>seed</code> bằng <strong>MD5</strong> để luôn nhận đúng 16 byte (128 bit) làm <span class="term" data-definition="IV (Initialization Vector — Vector khởi tạo) là khối 16 byte đầu tiên trộn với khối dữ liệu số 1 trong chế độ AES-CBC để làm xáo trộn ngay từ khối đầu.">IV</span> — khớp class <code>StcmbecconRssbjecti.cs</code>.</p>
+              <p class="tl">Nén tối đa mức 9 rồi cắt <code>[2:-4]</code>: lột bỏ 2 byte header <code>78 DA</code> và 4 byte checksum cuối để thành chuẩn Raw Deflate y hệt .NET <code>DeflateStream</code>.</p>
+              <p class="tl">Gửi dữ liệu đã nén sang <code>aes_cbc_encrypt()</code> cùng Key và IV vừa tạo.</p>
+              <p class="tl">Chiều ngược lại: giải mã AES trước, rồi gọi <code>zlib.decompress(compressed, -15)</code>. Số âm <code>-15</code> dặn zlib: <em>"Đây là Raw Inflate, đừng tìm header zlib hay gzip nhé!"</em></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Layer Toggle Demo (Inspecting Payload Transformation + 3-Tier Fallback) -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Soi cận cảnh dữ liệu biến hình qua 3 lớp &amp; Cơ chế Fallback</h2>
+        <p>Bấm chuyển giữa 3 thẻ dưới đây để thấy cùng một payload trông như thế nào qua từng trạm trong <code>encrypt_payload()</code>, và cơ chế 3 tầng thư viện của <code>aes_cbc_encrypt()</code>:</p>
+
+        <div class="layer-demo">
+          <div class="layer-tabs">
+            <button class="layer-tab active" onclick="showLayer('layer-m4-1', this)">1. Plaintext (.NET PE)</button>
+            <button class="layer-tab" onclick="showLayer('layer-m4-2', this)">2. Raw Deflate + PKCS7</button>
+            <button class="layer-tab" onclick="showLayer('layer-m4-3', this)">3. AES-256-CBC (3-Tier)</button>
+          </div>
+          <div class="layer-viewport">
+            <div class="layer" id="layer-m4-1" style="display:block">
+              <div class="badge-list">
+                <div class="badge-item">
+                  <code class="badge-code">4D 5A 90 00 ...</code>
+                  <span class="badge-desc">Mở đầu bằng <strong>"MZ"</strong> — chữ ký đặc trưng của file thực thi Windows (.exe/.dll). Antivirus nhận ra ngay lập tức nếu để trần.</span>
+                </div>
+                <div class="badge-item">
+                  <code class="badge-code">seed = "2337973361"</code>
+                  <span class="badge-desc">Key SHA256 = <code>7e16afd5...a58664d9</code> (32B) · IV MD5 = <code>ddc934ac...195d5da12</code> (16B).</span>
+                </div>
+              </div>
+            </div>
+            <div class="layer" id="layer-m4-2" style="display:none">
+              <div class="badge-list">
+                <div class="badge-item">
+                  <code class="badge-code">zlib.compress(...)[2:-4]</code>
+                  <span class="badge-desc">Nén kích thước xuống còn khoảng 35–50%, cắt sạch 2B đầu + 4B cuối để không lộ chữ ký <code>78 DA</code> của zlib.</span>
+                </div>
+                <div class="badge-item">
+                  <code class="badge-code">_pkcs7_pad(data, 16)</code>
+                  <span class="badge-desc">Nếu dữ liệu dư 11 byte (thiếu 5 byte nữa tròn 16), chèn thêm <code>\x05\x05\x05\x05\x05</code> vào cuối. (Kazuar C# dùng ISO10126 — cũng đọc byte cuối để cắt y hệt!)</span>
+                </div>
+              </div>
+            </div>
+            <div class="layer" id="layer-m4-3" style="display:none">
+              <div class="badge-list">
+                <div class="badge-item">
+                  <code class="badge-code">Ưu tiên 1: pycryptodome</code>
+                  <span class="badge-desc">Thử <code>from Crypto.Cipher import AES</code> trước — chuẩn AES-256-CBC thực thụ, tương thích 100% với Kazuar C#.</span>
+                </div>
+                <div class="badge-item">
+                  <code class="badge-code">Ưu tiên 2: cryptography</code>
+                  <span class="badge-desc">Nếu chưa cài pycryptodome, tự động chuyển sang thư viện <code>cryptography</code> (vẫn là AES-256-CBC thật).</span>
+                </div>
+                <div class="badge-item">
+                  <code class="badge-code">Ưu tiên 3: XOR Demo</code>
+                  <span class="badge-desc">Nếu máy hoàn toàn không cài thư viện ngoài (chỉ có Python gốc), fallback sang vòng lặp CBC-XOR (dòng 163–170) để script vẫn chạy demo được mà không crash!</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-warning">
+          <div class="callout-icon">⚠️</div>
+          <div class="callout-content">
+            <strong class="callout-title">Cạm bẫy thực chiến khi debug</strong>
+            <p>Nếu bạn mã hóa trên máy A (đã cài <code>pycryptodome</code> → dùng AES thật) rồi mang file sang máy B (không cài thư viện nào → rơi vào nhánh Fallback XOR demo ở dòng 190), hàm <code>extract_payload()</code> sẽ giải mã ra rác và báo lỗi padding! Hãy luôn cài <code>pip install pycryptodome</code> khi cần tương thích mẫu Kazuar thật.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Module 4 Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Kiểm tra hiểu sâu Module 4</h2>
+        <div class="quiz-container" id="quiz-module4">
+          <div class="quiz-question-block"
+               data-correct="opt-a"
+               data-explanation-right="Chính xác! Vì bước nén đã cắt [2:-4] bỏ header zlib, nếu gọi zlib.decompress(compressed) mặc định (wbits=+15), zlib sẽ đi tìm 2 byte header 78 9C/78 DA, không thấy và ném ngay lỗi 'incorrect header check'."
+               data-explanation-wrong="Chưa đúng rồi. zlib.decompress() không tự đoán được raw deflate — bạn bắt buộc truyền wbits=-15 (giá trị âm) để báo nó giải nén luồng deflate trần không có header.">
+            <h3 class="quiz-question">1. Nếu bạn sửa dòng 207 từ <code>zlib.decompress(compressed, -15)</code> thành <code>zlib.decompress(compressed)</code>, chuyện gì sẽ xảy ra?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="opt-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Ném lỗi <code>zlib.error: Error -3 (incorrect header check)</code> vì dữ liệu nén đã bị cắt mất 2 byte zlib header bằng <code>[2:-4]</code>.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vẫn giải nén bình thường, chỉ chậm hơn một chút.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Chỉ bị mất 15 byte cuối cùng của file payload.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="opt-c"
+               data-explanation-right="Đúng chuẩn mật mã học! Dữ liệu nén xong có entropy thấp hơn trước khi nén bị lộ quy luật nếu nén sau mã hóa (vì ciphertext gần như ngẫu nhiên nên không nén được nữa). Nén trước vừa thu nhỏ kích thước, vừa làm mờ cấu trúc PE trước khi AES khóa lại."
+               data-explanation-wrong="Hãy nghĩ về tính chất của AES: đầu ra của AES giống như nhiễu ngẫu nhiên hoàn toàn, nên thuật toán nén Deflate không thể tìm thấy mẫu lặp để nén được nữa!">
+            <h3 class="quiz-question">2. Vì sao cả Kazuar v3 lẫn <code>encrypt_payload()</code> đều phải nén Deflate TRƯỚC rồi mới mã hóa AES-256-CBC (chứ không làm ngược lại)?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="opt-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì thư viện AES của Python không hỗ trợ đầu vào lớn hơn 1MB.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì <code>zlib.compress()</code> bắt buộc đầu vào phải bắt đầu bằng 2 byte <code>MZ</code>.</span>
+              </button>
+              <button class="quiz-option" data-value="opt-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì dữ liệu sau khi mã hóa AES có tính ngẫu nhiên rất cao nên gần như không thể nén giảm dung lượng được nữa.</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module4')">Kiểm tra đáp án</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module4')">Làm lại</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>
