@@ -230,7 +230,201 @@
         </div>
       </section>
 
-      <!-- Screen 5: The Complete Flow -->
+      <!-- Screen 5: SearchTargetAddress -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bên trong code: SearchTargetAddress — Tìm vị trí chính xác để hook</h2>
+        <p>Trước khi hook, malware cần biết <strong>chính xác byte nào</strong> trong vùng return address sẽ bị ghi đè. Nó dùng <span class="term" data-definition="Opcode (operation code) là mã lệnh máy — mỗi lệnh assembly tương ứng một chuỗi byte cụ thể. 0x50 = PUSH RAX, 0x56 = PUSH RSI. Malware tìm chuỗi opcode này làm 'mốc' để xác định vị trí hook chính xác.">opcode scanning</span> — tìm kiếm chuỗi byte đặc trưng trong 32 byte xung quanh return address.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">CODE</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">LPVOID</span> <span class="code-function">SearchTargetAddress</span>(<span class="code-keyword">LPCVOID</span> lpStartAddress) {</span>
+<span class="code-line">    <span class="code-keyword">BYTE</span> bBuffer[<span class="code-number">32</span>];</span>
+<span class="code-line">    <span class="code-function">memcpy_s</span>(bBuffer, <span class="code-number">32</span>, lpStartAddress, <span class="code-number">32</span>);</span>
+<span class="code-line">    <span class="code-keyword">UINT_PTR</span> uCurrentAddr = (<span class="code-keyword">UINT_PTR</span>)lpStartAddress;</span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-keyword">for</span> (<span class="code-keyword">SIZE_T</span> i = <span class="code-number">0</span>; i < <span class="code-number">32</span>; i++) {</span>
+<span class="code-line">        <span class="code-keyword">if</span> (bBuffer[i] == <span class="code-number">0x50</span></span>
+<span class="code-line">            && bBuffer[i+<span class="code-number">1</span>] == <span class="code-number">0x56</span>) {</span>
+<span class="code-line">            <span class="code-keyword">return</span> (<span class="code-keyword">LPVOID</span>)uCurrentAddr;</span>
+<span class="code-line">        }</span>
+<span class="code-line">        uCurrentAddr += <span class="code-number">1</span>;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="code-keyword">return</span> <span class="code-keyword">NULL</span>;</span>
+<span class="code-line">}</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI THÍCH</span>
+            <div class="translation-lines">
+              <p class="tl">Hàm nhận địa chỉ bắt đầu (gần return address).</p>
+              <p class="tl">Tạo buffer 32 byte — một "snapshot" nhỏ của vùng bộ nhớ.</p>
+              <p class="tl">Copy 32 byte từ vùng code vào buffer để scan.</p>
+              <p class="tl">Biến theo dõi địa chỉ hiện tại khi scan.</p>
+              <p class="tl">&nbsp;</p>
+              <p class="tl">Duyệt từng byte trong snapshot...</p>
+              <p class="tl">Tìm <code>0x50</code> (PUSH RAX)</p>
+              <p class="tl">ngay sau là <code>0x56</code> (PUSH RSI) → đây là "mốc"!</p>
+              <p class="tl">Trả về địa chỉ chính xác để hook.</p>
+              <p class="tl">&nbsp;</p>
+              <p class="tl">Nếu duyệt hết vẫn không tìm thấy → trả NULL.</p>
+              <p class="tl">&nbsp;</p>
+              <p class="tl">&nbsp;</p>
+              <p class="tl">&nbsp;</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-accent">
+          <div class="callout-icon">💡</div>
+          <div class="callout-content">
+            <strong class="callout-title">Tại sao tìm 0x50 0x56 (PUSH RAX, PUSH RSI)?</strong>
+            <p>Đây là chuỗi opcode <strong>đặc trưng</strong> gần đầu hàm trong code Windows x64. Khi hàm bắt đầu, nó thường lưu (push) các thanh ghi để dùng sau. Chuỗi PUSH RAX + PUSH RSI là "mốc" đáng tin cậy giúp malware tìm đúng vị trí — giống tìm biển báo cụ thể trên đường để biết mình đang ở đâu.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 6: SaveOriginalBytes & UnhookAtAddress -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bên trong code: Backup và khôi phục — Xóa dấu vết</h2>
+        <p>Malware LUÔN lưu byte gốc trước khi hook, và khôi phục ngay sau khi hook trigger. Đây là cơ chế <span class="term" data-definition="Anti-forensic là kỹ thuật xóa hoặc che giấu bằng chứng. Malware khôi phục byte gốc ngay lập tức để nếu EDR scan bộ nhớ SAU khi hook chạy, nó sẽ thấy code LoadLibraryExA hoàn toàn bình thường.">anti-forensic</span> then chốt.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">CODE — SaveOriginalBytes</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">LPVOID</span> <span class="code-function">SaveOriginalBytes</span>(<span class="code-keyword">LPCVOID</span> lpAddress, <span class="code-keyword">SIZE_T</span> cbSize) {</span>
+<span class="code-line">    <span class="code-keyword">LPVOID</span> lpBufferFinal = <span class="code-function">malloc</span>(cbSize);</span>
+<span class="code-line">    <span class="code-keyword">LPVOID</span> lpBufferTemp = <span class="code-function">malloc</span>(cbSize);</span>
+<span class="code-line">    <span class="code-function">memcpy_s</span>(lpBufferTemp, cbSize, lpAddress, cbSize);</span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-function">VirtualProtect</span>(lpBufferFinal, cbSize,</span>
+<span class="code-line">        PAGE_EXECUTE_READWRITE, &dwOldProtect);</span>
+<span class="code-line">    <span class="code-function">memcpy_s</span>(lpBufferFinal, cbSize, lpBufferTemp, cbSize);</span>
+<span class="code-line">    <span class="code-function">VirtualProtect</span>(lpBufferFinal, cbSize,</span>
+<span class="code-line">        dwOldProtect, &dwDummy);</span>
+<span class="code-line">    <span class="code-keyword">return</span> lpBufferFinal;</span>
+<span class="code-line">}</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI THÍCH</span>
+            <div class="translation-lines">
+              <p class="tl">Nhận địa chỉ cần backup và số byte (13).</p>
+              <p class="tl">Cấp phát buffer cuối cùng để lưu byte gốc.</p>
+              <p class="tl">Cấp phát buffer tạm (double-buffer pattern).</p>
+              <p class="tl"><strong>Bước 1:</strong> Copy 13 byte gốc vào buffer tạm.</p>
+              <p class="tl">&nbsp;</p>
+              <p class="tl"><strong>Bước 2:</strong> Đổi quyền buffer cuối → cho phép thực thi</p>
+              <p class="tl">(PAGE_EXECUTE_READWRITE).</p>
+              <p class="tl"><strong>Bước 3:</strong> Copy từ buffer tạm → buffer cuối.</p>
+              <p class="tl"><strong>Bước 4:</strong> Khôi phục quyền gốc của buffer cuối.</p>
+              <p class="tl">&nbsp;</p>
+              <p class="tl">Trả về con trỏ tới bản backup — sẵn sàng khôi phục.</p>
+              <p class="tl">&nbsp;</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">CODE — UnhookAtAddress</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">BOOL</span> <span class="code-function">UnhookAtAddress</span>(<span class="code-keyword">LPCVOID</span> lpSavedBytes,</span>
+<span class="code-line">    <span class="code-keyword">LPVOID</span> lpAddressToPatch, <span class="code-keyword">SIZE_T</span> cbSize) {</span>
+<span class="code-line">    <span class="code-function">VirtualProtect</span>(lpAddressToPatch, cbSize,</span>
+<span class="code-line">        PAGE_EXECUTE_READWRITE, &dwOldProtect);</span>
+<span class="code-line">    <span class="code-function">memcpy_s</span>(lpAddressToPatch, cbSize,</span>
+<span class="code-line">        lpSavedBytes, cbSize);</span>
+<span class="code-line">    <span class="code-function">VirtualProtect</span>(lpAddressToPatch, cbSize,</span>
+<span class="code-line">        dwOldProtect, &dwDummy);</span>
+<span class="code-line">}</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI THÍCH</span>
+            <div class="translation-lines">
+              <p class="tl">Nhận: byte gốc đã backup, địa chỉ cần khôi phục, kích thước.</p>
+              <p class="tl">&nbsp;</p>
+              <p class="tl"><strong>Bước 1:</strong> Đổi quyền vùng bộ nhớ bị hook → cho phép ghi.</p>
+              <p class="tl">(Giống khi hook: phải "mở khóa" trước khi sửa.)</p>
+              <p class="tl"><strong>Bước 2:</strong> Ghi đè 13 byte hook bằng 13 byte gốc.</p>
+              <p class="tl">Code LoadLibraryExA trở lại NGUYÊN VẸN.</p>
+              <p class="tl"><strong>Bước 3:</strong> Khôi phục quyền gốc (Read-Execute).</p>
+              <p class="tl">Mọi dấu vết đã bị xóa sạch.</p>
+              <p class="tl">&nbsp;</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-info">
+          <div class="callout-icon">📌</div>
+          <div class="callout-content">
+            <strong class="callout-title">Pattern VirtualProtect "sandwich"</strong>
+            <p>Mọi chỗ sửa code trong bộ nhớ đều dùng cùng pattern:<br>
+            <strong>VirtualProtect(RWX)</strong> → sửa byte → <strong>VirtualProtect(gốc)</strong>.<br>
+            Vùng code (.text section) mặc định chỉ cho phép đọc và thực thi, không cho ghi. Phải tạm thêm quyền ghi, sửa xong lập tức bỏ đi — vùng nhớ RWX kéo dài là dấu hiệu EDR dễ phát hiện.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 7: DllMain 5-step flow -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bên trong code: DllMain — 5 bước từ load tới hook</h2>
+        <p>Toàn bộ quá trình hook diễn ra trong <span class="term" data-definition="DllMain là hàm entry point của DLL — được Windows gọi tự động khi DLL được tải (DLL_PROCESS_ATTACH) hoặc giải phóng. Malware đặt code setup trong DllMain để nó chạy ngay khi DLL được load.">DllMain</span>. Mỗi bước phải thành công, nếu không thì dừng lại.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">CODE — DllMain</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">BOOL WINAPI</span> <span class="code-function">DllMain</span>(...) {</span>
+<span class="code-line">  <span class="code-keyword">if</span> (fdwReason == DLL_PROCESS_ATTACH) {</span>
+<span class="code-line">    <span class="code-function">TargetFunction</span>();</span>
+<span class="code-line">    g_pTargetAddress = <span class="code-function">SearchTargetAddress</span>(</span>
+<span class="code-line">        g_pNearTargetAddress);</span>
+<span class="code-line">    g_pReturnLoadLibrary =</span>
+<span class="code-line">        <span class="code-function">GetLoadLibraryReturnAddress</span>();</span>
+<span class="code-line">    g_lpSavedBytes = <span class="code-function">SaveOriginalBytes</span>(</span>
+<span class="code-line">        g_pReturnLoadLibrary, <span class="code-number">13</span>);</span>
+<span class="code-line">    <span class="code-function">HookAtAddress</span>(g_pReturnLoadLibrary,</span>
+<span class="code-line">        g_pTargetAddress);</span>
+<span class="code-line">  }</span>
+<span class="code-line">  <span class="code-keyword">return</span> <span class="code-keyword">TRUE</span>;</span>
+<span class="code-line">}</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI THÍCH</span>
+            <div class="translation-lines">
+              <p class="tl">Entry point của DLL — Windows gọi khi DLL được tải.</p>
+              <p class="tl">Chỉ chạy khi DLL vừa được attach vào process.</p>
+              <p class="tl"><strong>Bước 1:</strong> Gọi TargetFunction() để lấy địa chỉ gần hàm đích.</p>
+              <p class="tl"><strong>Bước 2:</strong> Scan 32 byte tìm opcode 0x50 0x56</p>
+              <p class="tl">→ xác định vị trí hook chính xác.</p>
+              <p class="tl"><strong>Bước 3:</strong> Duyệt call stack tìm</p>
+              <p class="tl">return address của LoadLibrary.</p>
+              <p class="tl"><strong>Bước 4:</strong> Sao lưu 13 byte gốc</p>
+              <p class="tl">tại return address.</p>
+              <p class="tl"><strong>Bước 5:</strong> Ghi đè 13 byte</p>
+              <p class="tl">= MOV R10 + CALL R10 → bẫy đã cài!</p>
+              <p class="tl">&nbsp;</p>
+              <p class="tl">DllMain return TRUE. Windows tưởng DLL tải bình thường.</p>
+              <p class="tl">Khi LoadLibraryExW "quay về" → CPU gặp hook → nhảy vào malware.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-warning">
+          <div class="callout-icon">⚠️</div>
+          <div class="callout-content">
+            <strong class="callout-title">MainRedirectTargetFunction — Payload thực sự</strong>
+            <p>Trong POC demo, hàm này chỉ in: <code>"Hello from main redirect function!"</code>. Nhưng trong Kazuar v3 thực tế, đây là nơi <strong>payload chính</strong> được khởi chạy — kết nối C2 server, tải module bổ sung, bắt đầu gián điệp. Toàn bộ pipeline hook chỉ để đến được điểm này mà không bị phát hiện.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 8: The Complete Flow -->
       <section class="screen animate-in">
         <h2 class="screen-heading">Luồng thực thi hoàn chỉnh</h2>
 

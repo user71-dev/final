@@ -117,7 +117,135 @@
         <p>Pattern này lặp lại 5 lần — mỗi lần "leo" lên một interface mới: <code>Item(0)</code> → <code>.Document</code> → <code>.Application</code> → <code>NameSpace()</code> → <code>NewFolder()</code>.</p>
       </section>
 
-      <!-- Screen 4: Why RPC matters -->
+      <!-- Screen 4: All 5 IDispatch calls detailed -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bên trong code: 5 lần IDispatch — Từng bước leo interface</h2>
+        <p>Mỗi bước dùng cùng pattern: <strong>GetIDsOfNames → Invoke</strong>. Nhưng mỗi bước gọi trên <strong>đối tượng khác nhau</strong>, nhận về <strong>interface khác nhau</strong>.</p>
+
+        <div class="step-cards stagger-children">
+          <div class="step-card animate-in" style="border-left-color: var(--color-actor-1);">
+            <div class="step-num" style="background: var(--color-actor-1); font-size: 0.7rem;">1</div>
+            <div class="step-body">
+              <strong>IShellWindows → Item(0)</strong>
+              <p>Gọi trên: đối tượng ShellWindows (vừa tạo bởi CoCreateInstance).<br>
+              <code>GetIDsOfNames("Item") → Invoke(dispid, vIdx=0)</code><br>
+              Nhận về: <strong>IWebBrowser2</strong> — cửa sổ Explorer đầu tiên đang mở. Tham số 0 = cửa sổ đầu tiên.</p>
+            </div>
+          </div>
+          <div class="step-card animate-in" style="border-left-color: var(--color-actor-2);">
+            <div class="step-num" style="background: var(--color-actor-2); font-size: 0.7rem;">2</div>
+            <div class="step-body">
+              <strong>IWebBrowser2 → .Document</strong>
+              <p>Gọi trên: cửa sổ Explorer vừa lấy.<br>
+              <code>GetIDsOfNames("Document") → Invoke(DISPATCH_PROPERTYGET)</code><br>
+              Nhận về: <strong>IShellFolderView</strong> — nội dung (thư mục) đang hiển thị trong cửa sổ đó.</p>
+            </div>
+          </div>
+          <div class="step-card animate-in" style="border-left-color: var(--color-actor-3);">
+            <div class="step-num" style="background: var(--color-actor-3); font-size: 0.7rem;">3</div>
+            <div class="step-body">
+              <strong>IShellFolderView → .Application</strong>
+              <p>Gọi trên: view nội dung thư mục.<br>
+              <code>GetIDsOfNames("Application") → Invoke(DISPATCH_PROPERTYGET)</code><br>
+              Nhận về: <strong>IShellDispatch6</strong> — đối tượng Shell Application gốc, có quyền thao tác file system.</p>
+            </div>
+          </div>
+          <div class="step-card animate-in" style="border-left-color: var(--color-actor-4);">
+            <div class="step-num" style="background: var(--color-actor-4); font-size: 0.7rem;">4</div>
+            <div class="step-body">
+              <strong>IShellDispatch6 → NameSpace("C:\")</strong>
+              <p>Gọi trên: Shell Application.<br>
+              <code>GetIDsOfNames("NameSpace") → Invoke(DISPATCH_METHOD, vPath="C:\")</code><br>
+              Nhận về: <strong>Folder3</strong> — đại diện thư mục gốc ổ C:\. Lần đầu truyền tham số (đường dẫn).</p>
+            </div>
+          </div>
+          <div class="step-card animate-in" style="border-left-color: var(--color-actor-5);">
+            <div class="step-num" style="background: var(--color-actor-5); font-size: 0.7rem;">5</div>
+            <div class="step-body">
+              <strong>Folder3 → NewFolder("MyTargetDir\MySubDir")</strong>
+              <p>Gọi trên: đối tượng Folder3 (ổ C:\).<br>
+              <code>GetIDsOfNames("NewFolder") → Invoke(DISPATCH_METHOD, vName="...")</code><br>
+              <strong>Hành động cuối cùng!</strong> explorer.exe tạo thư mục. EDR ghi: "explorer.exe created directory."</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-accent">
+          <div class="callout-icon">💡</div>
+          <div class="callout-content">
+            <strong class="callout-title">DISPATCH_METHOD vs DISPATCH_PROPERTYGET</strong>
+            <p><strong>DISPATCH_PROPERTYGET</strong> (bước 2, 3) = "lấy giá trị thuộc tính" — giống đọc biến, không truyền tham số.<br>
+            <strong>DISPATCH_METHOD</strong> (bước 1, 4, 5) = "gọi hàm" — thực thi hành động, có thể truyền tham số. NewFolder là DISPATCH_METHOD vì nó <em>làm gì đó</em> (tạo thư mục), không chỉ đọc.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 5: TraceCOMCall & HRESULT -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bên trong code: TraceCOMCall — Debug COM interface</h2>
+        <p>POC có hàm utility <span class="term" data-definition="TraceCOMCall là hàm debug trong POC, dùng ITypeInfo để lấy tên và loại interface COM tại mỗi bước. Giúp tác giả xác nhận đúng interface đã được lấy — ví dụ: sau bước 3, interface phải là IShellDispatch6, không phải cái gì khác.">TraceCOMCall</span> để xác nhận interface tại mỗi bước — vì COM trả về <code>IDispatch*</code> generic, bạn không biết nó là interface gì nếu không kiểm tra.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">CODE — TraceCOMCall</span>
+            <pre><code>
+<span class="code-line"><span class="code-keyword">void</span> <span class="code-function">TraceCOMCall</span>(<span class="code-keyword">LPCSTR</span> szLabel,</span>
+<span class="code-line">    <span class="code-keyword">IDispatch</span>* pDisp) {</span>
+<span class="code-line">    <span class="code-keyword">ITypeInfo</span>* pTypeInfo = <span class="code-keyword">NULL</span>;</span>
+<span class="code-line">    pDisp->lpVtbl-><span class="code-function">GetTypeInfo</span>(</span>
+<span class="code-line">        pDisp, <span class="code-number">0</span>, LOCALE_USER_DEFAULT,</span>
+<span class="code-line">        &pTypeInfo);</span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-keyword">TYPEATTR</span>* pTypeAttr;</span>
+<span class="code-line">    pTypeInfo->lpVtbl-><span class="code-function">GetTypeAttr</span>(</span>
+<span class="code-line">        pTypeInfo, &pTypeAttr);</span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-keyword">BSTR</span> bstrName;</span>
+<span class="code-line">    pTypeInfo->lpVtbl-><span class="code-function">GetDocumentation</span>(</span>
+<span class="code-line">        pTypeInfo, MEMBERID_NIL,</span>
+<span class="code-line">        &bstrName, <span class="code-keyword">NULL</span>, <span class="code-keyword">NULL</span>, <span class="code-keyword">NULL</span>);</span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-function">printf_s</span>(<span class="code-string">"[%s] %S (%s)\n"</span>,</span>
+<span class="code-line">        szLabel, bstrName,</span>
+<span class="code-line">        <span class="code-function">GetTypeKindName</span>(pTypeAttr->typekind));</span>
+<span class="code-line">}</span>
+            </code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI THÍCH</span>
+            <div class="translation-lines">
+              <p class="tl">Nhận label mô tả bước (ví dụ: "3. Get .Document") và con trỏ IDispatch.</p>
+              <p class="tl">&nbsp;</p>
+              <p class="tl">&nbsp;</p>
+              <p class="tl"><strong>GetTypeInfo</strong> — hỏi COM: "Interface này thuộc loại gì?"</p>
+              <p class="tl">COM trả về metadata (thông tin) về interface.</p>
+              <p class="tl">&nbsp;</p>
+              <p class="tl">&nbsp;</p>
+              <p class="tl"><strong>GetTypeAttr</strong> — lấy thuộc tính: loại interface</p>
+              <p class="tl">(TKIND_DISPATCH, TKIND_INTERFACE, v.v.).</p>
+              <p class="tl">&nbsp;</p>
+              <p class="tl">&nbsp;</p>
+              <p class="tl"><strong>GetDocumentation</strong> — lấy TÊN interface.</p>
+              <p class="tl">Ví dụ: "IShellDispatch6", "Folder3".</p>
+              <p class="tl">&nbsp;</p>
+              <p class="tl">&nbsp;</p>
+              <p class="tl">In ra: "[3. Get .Document] IShellFolderViewDual3 (Dispatch)"</p>
+              <p class="tl">Giúp xác nhận: đúng interface đã được lấy ở mỗi bước.</p>
+              <p class="tl">&nbsp;</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-info">
+          <div class="callout-icon">📌</div>
+          <div class="callout-content">
+            <strong class="callout-title">Pattern HRESULT — Kiểm tra lỗi COM</strong>
+            <p>Mỗi bước COM đều kiểm tra <code>SUCCEEDED(hr)</code> trước khi tiếp tục. <span class="term" data-definition="HRESULT là kiểu trả về chuẩn của COM — một số nguyên 32-bit cho biết thành công hay thất bại. S_OK (0) = thành công. Giá trị âm = lỗi. SUCCEEDED(hr) kiểm tra bit cao nhất: 0 = OK, 1 = lỗi.">HRESULT</span> là mã lỗi COM — nếu bất kỳ bước nào thất bại (ví dụ: không có cửa sổ Explorer nào mở), toàn bộ chuỗi dừng lại. POC cũng gọi <code>VariantClear()</code> và <code>Release()</code> để giải phóng tài nguyên COM khi xong — COM yêu cầu dọn dẹp thủ công.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 6: Why RPC matters -->
       <section class="screen animate-in">
         <h2 class="screen-heading">Tại sao file operation được "gán" cho Explorer?</h2>
         <p>Điểm mấu chốt: <code>CLSID_ShellWindows</code> được tạo với flag <code>CLSCTX_LOCAL_SERVER</code>. Nghĩa là đối tượng COM chạy trong <strong>process khác</strong> — cụ thể là explorer.exe.</p>
