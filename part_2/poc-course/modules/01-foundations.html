@@ -1,0 +1,240 @@
+<section class="module" id="module-1" style="background: var(--color-bg)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">01</span>
+      <h1 class="module-title">Nền Tảng: Windows Dưới Lớp Vỏ</h1>
+      <p class="module-subtitle">Trước khi đọc code, bạn cần hiểu "sân chơi" — Windows hoạt động thế nào ở tầng thấp, và tại sao malware khai thác chính cơ chế hợp pháp của hệ điều hành.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: Context -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Ba POC này đến từ đâu?</h2>
+        <p>Cả ba POC đều được tái hiện từ <strong>Turla Kazuar v3</strong> — một <span class="term" data-definition="Malware (phần mềm độc hại) là chương trình được viết ra để xâm nhập, phá hoại, hoặc đánh cắp dữ liệu từ máy tính mà không được phép. Virus, trojan, ransomware đều là malware.">malware</span> thực tế được nhóm <span class="term" data-definition="APT (Advanced Persistent Threat) là nhóm hacker có tổ chức, thường được nhà nước tài trợ, chuyên tấn công âm thầm trong thời gian dài để thu thập tình báo.">APT</span> Turla (liên quan tới Nga) sử dụng trong các chiến dịch gián điệp mạng.</p>
+        <p>Điểm đặc biệt: Kazuar không dùng những thủ thuật "ồn ào" dễ bị phát hiện. Thay vào đó, nó <strong>lợi dụng chính cơ chế hợp pháp của Windows</strong> — giống như kẻ trộm không phá cửa, mà dùng đúng chìa khóa của chủ nhà.</p>
+
+        <div class="pattern-cards stagger-children">
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-1)">
+            <div class="pattern-icon" style="background: var(--color-actor-1); color: white; border-radius: 8px;">1</div>
+            <h4 class="pattern-title">LoadLibrary Redirect</h4>
+            <p class="pattern-desc">Chiếm quyền điều khiển luồng thực thi sau khi DLL "đã tải xong" — chạy code bí mật mà loader không hay biết.</p>
+          </div>
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-2)">
+            <div class="pattern-icon" style="background: var(--color-actor-2); color: white; border-radius: 8px;">2</div>
+            <h4 class="pattern-title">Patchless ETW & AMSI Bypass</h4>
+            <p class="pattern-desc">Vô hiệu hóa hệ thống giám sát của Windows mà không sửa đổi bất kỳ byte nào trong bộ nhớ — "vô hình" trước các công cụ bảo mật.</p>
+          </div>
+          <div class="pattern-card animate-in" style="border-top: 3px solid var(--color-actor-3)">
+            <div class="pattern-icon" style="background: var(--color-actor-3); color: white; border-radius: 8px;">3</div>
+            <h4 class="pattern-title">COM Shell Folder Create</h4>
+            <p class="pattern-desc">Tạo thư mục trên ổ cứng thông qua Explorer, khiến Windows ghi nhận Explorer là "người thực hiện" — không phải malware.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Memory, Process, DLL -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bộ nhớ, Process, và DLL — Ba trụ cột bạn cần nắm</h2>
+        <p>Hãy tưởng tượng máy tính là một <strong>tòa nhà văn phòng</strong>. Mỗi chương trình đang chạy là một <strong>phòng riêng biệt</strong> (gọi là <span class="term" data-definition="Process (tiến trình) là một chương trình đang chạy. Mỗi process có vùng bộ nhớ riêng, không thể tự ý truy cập bộ nhớ của process khác. Ví dụ: Chrome, Notepad, explorer.exe — mỗi cái là một process.">process</span>). Mỗi phòng có <strong>bộ nhớ riêng</strong> — đó là <span class="term" data-definition="RAM (Random Access Memory) là bộ nhớ tạm thời, nhanh, nơi chương trình lưu dữ liệu khi đang chạy. Tắt máy thì mất. Khác với ổ cứng (lưu vĩnh viễn).">RAM</span> mà process được phép sử dụng.</p>
+
+        <div class="icon-rows stagger-children">
+          <div class="icon-row animate-in">
+            <div class="icon-circle" style="background: var(--color-actor-1); color: white;">P</div>
+            <div>
+              <strong>Process (Tiến trình)</strong>
+              <p>Mỗi .exe khi chạy tạo ra một process. Process có vùng bộ nhớ ảo riêng biệt, cô lập với các process khác.</p>
+            </div>
+          </div>
+          <div class="icon-row animate-in">
+            <div class="icon-circle" style="background: var(--color-actor-2); color: white;">D</div>
+            <div>
+              <strong>DLL (Dynamic Link Library)</strong>
+              <p>Giống "phụ kiện" gắn thêm vào process. Thay vì viết lại code, chương trình "mượn" code từ các file .dll. Ví dụ: <code>kernel32.dll</code> chứa hàm đọc/ghi file mà mọi chương trình đều dùng.</p>
+            </div>
+          </div>
+          <div class="icon-row animate-in">
+            <div class="icon-circle" style="background: var(--color-actor-3); color: white;">V</div>
+            <div>
+              <strong>Virtual Memory (Bộ nhớ ảo)</strong>
+              <p>Mỗi process "tưởng" mình có toàn bộ RAM. Thực tế, Windows ánh xạ địa chỉ ảo → địa chỉ thật. Các POC thao tác trực tiếp trên địa chỉ trong bộ nhớ ảo này.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-accent">
+          <div class="callout-icon">💡</div>
+          <div class="callout-content">
+            <strong class="callout-title">Insight quan trọng</strong>
+            <p>Mọi thứ trong 3 POC này đều xoay quanh <strong>bộ nhớ</strong>. Đọc bộ nhớ, ghi bộ nhớ, thay đổi quyền truy cập bộ nhớ, và dùng thông tin trong bộ nhớ để "lừa" Windows. Nắm vững khái niệm bộ nhớ ảo = hiểu được 80% các thủ thuật.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: The Call Stack -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Call Stack — Cách CPU nhớ "đường về"</h2>
+        <p>Khi hàm A gọi hàm B, CPU cần nhớ: "Sau khi B xong, quay về dòng nào trong A?" Nó lưu thông tin này vào <span class="term" data-definition="Stack (ngăn xếp) là vùng bộ nhớ hoạt động theo nguyên tắc LIFO (Last In, First Out) — giống chồng đĩa: đĩa đặt cuối cùng sẽ được lấy ra đầu tiên. CPU dùng stack để lưu địa chỉ trả về khi gọi hàm.">stack</span>.</p>
+        <p>Hãy tưởng tượng stack như một <strong>chồng giấy nhớ</strong>: mỗi khi gọi hàm mới, CPU đặt thêm một tờ ghi "quay về đây" lên đỉnh. Khi hàm xong, CPU lấy tờ trên cùng ra và nhảy tới địa chỉ ghi trên đó.</p>
+
+        <div class="flow-animation" data-steps='[
+          {"highlight":"flow-actor-1","label":"Loader gọi LoadLibraryA() — CPU đặt giấy nhớ: quay về Loader"},
+          {"highlight":"flow-actor-2","label":"LoadLibraryA gọi LoadLibraryExA — CPU đặt thêm giấy nhớ: quay về LoadLibraryA","packet":true,"from":"actor-1","to":"actor-2"},
+          {"highlight":"flow-actor-3","label":"LoadLibraryExA gọi LoadLibraryExW — đặt thêm giấy nhớ nữa","packet":true,"from":"actor-2","to":"actor-3"},
+          {"highlight":"flow-actor-4","label":"LoadLibraryExW tải DLL, gọi DllMain() — DLL code bắt đầu chạy","packet":true,"from":"actor-3","to":"actor-4"},
+          {"highlight":"flow-actor-3","label":"DllMain xong → CPU lấy giấy nhớ → quay về LoadLibraryExW","packet":true,"from":"actor-4","to":"actor-3"},
+          {"highlight":"flow-actor-2","label":"LoadLibraryExW xong → quay về LoadLibraryExA","packet":true,"from":"actor-3","to":"actor-2"},
+          {"highlight":"flow-actor-1","label":"LoadLibraryExA xong → quay về LoadLibraryA → quay về Loader","packet":true,"from":"actor-2","to":"actor-1"}
+        ]'>
+          <div class="flow-actors">
+            <div class="flow-actor" id="flow-actor-1">
+              <div class="flow-actor-icon" style="background: var(--color-actor-1); color: white;">L</div>
+              <span>Loader</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-2">
+              <div class="flow-actor-icon" style="background: var(--color-actor-2); color: white;">A</div>
+              <span>LoadLibraryA</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-3">
+              <div class="flow-actor-icon" style="background: var(--color-actor-3); color: white;">W</div>
+              <span>LoadLibraryExW</span>
+            </div>
+            <div class="flow-actor" id="flow-actor-4">
+              <div class="flow-actor-icon" style="background: var(--color-actor-4); color: white;">D</div>
+              <span>DllMain</span>
+            </div>
+          </div>
+          <div class="flow-packet" id="flow-packet"></div>
+          <div class="flow-step-label" id="flow-label">Nhấn "Next Step" để xem chuỗi gọi hàm LoadLibrary</div>
+          <div class="flow-controls">
+            <button class="btn flow-next-btn">Next Step</button>
+            <button class="btn flow-reset-btn">Restart</button>
+            <span class="flow-progress"></span>
+          </div>
+        </div>
+
+        <div class="callout callout-info">
+          <div class="callout-icon">🔑</div>
+          <div class="callout-content">
+            <strong class="callout-title">Tại sao điều này quan trọng?</strong>
+            <p>POC #1 (LoadLibrary Redirect) hoạt động bằng cách <strong>sửa "giấy nhớ" trên stack</strong>. Thay vì quay về LoadLibraryA, nó sửa để CPU nhảy vào code của malware. CPU không biết — nó chỉ làm theo giấy nhớ.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Key Windows APIs -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bốn hàm Windows API bạn sẽ gặp liên tục</h2>
+        <p>Các POC dùng đi dùng lại một số <span class="term" data-definition="API (Application Programming Interface) là tập hợp các hàm mà hệ điều hành cung cấp cho chương trình. Muốn đọc file? Gọi API. Muốn cấp phát bộ nhớ? Gọi API. Giống như menu dịch vụ của một khách sạn — bạn không tự nấu ăn mà gọi room service.">API</span> của Windows. Hiểu chúng trước sẽ giúp bạn đọc code dễ hơn rất nhiều.</p>
+
+        <div class="step-cards stagger-children">
+          <div class="step-card animate-in">
+            <div class="step-num" style="font-size: 0.7rem;">VP</div>
+            <div class="step-body">
+              <strong>VirtualProtect(address, size, newPermission, &oldPermission)</strong>
+              <p>Thay đổi quyền truy cập của một vùng bộ nhớ. Bình thường, vùng chứa code chỉ được <strong>đọc + thực thi</strong> (không được ghi). Muốn sửa code trong bộ nhớ? Phải gọi VirtualProtect để tạm cho phép <strong>ghi</strong>, sửa xong thì đặt lại quyền cũ. Giống như xin phép bảo vệ mở khóa phòng, vào sửa đồ, rồi khóa lại.</p>
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num" style="font-size: 0.7rem;">GP</div>
+            <div class="step-body">
+              <strong>GetProcAddress(hModule, "FunctionName")</strong>
+              <p>Tìm địa chỉ của một hàm trong DLL đã load. Ví dụ: "NtTraceControl nằm ở đâu trong ntdll.dll?" — GetProcAddress trả về con số (địa chỉ bộ nhớ) chính xác. Giống tra số phòng trong danh bạ tòa nhà.</p>
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num" style="font-size: 0.7rem;">CC</div>
+            <div class="step-body">
+              <strong>CoCreateInstance(CLSID, ..., IID, &pObject)</strong>
+              <p>Tạo một đối tượng COM — cơ chế cho phép các chương trình Windows "nói chuyện" với nhau. POC #3 dùng hàm này để "nhờ" Explorer tạo thư mục thay cho mình.</p>
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num" style="font-size: 0.7rem;">NC</div>
+            <div class="step-body">
+              <strong>NtContinue(pContext, bTestAlert)</strong>
+              <p>Hàm "cấp thấp" (native API) — ra lệnh CPU áp dụng ngay một bộ trạng thái mới (thanh ghi, con trỏ lệnh). POC #2 dùng để kích hoạt hardware breakpoint ngay lập tức, không chờ đợi.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 5: Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Kiểm tra nhanh</h2>
+
+        <div class="quiz-container" id="quiz-module1">
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="Đúng vậy! Stack lưu địa chỉ trả về theo nguyên tắc LIFO. Hàm nào gọi sau cùng sẽ trả về trước. Hiểu điều này là chìa khóa để hiểu POC LoadLibrary Redirect."
+               data-explanation-wrong="Chưa đúng. Stack hoạt động theo nguyên tắc LIFO (Last In First Out) — giống chồng đĩa: đĩa đặt cuối cùng lấy ra đầu tiên. CPU dùng stack để nhớ 'đường về' khi gọi hàm lồng nhau.">
+            <h3 class="quiz-question">Khi hàm A gọi B, B gọi C — khi C xong, CPU quay về đâu?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Quay thẳng về A — bỏ qua B</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Quay về B trước, rồi B xong mới về A</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>CPU tự quyết định tuỳ theo tình huống</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-c"
+               data-explanation-right="Chính xác! VirtualProtect thay đổi quyền truy cập bộ nhớ — đây là bước bắt buộc trước khi sửa code trong bộ nhớ. Không có nó, CPU sẽ tạo exception vì vi phạm quyền truy cập."
+               data-explanation-wrong="Chưa chính xác. VirtualProtect dùng để thay đổi quyền truy cập (đọc/ghi/thực thi) của một vùng bộ nhớ. Nó không cấp phát hay giải phóng bộ nhớ.">
+            <h3 class="quiz-question">Tại sao cần gọi VirtualProtect trước khi sửa byte trong bộ nhớ code?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Để cấp phát thêm bộ nhớ cho code mới</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Để giải phóng bộ nhớ cũ trước khi ghi mới</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Vì vùng code mặc định chỉ đọc + thực thi, không được ghi — cần cấp quyền ghi tạm thời</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-a"
+               data-explanation-right="Đúng! Đây chính là triết lý cốt lõi của cả 3 POC: lợi dụng cơ chế hợp pháp của Windows thay vì sử dụng các kỹ thuật 'ồn ào' dễ bị phát hiện. Defenders cần hiểu để xây dựng detection tốt hơn."
+               data-explanation-wrong="Không phải. Điểm chung lớn nhất là cả 3 đều khai thác tính năng hợp pháp của Windows — stack, hardware debug registers, COM — theo cách Windows không lường trước. Đây là lý do chúng khó phát hiện.">
+            <h3 class="quiz-question">Điểm chung đáng chú ý nhất của cả 3 POC là gì?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Đều lợi dụng cơ chế hợp pháp của Windows, không dùng exploit hay lỗ hổng</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Đều cần quyền Administrator để chạy</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Đều tấn công qua mạng internet</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module1')">Kiểm tra</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module1')">Làm lại</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>
