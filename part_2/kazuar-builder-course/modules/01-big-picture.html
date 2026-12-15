@@ -1,0 +1,201 @@
+<section class="module" id="module-1" style="background: var(--color-bg-warm)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">01</span>
+      <h1 class="module-title">Bức Tranh Toàn Cảnh: File Này Đang Làm Gì?</h1>
+      <p class="module-subtitle">Bỏ qua toàn bộ phần in chữ rườm rà — 2.191 dòng code thực chất chỉ xoay quanh 3 cỗ máy xử lý dữ liệu.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: Metaphor & Core Purpose -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Trạm Đóng Gói Chuyển Phát Bí Mật</h2>
+        <p>Đọc một file Python dài hơn 2.000 dòng rất dễ choáng vì nó trộn lẫn cả mật mã, sinh code C/PowerShell, lẫn đọc file nhị phân Windows. Hãy hình dung <code>kazuar_builder.py</code> như một <strong>trạm đóng gói hàng bí mật</strong>: bạn đưa vào một <span class="term" data-definition="Payload là khối dữ liệu hoặc tệp thực thi cốt lõi mà công cụ cần bảo vệ, vận chuyển và giải mã để chạy ở máy đích — giống như món hàng nằm trong thùng gửi đi.">payload</span> (file bất kỳ), trạm sẽ hút chân không (nén), khóa két sắt (mã hóa), bọc giấy ngụy trang (XOR), dán tem niêm phong (hash), rồi xuất ra kiện hàng hoàn chỉnh.</p>
+        <p>Mục tiêu học thuật của file là mô phỏng lại cơ chế của <span class="term" data-definition="Loader là chương trình trung gian có nhiệm vụ giải mã và nạp một chương trình khác (payload) vào bộ nhớ để chạy, thay vì để chương trình chính lộ diện trực tiếp trên ổ cứng.">loader</span> Kazuar v3 gồm 3 tầng: <strong>Stage 0</strong> (Native DLL) → <strong>Stage 1</strong> (.NET Loader) → <strong>Stage 2</strong> (Payload chính).</p>
+
+        <div class="pattern-cards stagger-children">
+          <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-1)">
+            <div class="pattern-icon" style="background: var(--color-actor-1); color: white;">1</div>
+            <h4 class="pattern-title">Nhánh <code>build</code></h4>
+            <p class="pattern-desc">Đóng gói hoặc mở gói <strong>1 payload duy nhất</strong> kèm 8 công tắc né tránh (evasion). Có thể tự sinh thêm file C, PowerShell và Python loader đi kèm.</p>
+          </div>
+          <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-2)">
+            <div class="pattern-icon" style="background: var(--color-actor-2); color: white;">2</div>
+            <h4 class="pattern-title">Nhánh <code>multistage</code></h4>
+            <p class="pattern-desc">Đóng gói <strong>nhiều file stage cùng lúc</strong> bằng khóa ngẫu nhiên hoàn toàn mới — hỗ trợ chế độ độc lập hoặc xâu chuỗi (stage trước giữ chìa của stage sau).</p>
+          </div>
+          <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-5)">
+            <div class="pattern-icon" style="background: var(--color-actor-5); color: white;">3</div>
+            <h4 class="pattern-title">Nhánh <code>hijack</code></h4>
+            <p class="pattern-desc">Tự đọc cấu trúc nhị phân của một file <code>.exe</code> / <code>.dll</code> Windows (không dùng thư viện ngoài) để chấm điểm xem thư viện nào dễ bị đánh tráo nhất.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Interactive Architecture Map -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bản Đồ 5 Khối Logic Cốt Lõi Trong File</h2>
+        <p>Thay vì đọc từ dòng 1 đến dòng 2191 theo thứ tự thẳng, hãy chia file thành 5 khối chức năng. Bấm vào từng khối dưới đây để xem chính xác hàm nào đang gánh phần việc đó.</p>
+
+        <div class="arch-diagram">
+          <div class="arch-zone">
+            <h4 class="arch-zone-label">Tầng 1 — Công Cụ Mật Mã &amp; Biến Đổi Byte (Dòng 41–295)</h4>
+            <div class="arch-component" data-desc="Khối Key &amp; AES (derive_key, derive_iv, encrypt_payload, decrypt_payload): Biến chuỗi seed thành khóa AES-256 (32 byte) và IV (16 byte), sau đó nén Raw Deflate rồi mã hóa AES-256-CBC.">
+              <div class="arch-icon">🔐</div>
+              <span>Lõi AES + Deflate</span>
+            </div>
+            <div class="arch-component" data-desc="Khối XOR Động (native_xor_three_key, native_xor_multiplicative): Phủ một lớp trộn byte có 3 khóa thay đổi liên tục sau mỗi byte để che giấu cấu trúc ciphertext trước máy quét.">
+              <div class="arch-icon">🎭</div>
+              <span>Native XOR Layer</span>
+            </div>
+            <div class="arch-component" data-desc="Khối Ẩn Chuỗi PRF (prf_keystream, xor_encrypt_string, xor_decrypt_string): Dùng bộ sinh số giả ngẫu nhiên 32-bit kiểu C# để biến tên hàm nhạy cảm thành mảng số nguyên int[].">
+              <div class="arch-icon">🧩</div>
+              <span>String PRF Engine</span>
+            </div>
+          </div>
+
+          <div class="arch-zone">
+            <h4 class="arch-zone-label">Tầng 2 — Đóng Gói, Sinh Mã &amp; Phân Tích Nhị Phân (Dòng 365–1968)</h4>
+            <div class="arch-component" data-desc="Bộ Đóng/Mở Gói Đơn (build_payload, extract_payload): Ghép 45 byte Header (magic, 8 cờ bitmask, kích thước gốc, hash SHA-256, 3 khóa XOR) với dữ liệu mã hóa, và kích hoạt 4 trình sinh file thật (string_table.bin, proxy_*.c, deploy_com.ps1, loader.py).">
+              <div class="arch-icon">📦</div>
+              <span>Single Builder &amp; Generators</span>
+            </div>
+            <div class="arch-component" data-desc="Bộ Đóng Gói Đa Tầng (build_multistage_independent, build_multistage_chained, extract_multistage): Dùng os.urandom sinh khóa riêng cho từng stage; ở chế độ chained, nhúng 48 byte key+iv của stage kế tiếp vào đuôi stage hiện tại.">
+              <div class="arch-icon">⛓️</div>
+              <span>Multi-Stage Chain</span>
+            </div>
+            <div class="arch-component" data-desc="Bộ Giải Phẫu PE (analyze_pe_imports, analyze_hijack_candidates, generate_proxy_skeleton): Đọc trực tiếp byte từ header MZ/PE, quy đổi địa chỉ RAM (RVA) sang vị trí trên đĩa để trích xuất danh sách DLL và lọc ra ứng viên dễ hijack.">
+              <div class="arch-icon">🔬</div>
+              <span>PE Parser &amp; Hijack</span>
+            </div>
+          </div>
+
+          <div class="arch-description">👆 Bấm vào bất kỳ khối nào ở trên để xem nó gom những hàm nào trong <code>kazuar_builder.py</code>.</div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Bitmask Logic Translation -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Bí Quyết Nén 8 Công Tắc Vào Đúng 1 Con Số</h2>
+        <p>Ngay đầu hàm <code>build_payload()</code>, bạn sẽ thấy một loạt phép toán lạ mắt là <code>|=</code> đi kèm các số <span class="term" data-definition="Hệ thập lục phân (Hexadecimal, ký hiệu 0x...) dùng 16 chữ số 0–9 và A–F. Lập trình viên thích dùng nó vì mỗi chữ số hex ứng đúng với 4 bit nhị phân, nhìn là biết ngay bit nào đang bật.">hex</span> như <code>0x01</code>, <code>0x02</code>, <code>0x04</code>... <code>0x80</code>. Đây là kỹ thuật <span class="term" data-definition="Bitmask (mặt nạ bit) là kỹ thuật dùng từng bit 0 hoặc 1 trong một số nguyên để lưu nhiều công tắc Bật/Tắt cùng lúc. Thay vì tốn 8 biến riêng, 8 công tắc nằm gọn trong 1 byte duy nhất.">bitmask</span>.</p>
+        <p>Mỗi hằng số chỉ có <strong>đúng một bit bằng 1</strong> nằm ở một vị trí khác nhau (như 8 công tắc trên một bảng điện). Phép <code>flags |= FLAG_X</code> đơn giản là gạt công tắc thứ X lên vị trí BẬT mà không làm ảnh hưởng tới 7 công tắc còn lại.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">CODE · DÒNG 448–456</span>
+            <pre><code><span class="code-line">    flags <span class="code-operator">=</span> <span class="code-number">0</span></span>
+<span class="code-line">    <span class="code-keyword">if</span> xor_obfuscation:    flags <span class="code-operator">|=</span> FLAG_XOR_OBFUSCATION</span>
+<span class="code-line">    <span class="code-keyword">if</span> anti_tamper:        flags <span class="code-operator">|=</span> FLAG_ANTI_TAMPER</span>
+<span class="code-line">    <span class="code-keyword">if</span> machine_binding:    flags <span class="code-operator">|=</span> FLAG_MACHINE_BINDING</span>
+<span class="code-line">    <span class="code-keyword">if</span> string_obfuscation: flags <span class="code-operator">|=</span> FLAG_STRING_OBFUSCATION</span>
+<span class="code-line">    <span class="code-keyword">if</span> native_xor:         flags <span class="code-operator">|=</span> FLAG_NATIVE_XOR</span>
+<span class="code-line">    <span class="code-keyword">if</span> dll_sideloading:    flags <span class="code-operator">|=</span> FLAG_DLL_SIDELOADING</span>
+<span class="code-line">    <span class="code-keyword">if</span> com_abuse:          flags <span class="code-operator">|=</span> FLAG_COM_ABUSE</span>
+<span class="code-line">    <span class="code-keyword">if</span> thread_execution:   flags <span class="code-operator">|=</span> FLAG_THREAD_EXECUTION</span></code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI NGHĨA LOGIC</span>
+            <div class="translation-lines">
+              <p class="tl">Bắt đầu với bảng công tắc tắt sạch: <code>0000 0000</code> (tất cả 8 bit đều là 0).</p>
+              <p class="tl">Nếu bật che giấu header → bật bit 0 (<code>0x01</code> = <code>0000 0001</code>).</p>
+              <p class="tl">Nếu bật chống chỉnh sửa → bật bit 1 (<code>0x02</code> = <code>0000 0010</code>).</p>
+              <p class="tl">Nếu bật khóa theo máy → bật bit 2 (<code>0x04</code> = <code>0000 0100</code>).</p>
+              <p class="tl">Nếu bật mã hóa chuỗi → bật bit 3 (<code>0x08</code> = <code>0000 1000</code>).</p>
+              <p class="tl">Nếu bật lớp XOR ngoài → bật bit 4 (<code>0x10</code> = <code>0001 0000</code>).</p>
+              <p class="tl">Nếu bật sinh C Proxy DLL → bật bit 5 (<code>0x20</code> = <code>0010 0000</code>).</p>
+              <p class="tl">Nếu bật sinh script COM → bật bit 6 (<code>0x40</code> = <code>0100 0000</code>).</p>
+              <p class="tl">Nếu bật chạy luồng riêng → bật bit 7 (<code>0x80</code> = <code>1000 0000</code>).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout callout-accent">
+          <div class="callout-icon">💡</div>
+          <div class="callout-content">
+            <strong class="callout-title">Quy Tắc Đôi Bạn Thân: <code>|=</code> để BẬT, <code>&amp;</code> để KIỂM TRA</strong>
+            <p>Khi đóng gói (<code>build_payload</code>), code dùng <code>flags |= FLAG_NATIVE_XOR</code> để gạt bit lên 1. Đến lúc giải gói (<code>extract_payload</code>), code dùng <code>if flags &amp; FLAG_NATIVE_XOR:</code> để soi xem bit số 4 có đang bằng 1 hay không. Toàn bộ 8 tùy chọn này sau đó được đóng gọn vào đúng 2 byte trong header nhờ <code>struct.pack("&lt;H", flags)</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: Module 1 Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Kiểm Tra Nhanh Tư Duy Kiến Trúc</h2>
+        <p>Thử áp dụng bản đồ vừa xem vào 3 tình huống thực tế (không cần nhớ tên hàm, chỉ cần hiểu logic phân chia).</p>
+
+        <div class="quiz-container" id="quiz-m1">
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="Chuẩn! Bitmask dùng lũy thừa của 2 (1, 2, 4, 8, 16, 32, 64, 128) nên mỗi cờ chiếm 1 bit riêng biệt. Khi cộng 0x02 (bit 1) và 0x10 (bit 4), ta được 0x12 — hai bit không hề đè lên nhau."
+               data-explanation-wrong="Chưa chính xác. Hãy nhớ mỗi hằng số FLAG là một vị trí bit độc lập (0x02 là bit thứ 1, 0x10 là bit thứ 4). Phép OR bit sẽ ghép cả hai vị trí lại thành 0x12 (18 ở hệ thập phân) chứ không ghi đè nhau.">
+            <h3 class="quiz-question">1. Nếu bạn chỉ bật hai cờ <code>anti_tamper</code> (<code>0x02</code>) và <code>native_xor</code> (<code>0x10</code>), giá trị của biến <code>flags</code> ghi vào header sẽ là gì?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Chỉ còn <code>0x10</code> vì lệnh gán sau đè lên lệnh gán trước</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span><code>0x12</code> (hai bit tương ứng cùng bật, không ảnh hưởng lẫn nhau)</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Một chuỗi văn bản <code>"anti_tamper,native_xor"</code></span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-c"
+               data-explanation-right="Chính xác! Nhánh build chỉ dùng 1 seed cố định cho 1 file, còn nhánh multistage mới là nơi sinh khóa ngẫu nhiên riêng cho từng stage bằng os.urandom và hỗ trợ xâu chuỗi."
+               data-explanation-wrong="Hãy nhìn lại 3 nhánh ở đầu module: build chỉ đóng gói 1 payload từ seed, hijack chỉ đọc file .exe/.dll, còn việc quản lý nhiều tầng với khóa ngẫu nhiên nằm ở nhánh multistage.">
+            <h3 class="quiz-question">2. Bạn muốn đóng gói 3 file riêng biệt (Stage 0, 1, 2) sao cho mỗi tầng có khóa AES ngẫu nhiên khác nhau và Stage 0 giữ chìa khóa mở Stage 1. Bạn cần xem logic ở nhánh nào?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Nhánh <code>build</code> với cờ <code>--evasion enable</code></span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Nhánh <code>hijack</code> với bộ đọc PE</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Nhánh <code>multistage</code> ở chế độ <code>chained</code></span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-a"
+               data-explanation-right="Đúng rồi! Vì flags được đóng gói bằng struct.pack('&lt;H', flags) — kiểu unsigned short 2 byte = 16 bit — nên ngoài 8 cờ hiện tại (bit 0–7), bạn vẫn còn dư hẳn 8 bit nữa (từ 0x0100 đến 0x8000) mà không làm vỡ HEADER_SIZE = 45 bytes."
+               data-explanation-wrong="Nhìn lại dòng 418 và 502: trường flags chiếm tới 2 byte (16 bit), trong khi 8 cờ hiện tại mới dùng hết 1 byte đầu (bit 0 đến bit 7). Vì vậy còn trống hẳn 8 vị trí bit nữa!">
+            <h3 class="quiz-question">3. Nếu bạn muốn thêm cờ evasion thứ 9 (<code>0x0100</code>), bạn có cần tăng kích thước header từ 45 byte lên 46 byte không?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Không cần — trường <code>flags</code> đã dành sẵn 2 byte (16 bit), hiện mới dùng 8 bit</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Bắt buộc tăng lên 46 byte vì mỗi cờ chiếm 1 byte</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Không thể thêm vì Python chỉ hỗ trợ tối đa 8 cờ bitmask</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-m1')">Kiểm tra đáp án</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-m1')">Làm lại</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>

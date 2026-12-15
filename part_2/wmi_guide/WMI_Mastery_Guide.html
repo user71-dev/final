@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giải mã WMI (Windows Management Instrumentation) — Undergraduate Mastery Guide</title>
+  <style>
+    :root {
+      --bg:#f8fafc;--surface:#ffffff;--surface-alt:#f1f5f9;--border:#e2e8f0;
+      --text:#0f172a;--text-muted:#475569;--accent:#2563eb;--accent-soft:#eff6ff;--accent-border:#bfdbfe;
+      --green:#059669;--green-soft:#ecfdf5;--amber:#d97706;--amber-soft:#fffbeb;
+      --red:#dc2626;--red-soft:#fef2f2;--purple:#7c3aed;--purple-soft:#f5f3ff;
+      --code-bg:#0f172a;--code-text:#e2e8f0;--shadow:0 4px 20px rgba(15,23,42,.06);--radius:14px;--sidebar-w:295px;
+    }
+    [data-theme="dark"] {
+      --bg:#0b1120;--surface:#111827;--surface-alt:#1e293b;--border:#283548;
+      --text:#f1f5f9;--text-muted:#94a3b8;--accent:#60a5fa;--accent-soft:#172554;--accent-border:#1e40af;
+      --green:#34d399;--green-soft:#064e3b;--amber:#fbbf24;--amber-soft:#451a03;
+      --red:#f87171;--red-soft:#450a0a;--purple:#a78bfa;--purple-soft:#2e1065;
+      --code-bg:#020617;--code-text:#e2e8f0;--shadow:0 4px 24px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}html{scroll-behavior:smooth}
+    body{margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.74;font-size:16px}
+    #progress-bar{position:fixed;top:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--accent),var(--purple));z-index:1000}
+    .layout{display:flex;min-height:100vh}
+    aside.sidebar{width:var(--sidebar-w);position:fixed;top:0;left:0;bottom:0;background:var(--surface);border-right:1px solid var(--border);padding:20px 18px;overflow-y:auto;z-index:100;display:flex;flex-direction:column;gap:14px}
+    .brand{padding-bottom:12px;border-bottom:1px solid var(--border)}
+    .brand-badge{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-bottom:7px}
+    .brand h1{font-size:17px;margin:0;line-height:1.35}.brand p{font-size:12.5px;color:var(--text-muted);margin:4px 0 0}
+    .series-nav{display:flex;flex-wrap:wrap;gap:5px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+    .series-nav a{font-size:11.5px;font-weight:600;text-decoration:none;padding:3px 8px;border-radius:6px;border:1px solid var(--border);color:var(--text-muted);background:var(--surface-alt)}
+    .series-nav a.current{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .toc{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}
+    .toc a{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--text-muted);font-size:13.5px;padding:7px 10px;border-radius:8px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+    .toc-num{font-family:'JetBrains Mono',Consolas,monospace;font-size:11.5px;opacity:.75;min-width:22px}
+    .sidebar-controls{margin-top:auto;padding-top:12px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .btn{appearance:none;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:12.5px;font-weight:600;padding:8px 10px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .btn:hover{border-color:var(--accent);color:var(--accent)}
+    .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .btn.active-edit{background:var(--amber);color:#fff;border-color:var(--amber)}
+    .btn-full{grid-column:1/-1}
+    main.content{margin-left:var(--sidebar-w);flex:1;padding:36px 44px 90px;max-width:calc(var(--sidebar-w) + 980px)}
+    .hero{background:linear-gradient(135deg,#0f172a 0%,#1d4ed8 55%,#0369a1 100%);color:#fff;border-radius:20px;padding:36px 38px;margin-bottom:32px;box-shadow:var(--shadow)}
+    .hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22)}
+    .hero h1{margin:0 0 10px;font-size:30px;line-height:1.25}.hero p{margin:0;color:#dbeafe;font-size:15.5px;max-width:780px}
+    section.chapter{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:30px 34px;margin-bottom:28px;box-shadow:var(--shadow)}
+    .chapter-tag{font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+    section.chapter h2{margin:0 0 16px;font-size:23px;line-height:1.3}
+    section.chapter h3{margin:22px 0 10px;font-size:17.5px}
+    .callout{border-radius:11px;padding:15px 18px;margin:18px 0;border-left:4px solid var(--accent);background:var(--accent-soft)}
+    .callout.green{border-left-color:var(--green);background:var(--green-soft)}
+    .callout.amber{border-left-color:var(--amber);background:var(--amber-soft)}
+    .callout.red{border-left-color:var(--red);background:var(--red-soft)}
+    .callout.purple{border-left-color:var(--purple);background:var(--purple-soft)}
+    .callout-title{font-weight:700;font-size:14px;margin-bottom:5px}
+    pre{background:var(--code-bg);color:var(--code-text);padding:16px 18px;border-radius:10px;overflow-x:auto;font-family:'JetBrains Mono',Consolas,monospace;font-size:13.5px;line-height:1.6;margin:14px 0}
+    code{font-family:'JetBrains Mono',Consolas,monospace;font-size:.9em;background:var(--surface-alt);padding:2px 6px;border-radius:5px;border:1px solid var(--border)}
+    pre code{background:transparent;border:none;padding:0;font-size:inherit}
+    .table-wrap{overflow-x:auto;margin:16px 0}
+    table{width:100%;border-collapse:collapse;font-size:14.5px}
+    th,td{padding:11px 14px;border:1px solid var(--border);text-align:left;vertical-align:top}
+    th{background:var(--surface-alt);font-weight:700;font-size:13.5px}
+    .diagram-box{background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:18px;margin:20px 0;text-align:center}
+    .diagram-box svg{max-width:100%;height:auto;display:block;margin:0 auto}
+    .diagram-caption{margin-top:10px;font-size:13px;color:var(--text-muted);text-align:left}
+    .figure-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin:18px 0}
+    figure.extracted-fig{margin:18px 0;background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+    .figure-grid figure.extracted-fig{margin:0}
+    .fig-header{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--surface);border-bottom:1px solid var(--border);font-size:12.5px;font-weight:600}
+    .fig-source{font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;padding:2px 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+    figure.extracted-fig img{width:100%;height:auto;display:block;cursor:zoom-in;background:#fff}
+    figure.extracted-fig figcaption{padding:11px 14px;font-size:13px;color:var(--text-muted);border-top:1px solid var(--border)}
+    .tabs{margin:18px 0}.tab-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .tab-btn{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface-alt);color:var(--text-muted);font-weight:600;font-size:13.5px;cursor:pointer}
+    .tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .tab-panel{display:none}.tab-panel.active{display:block}
+    .quiz-card{border:1px solid var(--border);border-radius:11px;padding:16px 18px;margin:14px 0;background:var(--surface-alt)}
+    .quiz-q{font-weight:700;margin-bottom:10px}.quiz-options{display:flex;flex-direction:column;gap:7px}
+    .quiz-opt{text-align:left;padding:9px 13px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-size:14px}
+    .quiz-opt:hover{border-color:var(--accent)}
+    .quiz-opt.correct{background:var(--green-soft);border-color:var(--green);font-weight:600}
+    .quiz-opt.wrong{background:var(--red-soft);border-color:var(--red)}
+    .quiz-explain{display:none;margin-top:10px;font-size:13.5px;padding:10px 12px;border-radius:8px;background:var(--surface);border-left:3px solid var(--green)}
+    .note-box{margin-top:22px;border:1px dashed var(--accent-border);background:var(--accent-soft);border-radius:10px;padding:12px 15px}
+    .note-label{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;display:flex;justify-content:space-between}
+    .note-area{min-height:44px;outline:none;font-size:14px;color:var(--text);white-space:pre-wrap}
+    .note-area:empty::before{content:"Nhấp vào đây để viết ghi chú của bạn (tự động lưu)...";color:var(--text-muted);font-style:italic}
+    #edit-banner{display:none;position:fixed;bottom:20px;right:24px;background:var(--amber);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;z-index:900;align-items:center;gap:10px}
+    body.edit-mode [data-editable="true"]{outline:2px dashed var(--amber);outline-offset:4px;border-radius:6px}
+    #lightbox{display:none;position:fixed;inset:0;background:rgba(2,6,23,.92);z-index:2000;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;flex-direction:column;gap:12px}
+    #lightbox.open{display:flex}#lightbox img{max-width:94vw;max-height:84vh;border-radius:10px;background:#fff}#lightbox-cap{color:#e2e8f0;font-size:14px;max-width:820px;text-align:center}
+    @media(max-width:960px){aside.sidebar{position:static;width:100%;border-right:none;border-bottom:1px solid var(--border)}.layout{flex-direction:column}main.content{margin-left:0;padding:20px 18px 60px}section.chapter{padding:22px 18px}}
+  
+    .ref-list{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:10px}
+    .ref-item{padding:12px 15px;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt);font-size:14px}
+    .ref-num{font-family:JetBrains Mono,Consolas,monospace;font-weight:700;color:var(--accent);margin-right:8px}
+    .ref-item a{color:var(--accent);word-break:break-all;text-decoration:none}
+    .ref-item a:hover{text-decoration:underline}
+    .ref-note{display:block;margin-top:4px;font-size:13px;color:var(--text-muted)}
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-badge">Chuyên đề 01 / 04 · Undergraduate</span>
+        <h1>WMI Mastery Guide</h1>
+        <p>Windows Management Instrumentation — Từ kiến trúc gốc đến Forensics</p>
+      </div>
+      <div class="series-nav">
+        <a href="../com_guide/COM_Mastery_Guide.html">COM</a>
+        <a href="WMI_Mastery_Guide.html" class="current">WMI</a>
+        <a href="../clr_guide/CLR_Mastery_Guide.html">CLR</a>
+        <a href="../amsi_guide/AMSI_Mastery_Guide.html">AMSI</a>
+        <a href="../etw_guide/ETW_Mastery_Guide.html">ETW</a>
+      </div>
+      <ul class="toc">
+        <li><a href="#s1"><span class="toc-num">01</span>WMI là gì? Bài toán & Mối nối COM</a></li>
+        <li><a href="#s2"><span class="toc-num">02</span>Kiến trúc 3 tầng & Tiến trình thật</a></li>
+        <li><a href="#s3"><span class="toc-num">03</span>Namespaces, Classes, WQL & MOF</a></li>
+        <li><a href="#s4"><span class="toc-num">04</span>WMI Repository (OBJECTS.DATA)</a></li>
+        <li><a href="#s5"><span class="toc-num">05</span>Permanent Event Subscriptions</a></li>
+        <li><a href="#s6"><span class="toc-num">06</span>WMI qua mạng (DCOM vs WinRM)</a></li>
+        <li><a href="#s7"><span class="toc-num">07</span>Forensics, Detection & Lab thực hành</a></li>
+        <li><a href="#sec-references"><span class="toc-num">REF</span>Tài liệu tham khảo &amp; Nguồn</a></li>
+      </ul>
+      <div class="sidebar-controls">
+        <button class="btn" id="btn-theme">🌙 Tối</button>
+        <button class="btn" id="btn-edit">✏️ Edit trang</button>
+        <button class="btn btn-full primary" id="btn-save-html">💾 Xuất file HTML</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="hero">
+        <div class="hero-meta">
+          <span class="pill">Nguồn 1: Microsoft Learn (WMI Architecture)</span>
+          <span class="pill">Nguồn 2: Matt Graeber (Black Hat USA 2015)</span>
+          <span class="pill">5 Ảnh trích xuất + 3 Sơ đồ SVG</span>
+        </div>
+        <h1>Giải mã tường tận WMI (Windows Management Instrumentation)</h1>
+        <p>
+          Hiểu bản chất từ cách Windows mô hình hóa toàn bộ phần cứng & phần mềm thành "cơ sở dữ liệu hướng đối tượng",
+          cách WMI chạy trên nền <strong>COM/DCOM</strong>, tại sao <code>OBJECTS.DATA</code> trở thành nơi lưu trữ "fileless",
+          và cách một chuyên gia Forensics/Blue Team săn tìm mọi dấu vết WMI.
+        </p>
+      </header>
+
+      <!-- S1 -->
+      <section class="chapter" id="s1">
+        <div class="chapter-tag">Chương 01 · Tư duy nền tảng</div>
+        <h2>WMI là gì? Tại sao nó sinh ra và nối với COM ở đâu?</h2>
+        <p data-editable="true">
+          Hãy tưởng tượng bạn là quản trị viên cần kiểm tra 500 máy Windows: máy nào sắp hết ổ C, máy nào đang chạy dịch vụ lạ, máy nào có tiến trình mới mở lên?
+          Nếu dùng Win32 API truyền thống, bạn phải gọi hàng chục hàm rời rạc khác nhau (<code>CreateToolhelp32Snapshot</code> cho tiến trình, <code>GetDiskFreeSpaceEx</code> cho ổ đĩa, <code>RegOpenKeyEx</code> cho Registry...).
+        </p>
+        <p data-editable="true">
+          Microsoft giải quyết bằng <strong>WMI</strong> — phiên bản Windows của chuẩn quốc tế <strong>WBEM / CIM (Common Information Model)</strong>:
+          mọi thành phần trong máy tính (CPU, RAM, Process, Service, Registry, Event Log, User...) đều được trừu tượng hóa thành <strong>Đối tượng (Objects)</strong> có thuộc tính (Properties) và phương thức (Methods), và bạn có thể truy vấn chúng bằng một ngôn ngữ giống SQL gọi là <strong>WQL</strong>!
+        </p>
+        <div class="callout purple">
+          <div class="callout-title">🔗 Liên kết trực tiếp với bài COM bạn vừa học</div>
+          WMI <strong>không phải một công nghệ đứng riêng</strong> — nó được xây dựng <strong>ngay trên nền COM và DCOM</strong>! Khi bạn chạy một câu lệnh WMI trong PowerShell hay C++, bên dưới nó gọi <code>CoCreateInstance()</code> vào COM interface <strong><code>IWbemLocator</code></strong> để kết nối tới dịch vụ WMI, lấy về interface <strong><code>IWbemServices</code></strong> và thực thi truy vấn qua LRPC (cục bộ) hoặc RPC/DCOM (từ xa).
+        </div>
+      </section>
+
+      <!-- S2 -->
+      <section class="chapter" id="s2">
+        <div class="chapter-tag">Chương 02 · Kiến trúc cốt lõi</div>
+        <h2>Kiến trúc 3 tầng của WMI & Các tiến trình thật trên Windows</h2>
+        <p data-editable="true">
+          Theo tài liệu chính thức của Microsoft Learn, WMI chia thành 3 tầng rõ rệt. Khi phân tích hệ thống hoặc soi Task Manager/Process Explorer, bạn phải ánh xạ được 3 tầng lý thuyết này sang các tiến trình Windows thật:
+        </p>
+
+        <figure class="extracted-fig">
+          <div class="fig-header">
+            <span>Hình trích xuất #1 — Kiến trúc 3 tầng WMI chính thức</span>
+            <span class="fig-source">Microsoft Learn · wmi-architecture.png</span>
+          </div>
+          <img src="assets/wmi-architecture.png" alt="WMI Architecture Microsoft Learn" />
+          <figcaption>
+            <strong>Đọc từ trên xuống dưới:</strong> Tầng trên là ứng dụng gọi (Management Apps / Consumers); tầng giữa là bộ não <code>WMI Infrastructure</code> (CIMOM + Repository); tầng dưới là các <code>WMI Providers</code> trực tiếp giao tiếp với hệ điều hành & phần cứng.
+          </figcaption>
+        </figure>
+
+        <!-- SVG 1: Real Windows Processes behind WMI -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 850 235" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#2563eb"/></marker></defs>
+            <rect x="15" y="20" width="205" height="90" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="117" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">1. WMI Client (Consumer)</text>
+            <text x="117" y="67" text-anchor="middle" font-size="11.5" fill="#334155">powershell.exe / wmic.exe</text>
+            <text x="117" y="88" text-anchor="middle" font-size="11" fill="#1d4ed8">Gọi COM: IWbemLocator</text>
+
+            <line x1="220" y1="65" x2="275" y2="65" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+            <text x="247" y="55" text-anchor="middle" font-size="10.5" fill="#475569">COM/RPC</text>
+
+            <rect x="280" y="15" width="265" height="105" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+            <text x="412" y="39" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">2. WMI Service (winmgmt)</text>
+            <text x="412" y="60" text-anchor="middle" font-size="11.5" fill="#78350f">Chạy trong svchost.exe (SYSTEM)</text>
+            <text x="412" y="80" text-anchor="middle" font-size="11" fill="#334155">• CIM Object Manager (CIMOM)</text>
+            <text x="412" y="99" text-anchor="middle" font-size="11" fill="#b45309">• Đọc/Ghi CIM Repository</text>
+
+            <line x1="545" y1="65" x2="600" y2="65" stroke="#d97706" stroke-width="2" marker-end="url(#arr)"/>
+
+            <rect x="605" y="20" width="230" height="90" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+            <text x="720" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">3. WMI Provider Host</text>
+            <text x="720" y="67" text-anchor="middle" font-size="11.5" fill="#047857">WmiPrvSE.exe (chứa DLL)</text>
+            <text x="720" y="88" text-anchor="middle" font-size="11" fill="#334155">VD: cimwin32.dll → Win32 API</text>
+
+            <!-- Repository Box below winmgmt -->
+            <line x1="412" y1="120" x2="412" y2="152" stroke="#d97706" stroke-width="2" marker-end="url(#arr)"/>
+            <rect x="210" y="156" width="405" height="62" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+            <text x="412" y="180" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">WMI Repository (OBJECTS.DATA)</text>
+            <text x="412" y="201" text-anchor="middle" font-size="11.5" fill="#7f1d1d">C:\Windows\System32\wbem\Repository\OBJECTS.DATA</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Sơ đồ 1 (Ánh xạ sang tiến trình thật):</strong> Khi thấy <code>WmiPrvSE.exe</code> sinh ra tiến trình con như <code>cmd.exe</code> hay <code>powershell.exe</code> (parent = <code>WmiPrvSE.exe</code>), đó là dấu hiệu kinh điển của việc thực thi lệnh qua WMI (<code>Win32_Process::Create</code> hoặc WMI Consumer)!
+          </div>
+        </div>
+      </section>
+
+      <!-- S3 -->
+      <section class="chapter" id="s3">
+        <div class="chapter-tag">Chương 03 · Ngôn ngữ & Cấu trúc dữ liệu WMI</div>
+        <h2>Namespaces, Classes, WQL và File MOF</h2>
+        <p data-editable="true">
+          Để không bị lạc trong hàng nghìn lớp WMI, hãy dùng ẩn dụ <strong>Hệ quản trị cơ sở dữ liệu (SQL)</strong>:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Khái niệm WMI</th><th>Tương đương trong SQL / Lập trình</th><th>Ví dụ thực tế</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Namespace</strong></td><td>Database / Thư mục nhóm</td><td><code>root\cimv2</code> (mặc định: Process, OS, Disk), <code>root\subscription</code> (nơi lưu Event Persistence!), <code>root\SecurityCenter2</code> (liệt kê AV đang cài).</td></tr>
+              <tr><td><strong>Class</strong></td><td>Bảng (Table) / Lớp (Class)</td><td><code>Win32_Process</code>, <code>Win32_Service</code>, <code>AntiVirusProduct</code>.</td></tr>
+              <tr><td><strong>Instance</strong></td><td>Một dòng dữ liệu (Row) / Đối tượng</td><td>Tiến trình <code>explorer.exe</code> (PID 4120) là 1 instance của <code>Win32_Process</code>.</td></tr>
+              <tr><td><strong>WQL</strong></td><td>Câu lệnh SQL <code>SELECT</code></td><td><code>SELECT Name, ProcessId FROM Win32_Process WHERE Name='notepad.exe'</code></td></tr>
+              <tr><td><strong>MOF (<code>.mof</code>)</strong></td><td>File kịch bản định nghĩa Schema</td><td>Managed Object Format — biên dịch bằng <code>mofcomp.exe</code> để nạp lớp/sự kiện mới vào WMI Repository.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="extracted-fig">
+          <div class="fig-header">
+            <span>Hình trích xuất #2 — Kiến trúc & Ngữ cảnh WMI trong Whitepaper Black Hat 2015</span>
+            <span class="fig-source">Matt Graeber · BH15 Page 03</span>
+          </div>
+          <img src="assets/bh15_wmi_p03.png" alt="Matt Graeber BH15 WMI Page 3" />
+          <figcaption>
+            Trích trực tiếp từ Whitepaper kinh điển <em>Abusing WMI (Black Hat USA 2015)</em> của Matt Graeber — tài liệu chuẩn mực đặt nền móng cho cả tấn công lẫn phân tích Forensics WMI.
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- S4 -->
+      <section class="chapter" id="s4">
+        <div class="chapter-tag">Chương 04 · Cơ sở dữ liệu bí ẩn</div>
+        <h2>WMI Repository (<code>OBJECTS.DATA</code>) & Khái niệm "Fileless"</h2>
+        <p data-editable="true">
+          Tại sao các báo cáo về APT (như Turla, APT29) hay nhắc đến <strong>WMI Fileless Storage</strong>?
+          Thực chất không có gì là "không tồn tại trên đĩa" cả — dữ liệu vẫn nằm trên đĩa, nhưng thay vì nằm dưới dạng file <code>.exe</code> hay <code>.ps1</code> rời rạc dễ bị AV quét, nó được giấu **bên trong cơ sở dữ liệu nhị phân hợp lệ của Windows** tại <code>C:\Windows\System32\wbem\Repository\</code>:
+        </p>
+        <ul>
+          <li><code>OBJECTS.DATA</code>: Chứa toàn bộ định nghĩa Class, thuộc tính tĩnh và các bản ghi Event Subscription.</li>
+          <li><code>INDEX.BTR</code>: Cây chỉ mục B-Tree giúp tìm kiếm nhanh trong <code>OBJECTS.DATA</code>.</li>
+          <li><code>MAPPING1.MAP</code> / <code>MAPPING2.MAP</code> / <code>MAPPING3.MAP</code>: Ánh xạ các trang dữ liệu giữa <code>OBJECTS.DATA</code> và <code>INDEX.BTR</code>.</li>
+        </ul>
+        <div class="callout amber">
+          <div class="callout-title">💡 Điểm mấu chốt về kiến trúc</div>
+          Kẻ có quyền Admin có thể tạo một Class WMI tùy chỉnh mới trong Repository, gắn một thuộc tính kiểu chuỗi (Static Property) chứa payload đã mã hóa Base64 ngay trong <code>OBJECTS.DATA</code>. Khi cần chạy, chỉ cần 1 dòng đọc thuộc tính WMI đó ra RAM!
+        </div>
+      </section>
+
+      <!-- S5 -->
+      <section class="chapter" id="s5">
+        <div class="chapter-tag">Chương 05 · Cơ chế cốt lõi của Matt Graeber (BH15)</div>
+        <h2>Permanent Event Subscriptions: Bộ 3 mảnh ghép duy trì quyền truy cập</h2>
+        <p data-editable="true">
+          WMI hỗ trợ cơ chế <strong>Lắng nghe sự kiện bất đồng bộ (Asynchronous Eventing)</strong>: thay vì chạy vòng lặp kiểm tra liên tục, bạn đăng ký với Windows <em>"Hễ sự kiện X xảy ra thì tự động thực hiện hành động Y"</em>. Đăng ký vĩnh viễn (<strong>Permanent</strong>) sống sót qua mọi lần khởi động lại máy và chạy với đặc quyền <strong><code>SYSTEM</code></strong>!
+        </p>
+
+        <!-- SVG 2: 3-Piece WMI Subscription -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 850 185" xmlns="http://www.w3.org/2000/svg">
+            <rect x="15" y="20" width="240" height="135" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="135" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">1. __EventFilter</text>
+            <text x="135" y="68" text-anchor="middle" font-size="12" font-weight="600" fill="#1d4ed8">Điều kiện kích hoạt (WHEN)</text>
+            <text x="135" y="92" text-anchor="middle" font-size="11" fill="#334155">Chứa câu truy vấn WQL:</text>
+            <text x="135" y="112" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#0f172a">SELECT * FROM</text>
+            <text x="135" y="128" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#0f172a">__InstanceCreationEvent...</text>
+
+            <line x1="255" y1="87" x2="298" y2="87" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr)"/>
+
+            <rect x="302" y="20" width="245" height="135" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+            <text x="424" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">2. __FilterToConsumerBinding</text>
+            <text x="424" y="68" text-anchor="middle" font-size="12" font-weight="600" fill="#b45309">Sợi dây liên kết (GLUE)</text>
+            <text x="424" y="94" text-anchor="middle" font-size="11" fill="#334155">Nối tham chiếu Filter #1</text>
+            <text x="424" y="112" text-anchor="middle" font-size="11" fill="#334155">với tham chiếu Consumer #3</text>
+            <text x="424" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Namespace: root\subscription</text>
+
+            <line x1="547" y1="87" x2="590" y2="87" stroke="#d97706" stroke-width="2.5" marker-end="url(#arr)"/>
+
+            <rect x="594" y="20" width="240" height="135" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+            <text x="714" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">3. __EventConsumer</text>
+            <text x="714" y="68" text-anchor="middle" font-size="12" font-weight="600" fill="#dc2626">Hành động thực thi (WHAT)</text>
+            <text x="714" y="92" text-anchor="middle" font-size="11" fill="#334155">• CommandLineEventConsumer</text>
+            <text x="714" y="110" text-anchor="middle" font-size="11" fill="#334155">• ActiveScriptEventConsumer</text>
+            <text x="714" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b">(Chạy dưới quyền SYSTEM!)</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Sơ đồ 2:</strong> Thiếu bất kỳ 1 trong 3 mảnh này, WMI Event Subscription sẽ không chạy. Khi <code>ActiveScriptEventConsumer</code> chạy VBScript/JScript, tiến trình thực thi là <strong><code>scrcons.exe</code></strong> (Standard Consumer Host) — một dấu hiệu cực kỳ nhạy cho Blue Team!
+          </div>
+        </div>
+
+        <div class="figure-grid">
+          <figure class="extracted-fig">
+            <div class="fig-header">
+              <span>Hình #3 — Minh họa WMI Eventing (BH15)</span>
+              <span class="fig-source">Matt Graeber · BH15 Page 08</span>
+            </div>
+            <img src="assets/bh15_wmi_p08.png" alt="BH15 WMI Page 8" />
+            <figcaption>Chi tiết cách cấu trúc lớp sự kiện và quản trị WMI trong Whitepaper Black Hat 2015.</figcaption>
+          </figure>
+          <figure class="extracted-fig">
+            <div class="fig-header">
+              <span>Hình #4 — Phân tích luồng hoạt động (BH15)</span>
+              <span class="fig-source">Matt Graeber · BH15 Page 09</span>
+            </div>
+            <img src="assets/bh15_wmi_p09.png" alt="BH15 WMI Page 9" />
+            <figcaption>Tiếp nối phần phân tích cơ chế WMI Consumer & cách hệ thống thực thi bất đồng bộ.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- S6 -->
+      <section class="chapter" id="s6">
+        <div class="chapter-tag">Chương 06 · WMI qua mạng LAN</div>
+        <h2>WMI Từ xa: DCOM (cũ) vs WinRM / CIM (mới)</h2>
+        <div class="tabs">
+          <div class="tab-buttons">
+            <button class="tab-btn active" data-tab="t-dcom">WMI qua DCOM (Get-WmiObject / wmic)</button>
+            <button class="tab-btn" data-tab="t-winrm">CIM qua WinRM (Get-CimInstance)</button>
+          </div>
+          <div class="tab-panel active" id="t-dcom">
+            <div class="callout amber">
+              <div class="callout-title">📡 Giao thức: RPC / DCOM (TCP 135 + Dynamic Ports 49152–65535)</div>
+              Sử dụng chính cơ chế DCOM bạn đã học ở bài COM! Khó đi qua firewall nghiêm ngặt vì cần mở dải cổng động rộng. Đây là kênh quen thuộc của các công cụ như <code>wmic /node:... process call create</code> hay <code>wmiexec</code>.
+            </div>
+          </div>
+          <div class="tab-panel" id="t-winrm">
+            <div class="callout green">
+              <div class="callout-title">🌐 Giao thức: WS-Management / HTTP(S) (TCP 5985 / 5986)</div>
+              Thân thiện với tường lửa hơn rất nhiều vì chỉ dùng 1 cổng duy nhất (5985 HTTP hoặc 5986 HTTPS) và được Microsoft khuyên dùng trên PowerShell hiện đại (<code>Get-CimInstance</code>).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S7 -->
+      <section class="chapter" id="s7">
+        <div class="chapter-tag">Chương 07 · Forensics, Quiz & Lab</div>
+        <h2>Săn tìm dấu vết WMI (Blue Team) & Tự kiểm tra</h2>
+        <div class="callout green">
+          <div class="callout-title">🛡️ 4 Nguồn bằng chứng Forensics quan trọng nhất cho WMI</div>
+          <ol style="margin:6px 0 0;padding-left:20px">
+            <li><strong>Event Log <code>Microsoft-Windows-WMI-Activity/Operational</code>:</strong> Event ID <strong><code>5861</code></strong> ghi lại MỌI đăng ký Permanent Event Consumer mới (rất rõ nét!). Event ID <code>5857</code> (nạp Provider), <code>5858</code> (lỗi truy vấn).</li>
+            <li><strong>Cây tiến trình bất thường:</strong> <code>WmiPrvSE.exe</code> hoặc <code>scrcons.exe</code> sinh ra <code>powershell.exe</code>, <code>cmd.exe</code>, <code>mshta.exe</code>.</li>
+            <li><strong>Truy vấn trực tiếp <code>root\subscription</code>:</strong> Kiểm tra danh sách Filter, Consumer, Binding đang sống.</li>
+            <li><strong>Phân tích offline <code>OBJECTS.DATA</code>:</strong> Ngay cả khi kẻ tấn công xóa Subscription, chuỗi văn bản cũ đôi khi vẫn còn sót lại trong file nhị phân <code>OBJECTS.DATA</code>.</li>
+          </ol>
+        </div>
+
+        <div class="quiz-card" data-answer="1">
+          <div class="quiz-q">Câu 1: Tiến trình Windows nào chịu trách nhiệm chạy các WMI Provider DLL (và thường trở thành tiến trình cha khi thực thi lệnh qua WMI)?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" data-idx="0">A. <code>explorer.exe</code></button>
+            <button class="quiz-opt" data-idx="1">B. <code>WmiPrvSE.exe</code> (và <code>scrcons.exe</code> đối với ActiveScriptEventConsumer)</button>
+            <button class="quiz-opt" data-idx="2">C. <code>lsass.exe</code></button>
+          </div>
+          <div class="quiz-explain"><strong>Chính xác!</strong> <code>winmgmt</code> (trong <code>svchost.exe</code>) điều phối, còn <code>WmiPrvSE.exe</code> là tiến trình host thực thi Provider.</div>
+        </div>
+
+        <div class="quiz-card" data-answer="0">
+          <div class="quiz-q">Câu 2: Event ID nào trong <code>WMI-Activity/Operational</code> là "mỏ vàng" để phát hiện tạo mới WMI Permanent Event Subscription?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" data-idx="0">A. Event ID 5861</button>
+            <button class="quiz-opt" data-idx="1">B. Event ID 4624</button>
+            <button class="quiz-opt" data-idx="2">C. Event ID 10036</button>
+          </div>
+          <div class="quiz-explain"><strong>Chính xác!</strong> Event ID 5861 lưu lại toàn bộ chi tiết Consumer, Filter và đường dẫn lệnh/script khi có Binding mới.</div>
+        </div>
+
+        <h3>Lab thực hành chỉ-đọc (Chạy trên PowerShell máy bạn ngay bây giờ)</h3>
+        <pre><code># 1. Truy vấn WQL cơ bản: Liệt kê 5 tiến trình đầu tiên qua CIM
+Get-CimInstance -Query "SELECT Name, ProcessId, ParentProcessId FROM Win32_Process" | Select-Object -First 5
+
+# 2. Kiểm tra phần mềm Antivirus đang đăng ký trong namespace root\SecurityCenter2
+Get-CimInstance -Namespace root\SecurityCenter2 -ClassName AntiVirusProduct | Select-Object displayName, pathToSignedProductExe
+
+# 3. Kiểm tra WMI Persistence trên máy (thường chỉ có BVTConsumer mặc định của Windows)
+Get-CimInstance -Namespace root\subscription -ClassName __EventFilter
+Get-CimInstance -Namespace root\subscription -ClassName __EventConsumer
+Get-CimInstance -Namespace root\subscription -ClassName __FilterToConsumerBinding
+
+# 4. Đọc Event ID 5861 trong WMI-Activity Operational Log
+Get-WinEvent -LogName "Microsoft-Windows-WMI-Activity/Operational" -MaxEvents 10 | Where-Object { $_.Id -eq 5861 }</code></pre>
+
+        <div class="note-box">
+          <div class="note-label"><span>📝 Ghi chú cá nhân — WMI Mastery</span><span>Tự động lưu</span></div>
+          <div class="note-area" contenteditable="true" data-note-id="wmi-full-note"></div>
+        </div>
+      </section>
+
+      <section class="chapter" id="sec-references">
+        <div class="chapter-tag">Tài liệu tham khảo &amp; Trích nguồn</div>
+        <h2>Nguồn tài liệu &amp; Hình ảnh trích dẫn</h2>
+        <ul class="ref-list">
+          <li class="ref-item"><span class="ref-num">[1]</span><strong>WMI Architecture — Win32 Apps Documentation</strong> — <em>Microsoft Learn</em><br><a href="https://learn.microsoft.com/en-us/windows/win32/wmisdk/wmi-architecture" target="_blank" rel="noopener">https://learn.microsoft.com/en-us/windows/win32/wmisdk/wmi-architecture</a><span class="ref-note">Nguồn kiến trúc 3 tầng chính thức của WMI và hình trích xuất wmi-architecture.png.</span></li>
+          <li class="ref-item"><span class="ref-num">[2]</span><strong>Abusing Windows Management Instrumentation (WMI) to Build a Persistent, Asynchronous, and Fileless Backdoor (Whitepaper)</strong> — <em>Matt Graeber — Black Hat USA 2015</em><br><a href="https://www.blackhat.com/docs/us-15/materials/us-15-Graeber-Abusing-Windows-Management-Instrumentation-WMI-To-Build-A-Persistent%20Asynchronous-And-Fileless-Backdoor-wp.pdf" target="_blank" rel="noopener">https://www.blackhat.com/docs/us-15/materials/us-15-Graeber-Abusing-Windows-Management-Instrumentation-WMI-To-Build-A-Persistent%20Asynchronous-And-Fileless-Backdoor-wp.pdf</a><span class="ref-note">Nguồn chuyên sâu về WMI Repository (OBJECTS.DATA), Permanent Event Subscriptions (__EventFilter, __EventConsumer, __FilterToConsumerBinding), Forensics và các trang trích xuất (Page 3, 8, 9).</span></li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <div id="edit-banner"><span>✏️ Đang bật chế độ Edit trực tiếp</span><button class="btn" id="btn-exit-edit" style="background:#fff;color:#92400e;border:none;">Xong</button></div>
+  <div id="lightbox"><img id="lightbox-img" src="" alt="" /><div id="lightbox-cap"></div></div>
+
+  <script>
+    const pb=document.getElementById('progress-bar'),secs=document.querySelectorAll('section.chapter'),links=document.querySelectorAll('.toc a');
+    window.addEventListener('scroll',()=>{const h=document.documentElement;pb.style.width=Math.min(100,Math.max(0,(h.scrollTop/(h.scrollHeight-h.clientHeight))*100))+'%';let cur='';secs.forEach(s=>{if(window.scrollY>=s.offsetTop-140)cur=s.id});links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));});
+    const bt=document.getElementById('btn-theme'),st=localStorage.getItem('wmi-theme')||'light';
+    document.documentElement.setAttribute('data-theme',st);bt.textContent=st==='dark'?'☀️ Sáng':'🌙 Tối';
+    bt.addEventListener('click',()=>{const n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);localStorage.setItem('wmi-theme',n);bt.textContent=n==='dark'?'☀️ Sáng':'🌙 Tối';});
+    document.querySelectorAll('.tabs').forEach(g=>{const bs=g.querySelectorAll('.tab-btn'),ps=g.querySelectorAll('.tab-panel');bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.classList.remove('active'));ps.forEach(x=>x.classList.remove('active'));b.classList.add('active');g.querySelector('#'+b.dataset.tab).classList.add('active');}));});
+    document.querySelectorAll('.quiz-card').forEach(c=>{const ans=c.dataset.answer,os=c.querySelectorAll('.quiz-opt'),ex=c.querySelector('.quiz-explain');os.forEach(o=>o.addEventListener('click',()=>{os.forEach(x=>x.classList.remove('correct','wrong'));if(o.dataset.idx===ans)o.classList.add('correct');else{o.classList.add('wrong');os[parseInt(ans,10)].classList.add('correct');}ex.style.display='block';}));});
+    const lb=document.getElementById('lightbox'),li=document.getElementById('lightbox-img'),lc=document.getElementById('lightbox-cap');
+    document.querySelectorAll('figure.extracted-fig img').forEach(i=>i.addEventListener('click',()=>{li.src=i.src;lc.textContent=i.closest('figure').querySelector('figcaption')?.textContent||i.alt;lb.classList.add('open');}));
+    lb.addEventListener('click',()=>lb.classList.remove('open'));document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('open');});
+    document.querySelectorAll('.note-area').forEach(a=>{const k='wmi-'+a.dataset.noteId;if(localStorage.getItem(k))a.textContent=localStorage.getItem(k);a.addEventListener('input',()=>localStorage.setItem(k,a.textContent));});
+    const be=document.getElementById('btn-edit'),bx=document.getElementById('btn-exit-edit'),eb=document.getElementById('edit-banner');let ed=false;
+    function setEd(s){ed=s;document.body.classList.toggle('edit-mode',s);be.classList.toggle('active-edit',s);be.textContent=s?'✅ Đang Edit':'✏️ Edit trang';eb.style.display=s?'flex':'none';document.querySelectorAll('[data-editable="true"]').forEach(el=>el.contentEditable=s?'true':'false');}
+    be.addEventListener('click',()=>setEd(!ed));bx.addEventListener('click',()=>setEd(false));
+    document.getElementById('btn-save-html').addEventListener('click',()=>{setEd(false);const blob=new Blob(['<!DOCTYPE html>\n'+document.documentElement.outerHTML],{type:'text/html;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='WMI_Mastery_Guide_Edited.html';a.click();URL.revokeObjectURL(a.href);});
+  </script>
+</body>
+</html>

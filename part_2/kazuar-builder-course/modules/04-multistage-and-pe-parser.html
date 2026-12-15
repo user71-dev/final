@@ -1,0 +1,308 @@
+<section class="module" id="module-4" style="background: var(--color-bg)">
+  <div class="module-content">
+    <header class="module-header animate-in">
+      <span class="module-number">04</span>
+      <h1 class="module-title">Chuỗi Búp Bê Nga &amp; Máy Soi X-Quang File PE</h1>
+      <p class="module-subtitle">Phần 10 của file (dòng 1453–1968) giải quyết hai bài toán nâng cao: xâu chuỗi khóa ngẫu nhiên nhiều tầng và tự đọc cấu trúc file <code>.exe</code> không cần thư viện ngoài.</p>
+    </header>
+
+    <div class="module-body">
+
+      <!-- Screen 1: Independent vs Chained + Metaphor -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Búp Bê Nga Matryoshka: Tại Sao Phải Bỏ Seed Cố Định?</h2>
+        <p>Ở Phần 7 (<code>build_payload</code>), mọi thứ đều xoay quanh 1 chuỗi <code>seed</code> cố định — lộ <code>seed</code> là lộ sạch. Sang Phần 10, tác giả thay bằng <code>os.urandom(32)</code> và <code>os.urandom(16)</code> để sinh khóa AES hoàn toàn ngẫu nhiên cho <strong>từng stage riêng lẻ</strong>, hỗ trợ 2 chế độ:</p>
+
+        <div class="pattern-cards stagger-children">
+          <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-2)">
+            <div class="pattern-icon" style="background: var(--color-actor-2); color: white;">🗝️</div>
+            <h4 class="pattern-title">Chế độ <code>independent</code></h4>
+            <p class="pattern-desc">Mỗi file (<code>stage_0.enc</code>, <code>stage_1.enc</code>...) được nén + mã hóa AES bằng bộ <code>(key, iv)</code> ngẫu nhiên độc lập. Toàn bộ chìa khóa và SHA-256 kiểm lỗi được ghi vào file <span class="term" data-definition="Manifest (bản kê khai, ở đây là manifest.json) là file JSON ghi lại danh sách các stage, tên file gốc, chế độ mã hóa và khóa mở tương ứng để bên giải mã biết đường xử lý.">manifest.json</span>.</p>
+          </div>
+          <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-1)">
+            <div class="pattern-icon" style="background: var(--color-actor-1); color: white;">🪆</div>
+            <h4 class="pattern-title">Chế độ <code>chained</code> (Búp bê Nga)</h4>
+            <p class="pattern-desc"><code>manifest.json</code> <strong>chỉ giữ đúng 1 chìa duy nhất</strong> (<code>entry_key</code>, <code>entry_iv</code>) cho Stage 0. Chìa mở Stage 1 bị giấu ngay trong đuôi của Stage 0, còn chìa mở Stage 2 nằm trong đuôi của Stage 1 — buộc phải giải tuần tự từ ngoài vào trong!</p>
+          </div>
+        </div>
+
+        <div class="flow-animation" data-steps='[
+          {"highlight":"flow-m4-1","label":"Bước 1: Đọc manifest.json — chỉ có duy nhất entry_key (32B) và entry_iv (16B) của Stage 0."},
+          {"highlight":"flow-m4-2","label":"Bước 2: Mở stage_0.enc bằng entry_key. Cắt 52 byte ở đuôi: 4 byte original_size + 32 byte key Stage 1 + 16 byte IV Stage 1.","packet":true,"from":"m4-1","to":"m4-2"},
+          {"highlight":"flow-m4-3","label":"Bước 3: Lưu Stage 0 sạch ra đĩa, rồi dùng bộ key+iv vừa rút được để giải mã stage_1.enc và rút tiếp 52 byte đuôi lấy chìa Stage 2.","packet":true,"from":"m4-2","to":"m4-3"},
+          {"highlight":"flow-m4-4","label":"Bước 4: Dùng chìa Stage 2 mở stage_2.enc. Vì đây là stage cuối cùng nên không có 52 byte đuôi — thu được payload gốc trọn vẹn!","packet":true,"from":"m4-3","to":"m4-4"}
+        ]'>
+          <div class="flow-actors">
+            <div class="flow-actor" id="flow-m4-1">
+              <div class="flow-actor-icon">📋</div>
+              <span>manifest.json</span>
+            </div>
+            <div class="flow-actor" id="flow-m4-2">
+              <div class="flow-actor-icon">0️⃣</div>
+              <span>stage_0.enc</span>
+            </div>
+            <div class="flow-actor" id="flow-m4-3">
+              <div class="flow-actor-icon">1️⃣</div>
+              <span>stage_1.enc</span>
+            </div>
+            <div class="flow-actor" id="flow-m4-4">
+              <div class="flow-actor-icon">2️⃣</div>
+              <span>stage_2.enc</span>
+            </div>
+          </div>
+
+          <div class="flow-packet"></div>
+          <div class="flow-step-label">Bấm "Bước tiếp theo" để xem chuỗi mở khóa Chained từ Stage 0 → Stage 2</div>
+
+          <div class="flow-controls">
+            <button class="btn btn-primary flow-next-btn">Bước tiếp theo</button>
+            <button class="btn flow-reset-btn">Chạy lại</button>
+            <span class="flow-progress"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 2: Chained Encrypt/Decrypt Code Translations -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Mẹo 52 Byte Đuôi Trong <code>build_multistage_chained</code></h2>
+        <p>Để nhúng chìa khóa tầng sau vào tầng trước mà không cần thiết kế thêm header phức tạp, code dùng một cấu trúc đuôi (<span class="term" data-definition="Trailer (phần đuôi gói) tương tự Header nhưng gắn ở cuối khối dữ liệu thay vì đầu. Đọc bằng chỉ số âm trong Python như data[-48:] giúp tách phần đuôi cực nhanh mà không cần biết dữ liệu phía trước dài bao nhiêu.">trailer</span>) cực gọn: <code>[dữ liệu gốc] + [4B độ dài gốc] + [32B next_key] + [16B next_iv]</code>, rồi nén và mã hóa cả cụm.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">ĐÓNG CHUỖI · DÒNG 1591–1601</span>
+            <pre><code><span class="code-line">    <span class="code-comment"># Encrypt tu stage cuoi -&gt; stage dau</span></span>
+<span class="code-line">    <span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(<span class="code-function">len</span>(stages_data) <span class="code-operator">-</span> <span class="code-number">1</span>, <span class="code-number">-1</span>, <span class="code-number">-1</span>):</span>
+<span class="code-line">        payload <span class="code-operator">=</span> stages_data[i]</span>
+<span class="code-line"></span>
+<span class="code-line">        <span class="code-keyword">if</span> i <span class="code-operator">&lt;</span> <span class="code-function">len</span>(stages_data) <span class="code-operator">-</span> <span class="code-number">1</span>:</span>
+<span class="code-line">            <span class="code-comment"># Nhung key+iv cua stage tiep theo vao cuoi payload hien tai</span></span>
+<span class="code-line">            next_key_iv <span class="code-operator">=</span> keys[i <span class="code-operator">+</span> <span class="code-number">1</span>] <span class="code-operator">+</span> ivs[i <span class="code-operator">+</span> <span class="code-number">1</span>]  <span class="code-comment"># 48 bytes</span></span>
+<span class="code-line">            payload <span class="code-operator">=</span> payload <span class="code-operator">+</span> struct.<span class="code-function">pack</span>(<span class="code-string">"&lt;I"</span>, <span class="code-function">len</span>(stages_data[i])) <span class="code-operator">+</span> next_key_iv</span>
+<span class="code-line"></span>
+<span class="code-line">        compressed <span class="code-operator">=</span> zlib.<span class="code-function">compress</span>(payload, level<span class="code-operator">=</span><span class="code-number">9</span>)[<span class="code-number">2</span>:<span class="code-number">-4</span>]</span>
+<span class="code-line">        encrypted <span class="code-operator">=</span> <span class="code-function">aes_cbc_encrypt</span>(compressed, keys[i], ivs[i])</span></code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI NGHĨA LOGIC</span>
+            <div class="translation-lines">
+              <p class="tl">Chạy vòng lặp <strong>đi lùi từ stage cuối về 0</strong> (nhờ trước đó dòng 1588–1589 đã sinh sẵn toàn bộ mảng <code>keys</code> và <code>ivs</code>).</p>
+              <p class="tl">Lấy nội dung gốc của stage thứ <code>i</code>.</p>
+              <p class="tl">Nếu <code>i</code> KHÔNG phải stage cuối cùng (tức là còn stage <code>i + 1</code> phía sau):</p>
+              <p class="tl">Ghép 32 byte <code>key</code> + 16 byte <code>iv</code> của stage kế tiếp thành khối 48 byte.</p>
+              <p class="tl">Dán thêm 4 byte lưu kích thước gốc + 48 byte chìa khóa vào đuôi của <code>payload</code> (tổng cộng +52 byte).</p>
+              <p class="tl">Nén Raw Deflate rồi mã hóa AES cả khối (gồm dữ liệu gốc lẫn chìa khóa tầng sau nằm chung trong lớp bảo vệ của tầng này!).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">MỞ CHUỖI · DÒNG 1667–1675</span>
+            <pre><code><span class="code-line">            decrypted <span class="code-operator">=</span> <span class="code-function">decrypt_stage_random_key</span>(stage_data, key, iv)</span>
+<span class="code-line"></span>
+<span class="code-line">            <span class="code-keyword">if</span> i <span class="code-operator">&lt;</span> <span class="code-function">len</span>(manifest[<span class="code-string">"stages"</span>]) <span class="code-operator">-</span> <span class="code-number">1</span>:</span>
+<span class="code-line">                original_size <span class="code-operator">=</span> struct.<span class="code-function">unpack</span>(<span class="code-string">"&lt;I"</span>, decrypted[<span class="code-operator">-</span>(<span class="code-number">48</span> <span class="code-operator">+</span> <span class="code-number">4</span>):<span class="code-number">-48</span>])[<span class="code-number">0</span>]</span>
+<span class="code-line">                next_key_iv <span class="code-operator">=</span> decrypted[<span class="code-number">-48</span>:]</span>
+<span class="code-line">                key <span class="code-operator">=</span> next_key_iv[:<span class="code-number">32</span>]</span>
+<span class="code-line">                iv <span class="code-operator">=</span> next_key_iv[<span class="code-number">32</span>:]</span>
+<span class="code-line">                decrypted <span class="code-operator">=</span> decrypted[:original_size]</span></code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI NGHĨA LOGIC</span>
+            <div class="translation-lines">
+              <p class="tl">Giải AES + giải nén Raw Inflate cho stage hiện tại bằng <code>key, iv</code> đang cầm trong tay.</p>
+              <p class="tl">Nếu chưa phải stage cuối → bên trong đuôi chắc chắn đang giấu 52 byte thông tin cho tầng kế tiếp!</p>
+              <p class="tl">Đọc 4 byte nằm ngay trước 48 byte cuối (<code>[-52:-48]</code>) để lấy <code>original_size</code>.</p>
+              <p class="tl">Cắt 48 byte cuối cùng: 32 byte đầu gán lại vào biến <code>key</code>, 16 byte sau gán vào <code>iv</code> cho vòng lặp kế tiếp!</p>
+              <p class="tl">Xén bỏ 52 byte đuôi bằng <code>decrypted[:original_size]</code> để trả lại file stage sạch nguyên bản.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Minimal PE Parser (X-Ray Machine) -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Máy Soi X-Quang File <code>.exe</code> Không Dùng Thư Viện Ngoài</h2>
+        <p>Phần khó đọc nhất với người mới thường là hàm <code>analyze_pe_imports()</code> (dòng 1732–1842) vì đầy các con số kỳ bí như <code>0x3C</code>, <code>0x20b</code>, <code>+120</code>, <code>+240</code>. Đừng hoảng — đó chỉ là tọa độ cố định trong định dạng <span class="term" data-definition="PE (Portable Executable) là chuẩn cấu trúc nhị phân chung cho mọi file .exe và .dll trên Windows. Giống như bản thiết kế tòa nhà, mọi mục thông tin đều nằm ở vị trí byte đã quy chuẩn sẵn.">PE (Portable Executable)</span> của Windows!</p>
+        <p>Hãy tưởng tượng hàm này như một <strong>máy chụp X-quang vali</strong>: nó mở file <code>.exe</code> dưới dạng mảng byte thô và đi đúng 5 bước theo bản đồ tọa độ để rút ra danh sách các thư viện <code>.dll</code> mà chương trình đó cần gọi khi chạy:</p>
+
+        <div class="step-cards stagger-children">
+          <div class="step-card animate-in">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <strong>Xác thực chữ ký <code>MZ</code> → nhảy tới <code>PE\x00\x00</code> (dòng 1740–1750)</strong>
+              <p>Kiểm tra 2 byte đầu là <code>b"MZ"</code>, đọc con trỏ tại vị trí <code>0x3C</code> để nhảy thẳng tới đầu PE Header, xác định kiến trúc 64-bit (<code>0x8664</code>) và xem file là EXE hay DLL (bit <code>0x2000</code>).</p>
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <strong>Đọc Optional Header để tìm bảng Import &amp; Chữ ký số (dòng 1753–1765)</strong>
+              <p>Phân biệt <code>PE32+</code> (64-bit, magic <code>0x20b</code>) và <code>PE32</code> (32-bit) để nhảy đúng độ lệch, rút ra <code>import_rva</code> (vị trí bảng DLL nhập khẩu) và <code>sec_size</code> (kích thước chữ ký số — nếu <code>&gt; 0</code> tức là file có chữ ký số <code>is_signed = True</code>).</p>
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <strong>Đọc bảng Sections để dịch địa chỉ RAM sang vị trí trên ổ cứng (dòng 1768–1781)</strong>
+              <p>Một file <code>.exe</code> khi nạp lên RAM được trải giãn khác với lúc nằm trên ổ cứng. Mọi con trỏ trong PE đều ghi theo <span class="term" data-definition="RVA (Relative Virtual Address — địa chỉ ảo tương đối) là vị trí tính từ đầu chương trình khi đã nạp lên RAM. Muốn đọc đúng byte đó trên file ổ cứng, ta phải tra xem RVA nằm trong Section nào rồi quy đổi sang File Offset.">RVA</span> → code phải xây hàm <code>rva_to_offset()</code> để đổi RVA về đúng vị trí byte trên file.</p>
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <strong>Duyệt từng Import Descriptor (mỗi mục 20 byte) để đọc tên DLL (dòng 1789–1801)</strong>
+              <p>Lặp từng khối 20 byte cho đến khi gặp <code>name_rva == 0</code> (dấu hết bảng). Đổi <code>name_rva</code> sang vị trí đĩa rồi đọc đến ký tự kết thúc chuỗi <code>\x00</code> → lấy được tên như <code>"VERSION.dll"</code>, <code>"KERNEL32.dll"</code>.</p>
+            </div>
+          </div>
+          <div class="step-card animate-in">
+            <div class="step-num">5</div>
+            <div class="step-body">
+              <strong>Duyệt bảng ILT lấy từng tên hàm trong DLL đó (dòng 1804–1832)</strong>
+              <p>Mỗi DLL trỏ sang một danh sách hàm (<span class="term" data-definition="ILT (Import Lookup Table) là bảng liệt kê từng hàm cụ thể mà file .exe mượn từ một DLL. Nếu bit cao nhất (bit 63 ở 64-bit hoặc bit 31 ở 32-bit) bằng 1, hàm được gọi bằng số thứ tự (Ordinal); nếu bằng 0, nó trỏ tới tên hàm dạng chữ.">ILT</span>). Nếu bit cao nhất bằng 1 → lưu dạng <code>Ordinal_xxx</code>; nếu bằng 0 → nhảy tới tên hàm (bỏ qua 2 byte Hint ở đầu).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 4: rva_to_offset + Risk Classification Translation -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Trái Tim Của PE Parser &amp; Luật Chấm Điểm DLL Hijack</h2>
+        <p>Hiểu hai đoạn code ngắn dưới đây là bạn đã nắm trọn 90% linh hồn của nhánh <code>hijack</code>.</p>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">QUY ĐỔI RVA · DÒNG 1768–1781</span>
+            <pre><code><span class="code-line">    num_sections <span class="code-operator">=</span> struct.<span class="code-function">unpack_from</span>(<span class="code-string">"&lt;H"</span>, data, pe_offset <span class="code-operator">+</span> <span class="code-number">6</span>)[<span class="code-number">0</span>]</span>
+<span class="code-line">    sections <span class="code-operator">=</span> []</span>
+<span class="code-line">    <span class="code-keyword">for</span> i <span class="code-keyword">in</span> <span class="code-function">range</span>(num_sections):</span>
+<span class="code-line">        s_off <span class="code-operator">=</span> sections_offset <span class="code-operator">+</span> i <span class="code-operator">*</span> <span class="code-number">40</span></span>
+<span class="code-line">        s_vaddr <span class="code-operator">=</span> struct.<span class="code-function">unpack_from</span>(<span class="code-string">"&lt;I"</span>, data, s_off <span class="code-operator">+</span> <span class="code-number">12</span>)[<span class="code-number">0</span>]</span>
+<span class="code-line">        s_vsize <span class="code-operator">=</span> struct.<span class="code-function">unpack_from</span>(<span class="code-string">"&lt;I"</span>, data, s_off <span class="code-operator">+</span> <span class="code-number">8</span>)[<span class="code-number">0</span>]</span>
+<span class="code-line">        s_rawptr <span class="code-operator">=</span> struct.<span class="code-function">unpack_from</span>(<span class="code-string">"&lt;I"</span>, data, s_off <span class="code-operator">+</span> <span class="code-number">20</span>)[<span class="code-number">0</span>]</span>
+<span class="code-line">        sections.<span class="code-function">append</span>((s_vaddr, s_vsize, s_rawptr))</span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-keyword">def</span> <span class="code-function">rva_to_offset</span>(rva):</span>
+<span class="code-line">        <span class="code-keyword">for</span> s_vaddr, s_vsize, s_rawptr <span class="code-keyword">in</span> sections:</span>
+<span class="code-line">            <span class="code-keyword">if</span> s_vaddr <span class="code-operator">&lt;=</span> rva <span class="code-operator">&lt;</span> s_vaddr <span class="code-operator">+</span> s_vsize:</span>
+<span class="code-line">                <span class="code-keyword">return</span> rva <span class="code-operator">-</span> s_vaddr <span class="code-operator">+</span> s_rawptr</span>
+<span class="code-line">        <span class="code-keyword">return</span> <span class="code-keyword">None</span></span></code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI NGHĨA LOGIC</span>
+            <div class="translation-lines">
+              <p class="tl">Đọc số lượng phân vùng (<code>.text</code>, <code>.rdata</code>, <code>.data</code>...) của file PE.</p>
+              <p class="tl">Mỗi mô tả phân vùng dài cố định 40 byte → duyệt lần lượt lấy 3 thông số: địa chỉ trên RAM (<code>s_vaddr</code>), kích thước trên RAM (<code>s_vsize</code>), và vị trí bắt đầu trên file (<code>s_rawptr</code>).</p>
+              <p class="tl">Khi cần đổi một địa chỉ RAM <code>rva</code> thành vị trí byte trong file:</p>
+              <p class="tl">Tìm xem <code>rva</code> rơi vào khoảng <code>[s_vaddr, s_vaddr + s_vsize)</code> của phân vùng nào.</p>
+              <p class="tl">Tính khoảng cách lệch so với đầu phân vùng (<code>rva - s_vaddr</code>) rồi cộng với mốc bắt đầu trên đĩa (<code>+ s_rawptr</code>) → ra chính xác vị trí byte cần đọc!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="translation-block animate-in">
+          <div class="translation-code">
+            <span class="translation-label">CHẤM ĐIỂM HIJACK · DÒNG 1854–1865</span>
+            <pre><code><span class="code-line">        <span class="code-keyword">if</span> is_known:</span>
+<span class="code-line">            risk <span class="code-operator">=</span> <span class="code-string">"none"</span></span>
+<span class="code-line">            note <span class="code-operator">=</span> <span class="code-string">"KnownDLL — KHONG the hijack"</span></span>
+<span class="code-line">        <span class="code-keyword">elif</span> is_common:</span>
+<span class="code-line">            risk <span class="code-operator">=</span> <span class="code-string">"high"</span></span>
+<span class="code-line">            note <span class="code-operator">=</span> <span class="code-string">"Thuong bi hijack trong thuc te"</span></span>
+<span class="code-line">        <span class="code-keyword">elif</span> dll_lower.<span class="code-function">startswith</span>(<span class="code-string">"api-ms-"</span>) <span class="code-keyword">or</span> dll_lower.<span class="code-function">startswith</span>(<span class="code-string">"ext-ms-"</span>):</span>
+<span class="code-line">            risk <span class="code-operator">=</span> <span class="code-string">"low"</span></span>
+<span class="code-line">            note <span class="code-operator">=</span> <span class="code-string">"API Set — kho hijack"</span></span>
+<span class="code-line">        <span class="code-keyword">else</span>:</span>
+<span class="code-line">            risk <span class="code-operator">=</span> <span class="code-string">"medium"</span></span>
+<span class="code-line">            note <span class="code-operator">=</span> <span class="code-string">"Co the hijack neu DLL khong trong System32"</span></span></code></pre>
+          </div>
+          <div class="translation-english">
+            <span class="translation-label">GIẢI NGHĨA LOGIC</span>
+            <div class="translation-lines">
+              <p class="tl"><strong>Loại ngay (<code>none</code>):</strong> Nằm trong danh sách <span class="term" data-definition="KnownDLLs là danh sách các DLL cốt lõi (như kernel32.dll, ntdll.dll, user32.dll) được Windows nạp sẵn vào bộ nhớ hệ thống lúc khởi động — hệ điều hành luôn ưu tiên bản trong System32, bỏ qua file giả cùng thư mục.">KnownDLLs</span> — Windows bỏ qua mọi file giả đặt cùng thư mục.</p>
+              <p class="tl"><strong>Ưu tiên cao (<code>high</code>):</strong> Nằm trong nhóm hay bị sideload như <code>version.dll</code>, <code>winmm.dll</code>, <code>dbghelp.dll</code> — không nằm trong KnownDLLs và rất hay được phần mềm tải theo đường dẫn tương đối.</p>
+              <p class="tl"><strong>Thấp (<code>low</code>):</strong> Các DLL ảo <code>api-ms-*</code> / <code>ext-ms-*</code> (<span class="term" data-definition="API Set là lớp chuyển hướng ảo của Windows giúp ánh xạ lời gọi hàm sang DLL hệ thống thật bên dưới — không phải file DLL vật lý thông thường nằm cạnh app.">API Set</span>) được Windows tự ánh xạ nội bộ nên khó đánh tráo.</p>
+              <p class="tl"><strong>Trung bình (<code>medium</code>):</strong> Các DLL bên thứ ba hoặc DLL đi kèm ứng dụng — có tiềm năng nếu app tải chúng từ thư mục hiện tại.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 5: Module 4 Quiz -->
+      <section class="screen animate-in">
+        <h2 class="screen-heading">Kiểm Tra Tư Duy Multi-Stage &amp; PE Parser</h2>
+        <div class="quiz-container" id="quiz-m4">
+          <div class="quiz-question-block"
+               data-correct="option-b"
+               data-explanation-right="Chính xác! Trong chế độ chained, chìa khóa của Stage 2 nằm trong đuôi Stage 1, và chìa khóa của Stage 1 nằm trong đuôi Stage 0. Vì không có manifest lưu khóa Stage 1 và 2, mất Stage 1 là đứt hoàn toàn mắt xích dẫn tới Stage 2."
+               data-explanation-wrong="Hãy nghĩ tới hình ảnh búp bê Nga: manifest.json chỉ lưu duy nhất khóa của Stage 0. Muốn có khóa Stage 2, bạn BẮT BUỘC phải mở được Stage 1 trước để cắt 48 byte cuối của nó.">
+            <h3 class="quiz-question">1. Ở chế độ <code>multistage --chain</code> với 3 tầng (Stage 0, 1, 2), nếu file <code>stage_1.enc</code> bị xóa mất, bạn còn giải mã được <code>stage_2.enc</code> không?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Được, chỉ cần lấy khóa Stage 2 trong <code>manifest.json</code></span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Không thể — vì 48 byte khóa mở Stage 2 bị giấu duy nhất trong đuôi đã mã hóa của Stage 1</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span>Được, dùng <code>entry_key</code> của Stage 0 mở thẳng Stage 2</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-a"
+               data-explanation-right="Đúng rồi! Thay vì lấy rva trực tiếp làm chỉ số đọc file (sẽ đọc nhầm chỗ), rva_to_offset tính khoảng lệch từ đầu section (0x2450 - 0x2000 = 0x450) rồi cộng vào mốc file của section đó (0x450 + 0x1200 = 0x1650)."
+               data-explanation-wrong="Công thức ở dòng 1780 là rva - s_vaddr + s_rawptr. Hãy thử thay số: 0x2450 - 0x2000 = 0x450, sau đó cộng với s_rawptr (0x1200) sẽ ra 0x1650.">
+            <h3 class="quiz-question">2. Một section <code>.rdata</code> có <code>s_vaddr = 0x2000</code>, <code>s_vsize = 0x1000</code> và vị trí trên đĩa <code>s_rawptr = 0x1200</code>. Hàm <code>rva_to_offset(0x2450)</code> sẽ trả về vị trí byte nào trong file?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span><code>0x1650</code> (<code>0x2450 - 0x2000 + 0x1200</code>)</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span><code>0x2450</code> (giữ nguyên địa chỉ RAM)</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span><code>None</code> vì vượt ngoài vùng section</span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <div class="quiz-question-block"
+               data-correct="option-c"
+               data-explanation-right="Chính xác! kernel32.dll nằm trong danh sách KNOWN_DLLS nên bị đánh dấu risk = 'none' (Windows luôn nạp bản gốc từ System32), còn version.dll nằm trong COMMONLY_HIJACKED nên được chấm 'high' — ứng viên số 1."
+               data-explanation-wrong="Soi lại hàm analyze_hijack_candidates(): kernel32.dll thuộc KNOWN_DLLS (không thể hijack), api-ms-win-* là API Set (rất khó), chỉ có version.dll thuộc COMMONLY_HIJACKED (risk = 'high').">
+            <h3 class="quiz-question">3. Khi phân tích một file <code>.exe</code> có chữ ký số nhập khẩu 3 thư viện: <code>kernel32.dll</code>, <code>api-ms-win-crt-runtime-l1-1-0.dll</code>, và <code>version.dll</code>, bộ phân tích sẽ xếp hạng ứng viên nào là <code>high</code>?</h3>
+            <div class="quiz-options">
+              <button class="quiz-option" data-value="option-a" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span><code>kernel32.dll</code> vì mọi phần mềm Windows đều cần nó</span>
+              </button>
+              <button class="quiz-option" data-value="option-b" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span><code>api-ms-win-crt-runtime-l1-1-0.dll</code> vì tên dài và ít bị chú ý</span>
+              </button>
+              <button class="quiz-option" data-value="option-c" onclick="selectOption(this)">
+                <div class="quiz-option-radio"></div>
+                <span><code>version.dll</code> vì không thuộc KnownDLLs và nằm trong danh sách <code>COMMONLY_HIJACKED</code></span>
+              </button>
+            </div>
+            <div class="quiz-feedback"></div>
+          </div>
+
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-m4')">Kiểm tra đáp án</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-m4')">Làm lại</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giải mã ETW &amp; ETW-TI (Event Tracing for Windows) — Undergraduate Mastery Guide</title>
+  <style>
+    :root {
+      --bg:#f8fafc;--surface:#ffffff;--surface-alt:#f1f5f9;--border:#e2e8f0;
+      --text:#0f172a;--text-muted:#475569;--accent:#059669;--accent-soft:#ecfdf5;--accent-border:#a7f3d0;
+      --blue:#2563eb;--blue-soft:#eff6ff;--amber:#d97706;--amber-soft:#fffbeb;
+      --red:#dc2626;--red-soft:#fef2f2;--purple:#7c3aed;--purple-soft:#f5f3ff;
+      --code-bg:#0f172a;--code-text:#e2e8f0;--shadow:0 4px 20px rgba(15,23,42,.06);--radius:14px;--sidebar-w:295px;
+    }
+    [data-theme="dark"] {
+      --bg:#0b1120;--surface:#111827;--surface-alt:#1e293b;--border:#283548;
+      --text:#f1f5f9;--text-muted:#94a3b8;--accent:#34d399;--accent-soft:#064e3b;--accent-border:#047857;
+      --blue:#60a5fa;--blue-soft:#172554;--amber:#fbbf24;--amber-soft:#451a03;
+      --red:#f87171;--red-soft:#450a0a;--purple:#a78bfa;--purple-soft:#2e1065;
+      --code-bg:#020617;--code-text:#e2e8f0;--shadow:0 4px 24px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}html{scroll-behavior:smooth}
+    body{margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.74;font-size:16px}
+    #progress-bar{position:fixed;top:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--accent),var(--blue));z-index:1000}
+    .layout{display:flex;min-height:100vh}
+    aside.sidebar{width:var(--sidebar-w);position:fixed;top:0;left:0;bottom:0;background:var(--surface);border-right:1px solid var(--border);padding:20px 18px;overflow-y:auto;z-index:100;display:flex;flex-direction:column;gap:14px}
+    .brand{padding-bottom:12px;border-bottom:1px solid var(--border)}
+    .brand-badge{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-bottom:7px}
+    .brand h1{font-size:17px;margin:0;line-height:1.35}.brand p{font-size:12.5px;color:var(--text-muted);margin:4px 0 0}
+    .series-nav{display:flex;flex-wrap:wrap;gap:5px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+    .series-nav a{font-size:11.5px;font-weight:600;text-decoration:none;padding:3px 8px;border-radius:6px;border:1px solid var(--border);color:var(--text-muted);background:var(--surface-alt)}
+    .series-nav a.current{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .toc{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}
+    .toc a{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--text-muted);font-size:13.5px;padding:7px 10px;border-radius:8px}
+    .toc a:hover,.toc a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+    .toc-num{font-family:'JetBrains Mono',Consolas,monospace;font-size:11.5px;opacity:.75;min-width:22px}
+    .sidebar-controls{margin-top:auto;padding-top:12px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .btn{appearance:none;border:1px solid var(--border);background:var(--surface-alt);color:var(--text);font-size:12.5px;font-weight:600;padding:8px 10px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .btn:hover{border-color:var(--accent);color:var(--accent)}
+    .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .btn.active-edit{background:var(--amber);color:#fff;border-color:var(--amber)}
+    .btn-full{grid-column:1/-1}
+    main.content{margin-left:var(--sidebar-w);flex:1;padding:36px 44px 90px;max-width:calc(var(--sidebar-w) + 980px)}
+    .hero{background:linear-gradient(135deg,#064e3b 0%,#047857 55%,#0d9488 100%);color:#fff;border-radius:20px;padding:36px 38px;margin-bottom:32px;box-shadow:var(--shadow)}
+    .hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22)}
+    .hero h1{margin:0 0 10px;font-size:30px;line-height:1.25}.hero p{margin:0;color:#d1fae5;font-size:15.5px;max-width:780px}
+    section.chapter{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:30px 34px;margin-bottom:28px;box-shadow:var(--shadow)}
+    .chapter-tag{font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+    section.chapter h2{margin:0 0 16px;font-size:23px;line-height:1.3}
+    section.chapter h3{margin:22px 0 10px;font-size:17.5px}
+    .callout{border-radius:11px;padding:15px 18px;margin:18px 0;border-left:4px solid var(--accent);background:var(--accent-soft)}
+    .callout.blue{border-left-color:var(--blue);background:var(--blue-soft)}
+    .callout.amber{border-left-color:var(--amber);background:var(--amber-soft)}
+    .callout.red{border-left-color:var(--red);background:var(--red-soft)}
+    .callout.purple{border-left-color:var(--purple);background:var(--purple-soft)}
+    .callout-title{font-weight:700;font-size:14px;margin-bottom:5px}
+    pre{background:var(--code-bg);color:var(--code-text);padding:16px 18px;border-radius:10px;overflow-x:auto;font-family:'JetBrains Mono',Consolas,monospace;font-size:13.5px;line-height:1.6;margin:14px 0}
+    code{font-family:'JetBrains Mono',Consolas,monospace;font-size:.9em;background:var(--surface-alt);padding:2px 6px;border-radius:5px;border:1px solid var(--border)}
+    pre code{background:transparent;border:none;padding:0;font-size:inherit}
+    .table-wrap{overflow-x:auto;margin:16px 0}
+    table{width:100%;border-collapse:collapse;font-size:14.5px}
+    th,td{padding:11px 14px;border:1px solid var(--border);text-align:left;vertical-align:top}
+    th{background:var(--surface-alt);font-weight:700;font-size:13.5px}
+    .diagram-box{background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:18px;margin:20px 0;text-align:center}
+    .diagram-box svg{max-width:100%;height:auto;display:block;margin:0 auto}
+    .diagram-caption{margin-top:10px;font-size:13px;color:var(--text-muted);text-align:left}
+    .quiz-card{border:1px solid var(--border);border-radius:11px;padding:16px 18px;margin:14px 0;background:var(--surface-alt)}
+    .quiz-q{font-weight:700;margin-bottom:10px}.quiz-options{display:flex;flex-direction:column;gap:7px}
+    .quiz-opt{text-align:left;padding:9px 13px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;font-size:14px}
+    .quiz-opt:hover{border-color:var(--accent)}
+    .quiz-opt.correct{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+    .quiz-opt.wrong{background:var(--red-soft);border-color:var(--red)}
+    .quiz-explain{display:none;margin-top:10px;font-size:13.5px;padding:10px 12px;border-radius:8px;background:var(--surface);border-left:3px solid var(--accent)}
+    .note-box{margin-top:22px;border:1px dashed var(--accent-border);background:var(--accent-soft);border-radius:10px;padding:12px 15px}
+    .note-label{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;display:flex;justify-content:space-between}
+    .note-area{min-height:44px;outline:none;font-size:14px;color:var(--text);white-space:pre-wrap}
+    .note-area:empty::before{content:"Nhấp vào đây để viết ghi chú của bạn (tự động lưu)...";color:var(--text-muted);font-style:italic}
+    #edit-banner{display:none;position:fixed;bottom:20px;right:24px;background:var(--amber);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;z-index:900;align-items:center;gap:10px}
+    body.edit-mode [data-editable="true"]{outline:2px dashed var(--amber);outline-offset:4px;border-radius:6px}
+    @media(max-width:960px){aside.sidebar{position:static;width:100%;border-right:none;border-bottom:1px solid var(--border)}.layout{flex-direction:column}main.content{margin-left:0;padding:20px 18px 60px}section.chapter{padding:22px 18px}}
+  
+    .ref-list{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:10px}
+    .ref-item{padding:12px 15px;border:1px solid var(--border);border-radius:10px;background:var(--surface-alt);font-size:14px}
+    .ref-num{font-family:JetBrains Mono,Consolas,monospace;font-weight:700;color:var(--accent);margin-right:8px}
+    .ref-item a{color:var(--accent);word-break:break-all;text-decoration:none}
+    .ref-item a:hover{text-decoration:underline}
+    .ref-note{display:block;margin-top:4px;font-size:13px;color:var(--text-muted)}
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-badge">Chuyên đề 04 / 04 · Undergraduate</span>
+        <h1>ETW Mastery Guide</h1>
+        <p>Event Tracing for Windows — Từ User-mode đến Kernel ETW-TI</p>
+      </div>
+      <div class="series-nav">
+        <a href="../com_guide/COM_Mastery_Guide.html">COM</a>
+        <a href="../wmi_guide/WMI_Mastery_Guide.html">WMI</a>
+        <a href="../clr_guide/CLR_Mastery_Guide.html">CLR</a>
+        <a href="../amsi_guide/AMSI_Mastery_Guide.html">AMSI</a>
+        <a href="ETW_Mastery_Guide.html" class="current">ETW</a>
+      </div>
+      <ul class="toc">
+        <li><a href="#e1"><span class="toc-num">01</span>ETW là gì? Topology 3 thành phần</a></li>
+        <li><a href="#e2"><span class="toc-num">02</span>Luồng User-mode → Kernel (EtwEventWrite)</a></li>
+        <li><a href="#e3"><span class="toc-num">03</span>Cấu trúc dữ liệu Kernel (Kernullist)</a></li>
+        <li><a href="#e4"><span class="toc-num">04</span>ETW-TI (Threat Intelligence) &amp; PPL</a></li>
+        <li><a href="#e5"><span class="toc-num">05</span>Tampering Model &amp; Detection (Palantir)</a></li>
+        <li><a href="#e6"><span class="toc-num">06</span>Quiz kiểm tra &amp; Lab thực hành</a></li>
+        <li><a href="#sec-references"><span class="toc-num">REF</span>Tài liệu tham khảo &amp; Nguồn</a></li>
+      </ul>
+      <div class="sidebar-controls">
+        <button class="btn" id="btn-theme">🌙 Tối</button>
+        <button class="btn" id="btn-edit">✏️ Edit trang</button>
+        <button class="btn btn-full primary" id="btn-save-html">💾 Xuất file HTML</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="hero">
+        <div class="hero-meta">
+          <span class="pill">Nguồn 1: Kernullist (ETW Internals Deep Dive)</span>
+          <span class="pill">Nguồn 2: Palantir (Tampering with ETW)</span>
+          <span class="pill">3 Sơ đồ SVG chuyên sâu (Ring 3 ↔ Ring 0)</span>
+        </div>
+        <h1>Giải mã tường tận ETW &amp; ETW-TI (Event Tracing for Windows)</h1>
+        <p>
+          Hiểu trọn vẹn "hệ thần kinh trung ương" cung cấp dữ liệu cho mọi EDR và Windows Event Log:
+          từ mô hình <strong>Provider → Session → Consumer</strong>, đường đi <code>EtwEventWrite → NtTraceEvent</code>,
+          các cấu trúc nhân (<code>WMI_LOGGER_CONTEXT</code>, <code>ETW_GUID_ENTRY</code>), cho tới lý do <strong>ETW-TI</strong> thay đổi cuộc chơi phòng thủ!
+        </p>
+      </header>
+
+      <!-- E1 -->
+      <section class="chapter" id="e1">
+        <div class="chapter-tag">Chương 01 · Mô hình 3 chân (Palantir)</div>
+        <h2>ETW Topology: Provider · Controller/Session · Consumer</h2>
+        <p data-editable="true">
+          Nếu Windows là một thành phố, thì <strong>ETW</strong> là mạng lưới camera tốc độ cực cao ghi lại mọi sự kiện (mở tiến trình, nạp DLL, nạp .NET Assembly, truy vấn DNS, cấp phát bộ nhớ...). ETW luôn gồm đúng <strong>3 vai trò</strong> tách biệt:
+        </p>
+
+        <!-- SVG 1: ETW 3-Component Topology -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 850 185" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#059669"/></marker></defs>
+            <rect x="15" y="25" width="235" height="130" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="132" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">1. Providers (Camera)</text>
+            <text x="132" y="76" text-anchor="middle" font-size="11.5" fill="#334155">Thành phần phát sự kiện</text>
+            <text x="132" y="98" text-anchor="middle" font-size="11" fill="#1d4ed8">• DotNETRuntime (CLR)</text>
+            <text x="132" y="116" text-anchor="middle" font-size="11" fill="#1d4ed8">• PowerShell · WMI-Activity</text>
+            <text x="132" y="134" text-anchor="middle" font-size="11" fill="#1d4ed8">• Kernel / ETW-TI</text>
+
+            <line x1="250" y1="90" x2="295" y2="90" stroke="#059669" stroke-width="2.5" marker-end="url(#arr)"/>
+
+            <rect x="300" y="20" width="250" height="140" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+            <text x="425" y="47" text-anchor="middle" font-size="14" font-weight="700" fill="#065f46">2. Trace Session (Trạm thu)</text>
+            <text x="425" y="70" text-anchor="middle" font-size="11.5" fill="#047857">Sống trong Kernel (Ring 0)</text>
+            <text x="425" y="93" text-anchor="middle" font-size="11" fill="#334155">• Do Controller bật/tắt</text>
+            <text x="425" y="111" text-anchor="middle" font-size="11" fill="#334155">  (VD: logman, EDR service)</text>
+            <text x="425" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">• Gom Buffer + Đẩy Real-time</text>
+
+            <line x1="550" y1="90" x2="595" y2="90" stroke="#059669" stroke-width="2.5" marker-end="url(#arr)"/>
+
+            <rect x="600" y="25" width="235" height="130" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+            <text x="717" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#4c1d95">3. Consumers (Màn hình)</text>
+            <text x="717" y="76" text-anchor="middle" font-size="11.5" fill="#334155">Bên đọc &amp; phân tích sự kiện</text>
+            <text x="717" y="98" text-anchor="middle" font-size="11" fill="#6d28d9">• Event Viewer (Eventlog)</text>
+            <text x="717" y="116" text-anchor="middle" font-size="11" fill="#6d28d9">• EDR (Defender, CrowdStrike)</text>
+            <text x="717" y="134" text-anchor="middle" font-size="11" fill="#6d28d9">• File log .etl phân tích sau</text>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Sơ đồ 1:</strong> Một Provider có thể gửi sự kiện cho <em>nhiều Session cùng lúc</em>, và một Session có thể lắng nghe <em>nhiều Provider cùng lúc</em>. Mỗi Provider được định danh bằng một mã <strong>GUID</strong> duy nhất (giống CLSID trong COM!).
+          </div>
+        </div>
+      </section>
+
+      <!-- E2 -->
+      <section class="chapter" id="e2">
+        <div class="chapter-tag">Chương 02 · Đường đi của một sự kiện</div>
+        <h2>Từ User-mode (<code>EtwEventWrite</code>) xuống Kernel (<code>NtTraceEvent</code>)</h2>
+        <p data-editable="true">
+          Khi một User-mode Provider (như <code>clr.dll</code> khi nạp .NET Assembly) muốn ghi lại một sự kiện, luồng gọi đi qua 4 trạm chính:
+        </p>
+        <ol>
+          <li><strong>Đăng ký (Registration):</strong> Lúc khởi động, <code>clr.dll</code> gọi <code>EventRegister(ProviderGUID, ...)</code> để báo với nhân Windows: <em>"Tôi là DotNETRuntime, nếu có Session nào đang nghe tôi thì bật cờ Enable cho tôi biết!"</em>.</li>
+          <li><strong>Ghi sự kiện (User-mode):</strong> Khi sự kiện xảy ra, <code>clr.dll</code> gọi <code>EventWrite()</code> → chuyển thẳng vào <strong><code>ntdll!EtwEventWrite()</code></strong>.</li>
+          <li><strong>Chuyển sang Kernel (Syscall):</strong> <code>EtwEventWrite</code> đóng gói dữ liệu và gọi syscall <strong><code>NtTraceEvent</code></strong> (hoặc điều khiển session qua <strong><code>NtTraceControl</code></strong>) đi từ Ring 3 xuống Ring 0.</li>
+          <li><strong>Ghi Buffer &amp; Giao Consumer:</strong> Nhân Windows kiểm tra xem Session nào đang đăng ký Provider GUID đó, ghi sự kiện vào vùng đệm (Ring Buffer) của Session và đánh thức Consumer (EDR) đọc lên.</li>
+        </ol>
+      </section>
+
+      <!-- E3 -->
+      <section class="chapter" id="e3">
+        <div class="chapter-tag">Chương 03 · Cấu trúc dữ liệu nhân (Kernullist Deep Dive)</div>
+        <h2>4 Cấu trúc Kernel cốt lõi (Giải thích dễ hiểu mức Undergraduate)</h2>
+        <p data-editable="true">
+          Bài viết của Kernullist đi rất sâu vào cấu trúc nhân <code>ntoskrnl.exe</code>. Ở mức Undergraduate, bạn chỉ cần nắm đúng <strong>bản đồ 4 cấu trúc nối nhau</strong> này là đọc hiểu được 90% tài liệu nghiên cứu ETW chuyên sâu:
+        </p>
+
+        <!-- SVG 2: Kernel Data Structures Simplified -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 850 185" xmlns="http://www.w3.org/2000/svg">
+            <rect x="15" y="30" width="185" height="120" rx="10" fill="#1e3a8a"/>
+            <text x="107" y="58" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">ETW_SILODRIVERSTATE</text>
+            <text x="107" y="82" text-anchor="middle" font-size="11" fill="#bfdbfe">"Tổng hành dinh"</text>
+            <text x="107" y="102" text-anchor="middle" font-size="10.5" fill="#e0e7ff">Chứa bảng Hash của mọi</text>
+            <text x="107" y="119" text-anchor="middle" font-size="10.5" fill="#e0e7ff">Provider &amp; danh sách</text>
+            <text x="107" y="136" text-anchor="middle" font-size="10.5" fill="#e0e7ff">tối đa 64/80 Sessions</text>
+
+            <line x1="200" y1="65" x2="245" y2="55" stroke="#059669" stroke-width="2" marker-end="url(#arr)"/>
+            <line x1="200" y1="115" x2="245" y2="128" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+
+            <!-- Top branch: Session -->
+            <rect x="250" y="18" width="275" height="66" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+            <text x="387" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065f46">WMI_LOGGER_CONTEXT</text>
+            <text x="387" y="64" text-anchor="middle" font-size="11" fill="#047857">Đại diện cho 1 Trace Session (Tên, Buffer, Real-time)</text>
+
+            <!-- Bottom branch: Provider GUID -->
+            <rect x="250" y="100" width="275" height="66" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="387" y="124" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">ETW_GUID_ENTRY</text>
+            <text x="387" y="146" text-anchor="middle" font-size="11" fill="#1d4ed8">Đại diện cho 1 Provider GUID + Cờ Enable (TRACE_ENABLE_INFO)</text>
+
+            <line x1="525" y1="133" x2="570" y2="133" stroke="#7c3aed" stroke-width="2" marker-end="url(#arr)"/>
+
+            <rect x="575" y="100" width="260" height="66" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+            <text x="705" y="124" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4c1d95">ETW_REG_ENTRY</text>
+            <text x="705" y="146" text-anchor="middle" font-size="11" fill="#5b21b6">1 tiến trình cụ thể đã gọi EventRegister()</text>
+
+            <rect x="575" y="18" width="260" height="66" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+            <text x="705" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">ETW_REALTIME_CONSUMER</text>
+            <text x="705" y="64" text-anchor="middle" font-size="11" fill="#b45309">Kết nối đọc trực tiếp của EDR/Sysmon</text>
+            <line x1="525" y1="51" x2="570" y2="51" stroke="#d97706" stroke-width="2" marker-end="url(#arr)"/>
+          </svg>
+          <div class="diagram-caption">
+            <strong>Sơ đồ 2:</strong> Nhìn sơ đồ này là hiểu ngay: <code>ETW_SILODRIVERSTATE</code> quản lý toàn cục → nhánh trên quản lý các <strong>Session</strong> (<code>WMI_LOGGER_CONTEXT</code> → <code>Consumer</code>) → nhánh dưới quản lý các <strong>Provider GUID</strong> (<code>ETW_GUID_ENTRY</code> → từng tiến trình đăng ký <code>ETW_REG_ENTRY</code>).
+          </div>
+        </div>
+      </section>
+
+      <!-- E4 -->
+      <section class="chapter" id="e4">
+        <div class="chapter-tag">Chương 04 · Vũ khí của EDR hiện đại</div>
+        <h2>User-mode ETW vs Kernel ETW-TI (Threat Intelligence) &amp; PPL</h2>
+        <p data-editable="true">
+          Không phải mọi ETW Provider đều có độ tin cậy như nhau! Hãy phân biệt thật rõ 2 thế giới này:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tiêu chí</th><th>User-mode ETW (VD: CLR, PowerShell)</th><th>Kernel ETW-TI (Threat Intelligence)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Nơi phát sự kiện</strong></td><td>Ring 3 (bên trong tiến trình người dùng, qua <code>ntdll!EtwEventWrite</code>).</td><td><strong>Ring 0</strong> (trực tiếp bên trong <code>ntoskrnl.exe</code> qua các hàm <code>EtwTiLog*</code>).</td></tr>
+              <tr><td><strong>Sự kiện điển hình</strong></td><td>Nạp .NET Assembly, chạy lệnh PowerShell, truy vấn WMI.</td><td>Cấp phát bộ nhớ tiến trình khác (<code>AllocVM</code>), ghi bộ nhớ (<code>WriteVM</code>), đổi quyền thực thi (<code>ProtectVM</code>), đọc tiến trình nhạy cảm.</td></tr>
+              <tr><td><strong>Ai được phép đọc?</strong></td><td>Bất kỳ tiến trình Admin nào (hoặc công cụ như <code>logman</code>).</td><td><strong>CHỈ tiến trình chạy chế độ PPL</strong> (<code>PsProtectedSignerAntimalware-Light</code> — phải được Microsoft ký chứng chỉ ELAM/AV riêng!).</td></tr>
+              <tr><td><strong>Khả năng bị User-mode làm mù</strong></td><td><strong>Có thể bị ảnh hưởng</strong> (vì <code>ntdll.dll</code> nằm ngay trong bộ nhớ của tiến trình).</td><td><strong>Không thể bị User-mode làm mù!</strong> Muốn can thiệp buộc phải có driver Kernel (BYOVD).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- E5 -->
+      <section class="chapter" id="e5">
+        <div class="chapter-tag">Chương 05 · Phân tích Tampering &amp; Phòng thủ (Palantir)</div>
+        <h2>Các bề mặt làm mù Telemetry (Threat Model) &amp; Cách phát hiện</h2>
+        <p data-editable="true">
+          Theo bài viết của <strong>Palantir</strong> và <strong>Kernullist</strong>, hiểu rõ các điểm yếu kiến trúc giúp đội phòng thủ xây dựng cơ chế phát hiện ngay khi "camera bị che":
+        </p>
+        <div class="callout red">
+          <div class="callout-title">⚠️ 3 tầng mà telemetry có thể bị can thiệp (Góc nhìn kiến trúc)</div>
+          <ol style="margin:6px 0 0;padding-left:20px">
+            <li><strong>Tầng User-mode (trong tiến trình):</strong> Can thiệp hàm <code>ntdll!EtwEventWrite</code> hoặc chỉnh biến môi trường <code>COMPlus_ETWEnabled=0</code> (với .NET cũ) để tiến trình không gọi xuống Kernel nữa.</li>
+            <li><strong>Tầng Controller/Session (cần quyền Admin):</strong> Dùng <code>NtTraceControl</code> / <code>logman stop</code> để tắt hẳn một Trace Session (VD: tắt EventLog-Security) hoặc gỡ bỏ một Provider khỏi Session.</li>
+            <li><strong>Tầng Kernel (cần quyền Ring 0 / BYOVD):</strong> Sửa trực tiếp trường <code>IsEnabled</code> trong cấu trúc <code>ETW_GUID_ENTRY</code> của nhân để làm im lặng cả ETW-TI.</li>
+          </ol>
+        </div>
+        <div class="callout green">
+          <div class="callout-title">🛡️ Chiến lược phòng thủ &amp; Săn tìm dấu vết Tampering (Blue Team)</div>
+          <ul style="margin:6px 0 0;padding-left:20px">
+            <li><strong>Giám sát sức khỏe Session (Heartbeat):</strong> Nếu một Session quan trọng như <code>Eventlog-Security</code> hoặc <code>Defender</code> đột ngột dừng (Event ID <code>104</code> / <code>1102</code> hoặc mất dòng sự kiện), bật cảnh báo ưu tiên cao ngay lập tức!</li>
+            <li><strong>Kiểm tra quyền ghi lên <code>ntdll.dll</code>:</strong> Theo dõi qua Kernel/ETW-TI xem tiến trình nào gọi <code>NtProtectVirtualMemory</code> đổi quyền vùng mã <code>ntdll.dll</code>.</li>
+            <li><strong>Chống phụ thuộc đơn nguồn:</strong> Kết hợp User-mode ETW (nhiều ngữ cảnh) + Kernel ETW-TI (chống giả mạo) + Kernel Callbacks (<code>PsSetCreateProcessNotifyRoutine</code>).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- E6 -->
+      <section class="chapter" id="e6">
+        <div class="chapter-tag">Chương 06 · Quiz &amp; Lab thực hành an toàn</div>
+        <h2>Kiểm tra hiểu bản chất &amp; Quan sát ETW trên máy bạn</h2>
+
+        <div class="quiz-card" data-answer="2">
+          <div class="quiz-q">Câu 1: Trong kiến trúc ETW, cấu trúc nhân <code>WMI_LOGGER_CONTEXT</code> đại diện cho thành phần nào?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" data-idx="0">A. Một tiến trình PowerShell.</button>
+            <button class="quiz-opt" data-idx="1">B. Một file DLL trên ổ cứng.</button>
+            <button class="quiz-opt" data-idx="2">C. Một Trace Session đang hoạt động trong Kernel (quản lý buffer, tên session và kết nối tới Consumer).</button>
+          </div>
+          <div class="quiz-explain"><strong>Chính xác!</strong> Mỗi ETW Trace Session trong nhân Windows được biểu diễn bởi một cấu trúc <code>WMI_LOGGER_CONTEXT</code>.</div>
+        </div>
+
+        <div class="quiz-card" data-answer="0">
+          <div class="quiz-q">Câu 2: Điều kiện bắt buộc để một phần mềm phòng thủ/EDR có thể đăng ký đọc dữ liệu từ <strong>ETW-TI (Threat Intelligence)</strong> là gì?</div>
+          <div class="quiz-options">
+            <button class="quiz-opt" data-idx="0">A. Phải chạy ở chế độ Protected Process Light (PPL) với chứng chỉ ký số hợp lệ cho Antimalware/ELAM.</button>
+            <button class="quiz-opt" data-idx="1">B. Chỉ cần mở PowerShell bằng quyền User thường.</button>
+            <button class="quiz-opt" data-idx="2">C. Phải tắt Windows Firewall.</button>
+          </div>
+          <div class="quiz-explain"><strong>Chính xác!</strong> Microsoft khóa chặt ETW-TI bằng yêu cầu PPL để tránh phần mềm thường (hoặc mã độc User-mode) lạm dụng hoặc can thiệp.</div>
+        </div>
+
+        <h3>Lab chỉ-đọc: Dùng <code>logman</code> tự soi các ETW Session &amp; Provider thật</h3>
+        <pre><code># 1. Liệt kê tất cả các ETW Trace Session đang chạy ngầm trên máy Windows của bạn (chạy Admin để thấy đủ)
+logman query -ets
+
+# 2. Tìm GUID của ETW Provider cho .NET CLR, AMSI và WMI
+logman query providers | Select-String -Pattern "DotNETRuntime|AMSI|WMI-Activity|Threat-Intelligence"
+
+# 3. Xem chi tiết các Provider đang gửi log vào session "Eventlog-Application"
+logman query "Eventlog-Application" -ets</code></pre>
+
+        <div class="note-box">
+          <div class="note-label"><span>📝 Ghi chú cá nhân — ETW Mastery</span><span>Tự động lưu</span></div>
+          <div class="note-area" contenteditable="true" data-note-id="etw-full-note"></div>
+        </div>
+      </section>
+
+      <section class="chapter" id="sec-references">
+        <div class="chapter-tag">Tài liệu tham khảo &amp; Trích nguồn</div>
+        <h2>Nguồn tài liệu &amp; Hình ảnh trích dẫn</h2>
+        <ul class="ref-list">
+          <li class="ref-item"><span class="ref-num">[1]</span><strong>About ETW Internals: Architecture, Hooking, Tampering, and Detection</strong> — <em>Kernullist&#x27;s Blog</em><br><a href="https://kernullist.github.io/kernullist-blog/posts/etw-internals-deep-dive" target="_blank" rel="noopener">https://kernullist.github.io/kernullist-blog/posts/etw-internals-deep-dive</a><span class="ref-note">Nguồn chuyên sâu về luồng User-mode → Kernel (EtwEventWrite, NtTraceEvent, NtTraceControl), 4 cấu trúc nhân (ETW_SILODRIVERSTATE, WMI_LOGGER_CONTEXT, ETW_GUID_ENTRY, ETW_REG_ENTRY) và ETW-TI.</span></li>
+          <li class="ref-item"><span class="ref-num">[2]</span><strong>Tampering with Windows Event Tracing: Background, Offense, and Defense</strong> — <em>Palantir (Medium)</em><br><a href="https://blog.palantir.com/tampering-with-windows-event-tracing-background-offense-and-defense-4be7ac62ac63?gi=629b4b721953" target="_blank" rel="noopener">https://blog.palantir.com/tampering-with-windows-event-tracing-background-offense-and-defense-4be7ac62ac63?gi=629b4b721953</a><span class="ref-note">Nguồn nền tảng về Topology 3 vai trò (Provider, Session/Controller, Consumer), mô hình đe dọa làm mù telemetry và chiến lược phát hiện phòng thủ.</span></li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <div id="edit-banner"><span>✏️ Đang bật chế độ Edit trực tiếp</span><button class="btn" id="btn-exit-edit" style="background:#fff;color:#92400e;border:none;">Xong</button></div>
+
+  <script>
+    const pb=document.getElementById('progress-bar'),secs=document.querySelectorAll('section.chapter'),links=document.querySelectorAll('.toc a');
+    window.addEventListener('scroll',()=>{const h=document.documentElement;pb.style.width=Math.min(100,Math.max(0,(h.scrollTop/(h.scrollHeight-h.clientHeight))*100))+'%';let cur='';secs.forEach(s=>{if(window.scrollY>=s.offsetTop-140)cur=s.id});links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));});
+    const bt=document.getElementById('btn-theme'),st=localStorage.getItem('etw-theme')||'light';
+    document.documentElement.setAttribute('data-theme',st);bt.textContent=st==='dark'?'☀️ Sáng':'🌙 Tối';
+    bt.addEventListener('click',()=>{const n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);localStorage.setItem('etw-theme',n);bt.textContent=n==='dark'?'☀️ Sáng':'🌙 Tối';});
+    document.querySelectorAll('.quiz-card').forEach(c=>{const ans=c.dataset.answer,os=c.querySelectorAll('.quiz-opt'),ex=c.querySelector('.quiz-explain');os.forEach(o=>o.addEventListener('click',()=>{os.forEach(x=>x.classList.remove('correct','wrong'));if(o.dataset.idx===ans)o.classList.add('correct');else{o.classList.add('wrong');os[parseInt(ans,10)].classList.add('correct');}ex.style.display='block';}));});
+    document.querySelectorAll('.note-area').forEach(a=>{const k='etw-'+a.dataset.noteId;if(localStorage.getItem(k))a.textContent=localStorage.getItem(k);a.addEventListener('input',()=>localStorage.setItem(k,a.textContent));});
+    const be=document.getElementById('btn-edit'),bx=document.getElementById('btn-exit-edit'),eb=document.getElementById('edit-banner');let ed=false;
+    function setEd(s){ed=s;document.body.classList.toggle('edit-mode',s);be.classList.toggle('active-edit',s);be.textContent=s?'✅ Đang Edit':'✏️ Edit trang';eb.style.display=s?'flex':'none';document.querySelectorAll('[data-editable="true"]').forEach(el=>el.contentEditable=s?'true':'false');}
+    be.addEventListener('click',()=>setEd(!ed));bx.addEventListener('click',()=>setEd(false));
+    document.getElementById('btn-save-html').addEventListener('click',()=>{setEd(false);const blob=new Blob(['<!DOCTYPE html>\n'+document.documentElement.outerHTML],{type:'text/html;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ETW_Mastery_Guide_Edited.html';a.click();URL.revokeObjectURL(a.href);});
+  </script>
+</body>
+</html>
