@@ -155,6 +155,15 @@ td code { font-size: 0.82em; }
   Nguồn: Dominik Reichel (r136a1.dev) — "Command and Evade"
 </p>
 
+<div class="card" style="border-color: var(--accent);">
+  <h4>Cải tiến so với POC gốc</h4>
+  <ul style="margin-top: 8px; padding-left: 20px;">
+    <li><strong>Gom flags theo kiến trúc:</strong> 8 flags nhỏ lẻ → 3 nhóm lớn (<code>--protection</code>, <code>--native-layer</code>, <code>--deployment</code>) theo đúng cách Kazuar v3 phân chia stage/chức năng</li>
+    <li><strong>Builder tạo output thật:</strong> Compilable C source, runnable PS1 script, Python loader, binary string table — không chỉ metadata/JSON</li>
+    <li><strong>Multi-stage random key:</strong> Encrypt nhiều stage với random key per stage (independent + chained), thay vì seed cố định</li>
+  </ul>
+</div>
+
 <nav class="toc">
   <h2>Mục Lục</h2>
   <ol>
@@ -236,15 +245,10 @@ td code { font-size: 0.82em; }
   <tr><td><code>-o, --output</code></td><td><em>bắt buộc</em></td><td>File output (encrypted/decrypted)</td></tr>
   <tr><td><code>-s, --seed</code></td><td><code>2337973361</code></td><td>Seed để derive AES key/IV</td></tr>
   <tr><td><code>-m, --mode</code></td><td><code>encrypt</code></td><td><code>encrypt</code> hoặc <code>decrypt</code></td></tr>
-  <tr><td><code>--evasion</code></td><td>—</td><td><code>enable</code>/<code>disable</code> TẤT CẢ evasion flags</td></tr>
-  <tr><td><code>--xor-obfuscation</code></td><td><code>disable</code></td><td>XOR obfuscate header</td></tr>
-  <tr><td><code>--anti-tamper</code></td><td><code>disable</code></td><td>SHA256 integrity check</td></tr>
-  <tr><td><code>--machine-binding</code></td><td><code>disable</code></td><td>Gắn seed với hostname+user+domain</td></tr>
-  <tr><td><code>--string-obfuscation</code></td><td><code>disable</code></td><td>XOR encrypt tên API → string_table.bin</td></tr>
-  <tr><td><code>--native-xor</code></td><td><code>disable</code></td><td>Lớp XOR bọc ngoài AES ciphertext</td></tr>
-  <tr><td><code>--dll-sideloading</code></td><td><code>disable</code></td><td>Tạo proxy DLL C source</td></tr>
-  <tr><td><code>--com-abuse</code></td><td><code>disable</code></td><td>Tạo COM Shell deploy script (PS1)</td></tr>
-  <tr><td><code>--thread-execution</code></td><td><code>disable</code></td><td>Tạo Python loader script</td></tr>
+  <tr><td><code>--evasion</code></td><td>—</td><td><code>enable</code>/<code>disable</code> TẤT CẢ evasion (3 nhóm cùng lúc)</td></tr>
+  <tr><td><code>--protection</code></td><td><code>disable</code></td><td>Lớp bảo vệ .NET Loader: anti-tamper + machine-binding + string-obfuscation + header XOR</td></tr>
+  <tr><td><code>--native-layer</code></td><td><code>disable</code></td><td>Lớp XOR Stage 0 (giống hpbprndiLOC.dll): three-key running XOR bọc ngoài AES</td></tr>
+  <tr><td><code>--deployment</code></td><td><code>disable</code></td><td>Triển khai: tạo proxy DLL (C source) + COM deploy (PS1) + loader (Python)</td></tr>
   <tr><td><code>--hijack-dll</code></td><td><code>version.dll</code></td><td>DLL target cho sideloading</td></tr>
   <tr><td><code>--deploy-path</code></td><td><code>%APPDATA%\HPPrinterService</code></td><td>Đường dẫn deploy cho COM script</td></tr>
   <tr><td><code>--entry-class</code></td><td><code>KazuarPayload.Loader</code></td><td>Entry class cho thread execution</td></tr>
@@ -256,7 +260,14 @@ td code { font-size: 0.82em; }
 
 <h3>Encrypt với tất cả evasion + tạo artifact</h3>
 <pre><code><span class="cmd">python kazuar_builder.py build</span> -i payload.bin -o packed.bin --seed <span class="string">"myseed"</span> <span class="flag">--evasion enable</span></code></pre>
-<p>Khi <code>--evasion enable</code>, builder tạo ra các file thật trong cùng thư mục output:</p>
+
+<h3>Bật từng nhóm riêng lẻ</h3>
+<pre><code><span class="comment"># Chỉ bật protection (.NET Loader) + native layer (Stage 0):</span>
+<span class="cmd">python kazuar_builder.py build</span> -i payload.bin -o packed.bin <span class="flag">--protection enable</span> <span class="flag">--native-layer enable</span>
+
+<span class="comment"># Chỉ bật deployment (tạo C/PS1/loader):</span>
+<span class="cmd">python kazuar_builder.py build</span> -i payload.bin -o packed.bin <span class="flag">--deployment enable</span></code></pre>
+<p>Khi <code>--evasion enable</code> (hoặc <code>--deployment enable</code>), builder tạo ra các file thật trong cùng thư mục output:</p>
 <table>
   <tr><th>File</th><th>Nội dung</th></tr>
   <tr><td><code>string_table.bin</code></td><td>Binary XOR-encoded string table với CRC32 checksum</td></tr>
@@ -332,51 +343,44 @@ Plaintext
 </table>
 
 <!-- ============================================================ -->
-<h2 id="evasion">7. Chi tiết Evasion Flags</h2>
+<h2 id="evasion">7. Chi tiết 3 Nhóm Evasion</h2>
 
-<table>
-  <tr><th>Flag</th><th>Kỹ thuật gốc (Kazuar v3)</th><th>Re-implementation</th></tr>
-  <tr>
-    <td><code>--xor-obfuscation</code></td>
-    <td>CorrypanEncalle → GenermprveVennoli</td>
-    <td>XOR obfuscate header bằng AES key — che giấu magic bytes "KZ3B"</td>
-  </tr>
-  <tr>
-    <td><code>--anti-tamper</code></td>
-    <td>MVID anti-tamper (StackFrame + MVID)</td>
-    <td>SHA256 hash của ciphertext lưu trong header, extract sẽ verify trước khi decrypt</td>
-  </tr>
-  <tr>
-    <td><code>--machine-binding</code></td>
-    <td>3 bool flags trong EeseOleAscaUtcent</td>
-    <td>seed = hostname + username + domain + base_seed → chỉ decrypt trên đúng máy gốc</td>
-  </tr>
-  <tr>
-    <td><code>--string-obfuscation</code></td>
-    <td>Tên API .NET bị mã hóa thành mảng int[]</td>
-    <td>XOR encrypt 11 strings nhạy cảm → binary string_table.bin với CRC32</td>
-  </tr>
-  <tr>
-    <td><code>--native-xor</code></td>
-    <td>Three-key running XOR (hpbprndiLOC.dll)</td>
-    <td>Bọc AES ciphertext bằng lớp XOR — thay đổi entropy profile</td>
-  </tr>
-  <tr>
-    <td><code>--dll-sideloading</code></td>
-    <td>HP FutureSmart load hpbprndiLOC.dll</td>
-    <td>Tạo file C source: proxy DLL với pragma export, embedded AES key, DllMain</td>
-  </tr>
-  <tr>
-    <td><code>--com-abuse</code></td>
-    <td>IShellDispatch qua explorer.exe</td>
-    <td>Tạo PS1 script dùng Shell.Application COM để tạo folder "hợp pháp"</td>
-  </tr>
-  <tr>
-    <td><code>--thread-execution</code></td>
-    <td>CreateThread trong EeseOleAscaUtcent</td>
-    <td>Tạo Python loader: decrypt + chạy payload trên thread riêng</td>
-  </tr>
-</table>
+<div class="card">
+  <h4><code>--protection</code> — Lớp bảo vệ .NET Loader (Stage 1)</h4>
+  <p>Gom 4 kỹ thuật bảo vệ của Stage 1 .NET Loader:</p>
+  <table>
+    <tr><th>Kỹ thuật</th><th>Gốc Kazuar v3</th><th>Re-implementation</th></tr>
+    <tr><td>Anti-tamper</td><td>MVID anti-tamper (StackFrame + MVID)</td><td>SHA256 hash ciphertext trong header, verify trước decrypt</td></tr>
+    <tr><td>Machine binding</td><td>3 bool flags trong EeseOleAscaUtcent</td><td>seed = hostname + user + domain + base_seed</td></tr>
+    <tr><td>String obfuscation</td><td>CorrypanEncalle → GenermprveVennoli</td><td>XOR encrypt 11 API names → string_table.bin với CRC32</td></tr>
+    <tr><td>Header XOR</td><td>Obfuscated metadata</td><td>XOR obfuscate header bằng AES key — che giấu magic "KZ3B"</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h4><code>--native-layer</code> — Lớp XOR Stage 0 (hpbprndiLOC.dll)</h4>
+  <table>
+    <tr><th>Kỹ thuật</th><th>Gốc Kazuar v3</th><th>Re-implementation</th></tr>
+    <tr><td>Native XOR</td><td>Three-key running XOR trong native DLL</td><td>Bọc AES ciphertext bằng XOR — thay đổi entropy profile, chống static analysis</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h4><code>--deployment</code> — Triển khai (Stage 0 + Stage 2)</h4>
+  <p>Gom 3 kỹ thuật triển khai, tạo ra file thật:</p>
+  <table>
+    <tr><th>Kỹ thuật</th><th>Gốc Kazuar v3</th><th>Output</th></tr>
+    <tr><td>DLL Sideloading</td><td>HP FutureSmart load hpbprndiLOC.dll</td><td><code>proxy_version.c</code> — compilable C proxy DLL</td></tr>
+    <tr><td>COM Shell Abuse</td><td>IShellDispatch qua explorer.exe</td><td><code>deploy_com.ps1</code> — PowerShell COM deploy script</td></tr>
+    <tr><td>Thread Execution</td><td>CreateThread trong EeseOleAscaUtcent</td><td><code>loader.py</code> — Python decrypt + thread loader</td></tr>
+  </table>
+</div>
+
+<div class="warning-box">
+  <strong>Cải tiến:</strong> POC gốc có 8 flags nhỏ lẻ. Builder cải tiến gom thành 3 nhóm lớn theo đúng kiến trúc stage của Kazuar v3:
+  <code>--protection</code> (Stage 1), <code>--native-layer</code> (Stage 0 XOR), <code>--deployment</code> (triển khai thực tế).
+  <code>--evasion enable</code> bật cả 3 cùng lúc.
+</div>
 
 <!-- ============================================================ -->
 <h2 id="header">8. Cấu trúc Binary Header (45 bytes)</h2>
@@ -452,7 +456,7 @@ print(f'Match: {a == b}')
   <h4><span class="test-num">2</span> Evasion Flags — Tạo artifact thật</h4>
   <p class="test-purpose">Chứng minh builder tạo ra các file thật (C source, PS1 script, Python loader, string table) khi bật evasion.</p>
 
-<pre><code><span class="comment"># Encrypt với tất cả evasion bật</span>
+<pre><code><span class="comment"># Encrypt với tất cả evasion (3 nhóm) bật</span>
 <span class="cmd">mkdir</span> test_output
 <span class="cmd">python kazuar_builder.py build</span> -i test_payload.bin -o test_output/packed.bin ^
     --seed <span class="string">"evasion_test"</span> <span class="flag">--evasion enable</span>
@@ -484,9 +488,9 @@ with open('test_output/proxy_version.c') as f:
   <h4><span class="test-num">3</span> Anti-Tamper — Phát hiện file bị sửa đổi</h4>
   <p class="test-purpose">Chứng minh cơ chế integrity check (tương tự MVID anti-tamper). Sửa 1 byte trong ciphertext → extract báo lỗi.</p>
 
-<pre><code><span class="comment"># Encrypt với anti-tamper</span>
+<pre><code><span class="comment"># Encrypt với protection (bao gồm anti-tamper)</span>
 <span class="cmd">python kazuar_builder.py build</span> -i test_payload.bin -o tamper_test.bin ^
-    --seed <span class="string">"tamper_seed"</span> <span class="flag">--anti-tamper enable</span>
+    --seed <span class="string">"tamper_seed"</span> <span class="flag">--protection enable</span>
 
 <span class="comment"># Sửa 1 byte (tại offset 50)</span>
 <span class="cmd">python</span> -c "
@@ -498,11 +502,11 @@ print('Modified 1 byte at offset 50')
 
 <span class="comment"># Decrypt file gốc (thành công)</span>
 <span class="cmd">python kazuar_builder.py build</span> -i tamper_test.bin -o tamper_ok.bin ^
-    -m decrypt --seed <span class="string">"tamper_seed"</span>
+    -m decrypt --seed <span class="string">"tamper_seed"</span> <span class="flag">--protection enable</span>
 
 <span class="comment"># Decrypt file bị sửa (phải báo lỗi)</span>
 <span class="cmd">python kazuar_builder.py build</span> -i tamper_modified.bin -o tamper_fail.bin ^
-    -m decrypt --seed <span class="string">"tamper_seed"</span></code></pre>
+    -m decrypt --seed <span class="string">"tamper_seed"</span> <span class="flag">--protection enable</span></code></pre>
   <p><strong>Kết quả mong đợi:</strong> File gốc → decrypt OK. File bị sửa → <code>Integrity check FAILED</code>.</p>
 </div>
 
@@ -511,13 +515,13 @@ print('Modified 1 byte at offset 50')
   <h4><span class="test-num">4</span> Machine Binding — Payload gắn với máy</h4>
   <p class="test-purpose">Chứng minh machine binding (giống 3 bool flags trong EeseOleAscaUtcent). Payload chỉ decrypt trên đúng máy.</p>
 
-<pre><code><span class="comment"># Encrypt với machine-binding</span>
+<pre><code><span class="comment"># Encrypt với protection (bao gồm machine-binding)</span>
 <span class="cmd">python kazuar_builder.py build</span> -i test_payload.bin -o machine_bound.bin ^
-    --seed <span class="string">"bound_seed"</span> <span class="flag">--machine-binding enable</span>
+    --seed <span class="string">"bound_seed"</span> <span class="flag">--protection enable</span>
 
 <span class="comment"># Decrypt trên cùng máy (thành công)</span>
 <span class="cmd">python kazuar_builder.py build</span> -i machine_bound.bin -o machine_ok.bin ^
-    -m decrypt --seed <span class="string">"bound_seed"</span> <span class="flag">--machine-binding enable</span>
+    -m decrypt --seed <span class="string">"bound_seed"</span> <span class="flag">--protection enable</span>
 
 <span class="comment"># Xem machine ID</span>
 <span class="cmd">python</span> -c "
