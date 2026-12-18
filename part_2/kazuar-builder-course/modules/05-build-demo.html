@@ -1,0 +1,303 @@
+<!-- Module 5: Full Build + Demo Guide -->
+<section class="module" id="module-5">
+  <div class="module-content">
+
+    <div class="module-header animate-in">
+      <span class="module-number">05</span>
+      <h2 class="module-title">Full Build & Hướng Dẫn Demo</h2>
+      <p class="module-subtitle">
+        Lệnh <code>build</code> gộp cả 3 feature + encrypt payload. Kèm guide demo từng bước.
+      </p>
+    </div>
+
+    <!-- Screen 1: build_all flow -->
+    <div class="screen animate-in">
+      <h3 class="screen-heading">build_all(): encrypt + 3 features</h3>
+      <p>Lệnh <code>build</code> gọi hàm <code>build_all()</code> — nó chạy tuần tự qua tất cả các bước:</p>
+
+      <div class="flow-steps animate-in">
+        <div class="flow-step">
+          <div class="flow-step-num">1</div>
+          <p>Đọc payload.bin</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-step-num">2</div>
+          <p>Encrypt (AES-256)</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-step-num">3</div>
+          <p>Gen bypass/</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-step-num">4</div>
+          <p>Gen deploy/</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-step-num">5</div>
+          <p>Gen redirect/</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 2: Encrypt module -->
+    <div class="screen animate-in">
+      <h3 class="screen-heading">Module encrypt: Hướng B — import riêng</h3>
+      <p>Builder <strong>không tự encrypt</strong>. Nó import từ file <code>kazuar_encrypt.py</code> riêng biệt:</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">PYTHON</span>
+          <pre><code><span class="code-line"><span class="code-keyword">try</span>:</span>
+<span class="code-line">    <span class="code-keyword">from</span> kazuar_encrypt <span class="code-keyword">import</span> (</span>
+<span class="code-line">        encrypt_payload, decrypt_payload</span>
+<span class="code-line">    )</span>
+<span class="code-line"><span class="code-keyword">except</span> <span class="code-function">ImportError</span>:</span>
+<span class="code-line">    encrypt_payload = <span class="code-keyword">None</span></span>
+<span class="code-line">    decrypt_payload = <span class="code-keyword">None</span></span></code></pre>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">GIẢI THÍCH</span>
+          <div class="translation-lines">
+            <p class="tl">Thử import 2 hàm từ file kazuar_encrypt.py</p>
+            <p class="tl">encrypt_payload(data, seed) → bytes đã mã hóa</p>
+            <p class="tl">decrypt_payload(data, seed) → bytes gốc</p>
+            <p class="tl"></p>
+            <p class="tl">Nếu file kazuar_encrypt.py không tồn tại...</p>
+            <p class="tl">Set encrypt = None → builder vẫn chạy</p>
+            <p class="tl">nhưng xuất payload.raw (không mã hóa) thay vì payload.enc</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-info animate-in">
+        <div class="callout-icon">🔧</div>
+        <div class="callout-content">
+          <strong class="callout-title">Tại sao tách encrypt riêng?</strong>
+          <p>Encrypt/decrypt là phần có sẵn (đã có script decrypt riêng). Tách ra module riêng giúp builder ngắn gọn hơn, dễ thay đổi thuật toán (AES → XOR → custom), và decrypt script dùng lại cùng hàm.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 3: CLI Commands -->
+    <div class="screen animate-in">
+      <h3 class="screen-heading">4 lệnh CLI</h3>
+      <p>Builder dùng <span class="term" data-definition="CLI (Command Line Interface) — giao diện dòng lệnh. Thay vì click nút, bạn gõ lệnh vào terminal. Ví dụ: python kazuar_builder.py bypass -o output/">CLI</span> với 4 <span class="term" data-definition="Subcommand — lệnh con. Ví dụ trong 'git commit', 'commit' là subcommand của git. Ở đây: bypass, deploy, redirect, build là 4 subcommand.">subcommand</span>:</p>
+
+      <div class="icon-rows stagger-children">
+        <div class="icon-row animate-in">
+          <div class="icon-circle" style="background: var(--color-accent-light)">🛡️</div>
+          <div>
+            <strong>bypass</strong>
+            <p>Gen ETW & AMSI bypass → 2 file (main.c, global.h)</p>
+          </div>
+        </div>
+        <div class="icon-row animate-in">
+          <div class="icon-circle" style="background: var(--color-info-light)">📁</div>
+          <div>
+            <strong>deploy</strong>
+            <p>Gen COM folder deploy → 2 file (com_deploy.c, deploy_com.ps1)</p>
+          </div>
+        </div>
+        <div class="icon-row animate-in">
+          <div class="icon-circle" style="background: rgba(123,109,170,0.15)">🔀</div>
+          <div>
+            <strong>redirect</strong>
+            <p>Gen LoadLibrary redirect DLL → 4 file (main.c, core.c, global.h, target.asm)</p>
+          </div>
+        </div>
+        <div class="icon-row animate-in">
+          <div class="icon-circle" style="background: rgba(212,168,67,0.15)">📦</div>
+          <div>
+            <strong>build</strong>
+            <p>Encrypt payload + gen tất cả features → 9 file tổng cộng</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 4: Demo Guide -->
+    <div class="screen animate-in">
+      <h3 class="screen-heading">Hướng dẫn Demo — từng bước</h3>
+
+      <div class="step-cards stagger-children">
+        <div class="step-card animate-in">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <strong>Tạo payload test</strong>
+            <p><code>echo "EICAR-TEST" > payload.bin</code></p>
+          </div>
+        </div>
+        <div class="step-card animate-in">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <strong>Test từng feature riêng lẻ</strong>
+            <p>
+              <code>python kazuar_builder.py bypass -o test_bypass/</code><br>
+              <code>python kazuar_builder.py deploy -o test_deploy/</code><br>
+              <code>python kazuar_builder.py redirect -o test_redirect/</code>
+            </p>
+          </div>
+        </div>
+        <div class="step-card animate-in">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <strong>Kiểm tra output</strong>
+            <p>
+              <code>dir test_bypass\</code> → 2 file (main.c, global.h)<br>
+              <code>dir test_deploy\</code> → 2 file (com_deploy.c, deploy_com.ps1)<br>
+              <code>dir test_redirect\</code> → 4 file (main.c, core.c, global.h, target.asm)
+            </p>
+          </div>
+        </div>
+        <div class="step-card animate-in">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <strong>Full build (encrypt + tất cả features)</strong>
+            <p><code>python kazuar_builder.py build -i payload.bin -o output/ --seed "2337973361" --features bypass,deploy,redirect</code></p>
+          </div>
+        </div>
+        <div class="step-card animate-in">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <strong>Kiểm tra kết quả full build</strong>
+            <p>
+              <code>dir output\</code> → payload.raw (hoặc .enc nếu có kazuar_encrypt)<br>
+              <code>dir output\bypass\</code> → 2 file<br>
+              <code>dir output\deploy\</code> → 2 file<br>
+              <code>dir output\redirect\</code> → 4 file<br>
+              <strong>Tổng: 9 file</strong>
+            </p>
+          </div>
+        </div>
+        <div class="step-card animate-in">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <strong>Mở file C xem code</strong>
+            <p>Mở <code>output\redirect\main.c</code> — thấy pragma exports + DllMain 5 bước hook. Đối chiếu với repo gốc LoadLibraryControlFlowRedirection.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 5: Test script -->
+    <div class="screen animate-in">
+      <h3 class="screen-heading">Script test tự động (cho báo cáo)</h3>
+      <p>Chạy script Python này để kiểm tra builder output tự động:</p>
+
+      <div class="translation-block animate-in" style="grid-template-columns: 1fr">
+        <div class="translation-code">
+          <span class="translation-label">PYTHON TEST</span>
+          <pre><code><span class="code-line"><span class="code-keyword">import</span> tempfile, os</span>
+<span class="code-line"><span class="code-keyword">from</span> kazuar_builder <span class="code-keyword">import</span> *</span>
+<span class="code-line"></span>
+<span class="code-line">t = tempfile.mkdtemp()</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Test bypass: 2 file</span></span>
+<span class="code-line">f = generate_etw_amsi_bypass(os.path.join(t, <span class="code-string">"bp"</span>))</span>
+<span class="code-line"><span class="code-keyword">assert</span> len(f) == <span class="code-number">2</span>, <span class="code-string">"bypass FAIL"</span></span>
+<span class="code-line">print(<span class="code-string">"bypass: PASS"</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Test deploy: 2 file</span></span>
+<span class="code-line">f = generate_com_folder_deploy(os.path.join(t, <span class="code-string">"dp"</span>))</span>
+<span class="code-line"><span class="code-keyword">assert</span> len(f) == <span class="code-number">2</span>, <span class="code-string">"deploy FAIL"</span></span>
+<span class="code-line">print(<span class="code-string">"deploy: PASS"</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Test redirect: 4 file</span></span>
+<span class="code-line">f = generate_loadlibrary_redirect(os.path.join(t, <span class="code-string">"rd"</span>))</span>
+<span class="code-line"><span class="code-keyword">assert</span> len(f) == <span class="code-number">4</span>, <span class="code-string">"redirect FAIL"</span></span>
+<span class="code-line">print(<span class="code-string">"redirect: PASS"</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Test full build: 9 file</span></span>
+<span class="code-line">p = os.path.join(t, <span class="code-string">"test.bin"</span>)</span>
+<span class="code-line"><span class="code-keyword">with</span> open(p, <span class="code-string">"wb"</span>) <span class="code-keyword">as</span> fp: fp.write(b<span class="code-string">"X"</span>*100)</span>
+<span class="code-line">f = build_all(p, os.path.join(t, <span class="code-string">"out"</span>), <span class="code-string">"123"</span>,</span>
+<span class="code-line">    [<span class="code-string">"bypass"</span>, <span class="code-string">"deploy"</span>, <span class="code-string">"redirect"</span>])</span>
+<span class="code-line"><span class="code-keyword">assert</span> len(f) == <span class="code-number">9</span>, <span class="code-string">"build FAIL"</span></span>
+<span class="code-line">print(<span class="code-string">"build: PASS (9 files)"</span>)</span></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 6: Mapping table -->
+    <div class="screen animate-in">
+      <h3 class="screen-heading">Tổng hợp: File nào từ POC nào?</h3>
+
+      <div class="translation-block animate-in" style="grid-template-columns: 1fr">
+        <div class="translation-code" style="line-height: 2">
+          <pre><code><span class="code-line"><span class="code-comment">Feature         File Output           Repo Gốc (TheEnergyStory)</span></span>
+<span class="code-line"><span class="code-comment">──────────────────────────────────────────────────────────────</span></span>
+<span class="code-line"><span class="code-keyword">bypass</span>          main.c, global.h      PatchlessEtwAndAmsiBypass</span>
+<span class="code-line">                                      └─ main.c, global.h</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">deploy</span>          com_deploy.c          ShellWindowComFolderCreate</span>
+<span class="code-line">                deploy_com.ps1        └─ main.c</span>
+<span class="code-line">                                      (PS1 là wrapper thêm)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">redirect</span>        main.c, core.c        LoadLibraryControlFlowRedirection</span>
+<span class="code-line">                global.h, target.asm  └─ main.c, core.c, global.h</span>
+<span class="code-line">                                          target.asm</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-keyword">encrypt</span>         payload.enc/.raw      kazuar_encrypt.py (module riêng)</span></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz -->
+    <div class="screen animate-in">
+      <h3 class="screen-heading">Kiểm tra nhanh</h3>
+      <div class="quiz-container" id="quiz-module5">
+        <div class="quiz-question-block"
+             data-correct="opt-raw"
+             data-explanation-right="Khi kazuar_encrypt.py không tồn tại, encrypt_payload = None. Builder xuất payload.raw (không mã hóa) thay vì payload.enc. Tất cả feature khác vẫn hoạt động bình thường."
+             data-explanation-wrong="Builder không crash khi thiếu kazuar_encrypt — nó gracefully skip encryption và ghi payload.raw.">
+          <h3 class="quiz-question">Nếu không có file kazuar_encrypt.py, chuyện gì xảy ra?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="opt-err" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>Builder crash với ImportError</span>
+            </button>
+            <button class="quiz-option" data-value="opt-raw" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>Builder vẫn chạy, xuất payload.raw (không mã hóa) thay vì payload.enc</span>
+            </button>
+            <button class="quiz-option" data-value="opt-skip" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>Builder bỏ qua payload hoàn toàn, chỉ gen C files</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-question-block"
+             data-correct="opt-9"
+             data-explanation-right="1 payload + 2 bypass + 2 deploy + 4 redirect = 9 file. Lệnh: python kazuar_builder.py build -i payload.bin -o output/ --features bypass,deploy,redirect"
+             data-explanation-wrong="Full build với cả 3 features tạo ra 9 file: 1 (payload) + 2 (bypass) + 2 (deploy) + 4 (redirect).">
+          <h3 class="quiz-question">Full build (3 features) tạo ra tổng cộng bao nhiêu file?</h3>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="opt-3" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>3 file (1 per feature)</span>
+            </button>
+            <button class="quiz-option" data-value="opt-8" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>8 file</span>
+            </button>
+            <button class="quiz-option" data-value="opt-9" onclick="selectOption(this)">
+              <div class="quiz-option-radio"></div>
+              <span>9 file (1 payload + 2 + 2 + 4)</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-module5')">Kiểm tra</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module5')">Thử lại</button>
+      </div>
+    </div>
+
+  </div>
+</section>
