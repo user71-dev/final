@@ -58,8 +58,6 @@ def generate_config(enabled_features):
     config_path = os.path.join(SRC_DIR, "config.h")
     with open(config_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
-    print(f"[+] Generated {config_path}")
-    print(f"    Enabled: {', '.join(enabled_features) if enabled_features else '(none)'}")
     return config_path
 
 
@@ -96,16 +94,13 @@ def compile_dll(enabled_features):
         print_manual_compile(enabled_features)
         return False
 
-    c_srcs = [os.path.join(SRC_DIR, f) for f in C_FILES]
-    asm_src = os.path.join(SRC_DIR, ASM_FILE)
     obj_dir = os.path.join(OUT_DIR, "obj")
     os.makedirs(obj_dir, exist_ok=True)
-
-    need_asm = "cfr" in enabled_features
 
     def q(p): return f'"{p}"'
 
     asm_obj = os.path.join(obj_dir, "target.obj")
+    asm_src = os.path.join(SRC_DIR, ASM_FILE)
     need_asm = "cfr" in enabled_features
 
     dll_path = os.path.join(OUT_DIR, DLL_NAME)
@@ -140,34 +135,28 @@ def compile_dll(enabled_features):
 
     full_cmd = " && ".join(parts)
 
-    print(f"\n[*] Compiling {DLL_NAME}...")
-    print(f"    Features: {', '.join(enabled_features)}")
-    print(f"    Output:   {os.path.join(OUT_DIR, DLL_NAME)}")
+    print(f"[*] Compiling {DLL_NAME} ({', '.join(enabled_features)})...")
 
     result = subprocess.run(
         full_cmd, shell=True,
         capture_output=True, text=True, cwd=SCRIPT_DIR
     )
 
-    if result.returncode == 0:
-        if os.path.exists(dll_path):
-            size = os.path.getsize(dll_path)
-            print(f"\n[+] Build successful!")
-            print(f"    {dll_path} ({size:,} bytes)")
-            return True
+    if result.returncode == 0 and os.path.exists(dll_path):
+        size = os.path.getsize(dll_path)
+        print(f"[+] {dll_path} ({size:,} bytes)")
+        return True
 
-    print(f"\n[-] Build failed (exit code {result.returncode})")
-    if result.stdout:
-        print("STDOUT:", result.stdout[-2000:])
-    if result.stderr:
-        print("STDERR:", result.stderr[-2000:])
+    print(f"[-] Build failed (exit code {result.returncode})")
+    if result.stdout: print(result.stdout[-2000:])
+    if result.stderr: print(result.stderr[-2000:])
     return False
 
 
 def print_manual_compile(enabled_features):
     """Print manual compile commands for reference."""
-    print("\n--- Manual compile (run from VS x64 Native Tools Command Prompt) ---")
-    print(f"cd /d {SCRIPT_DIR}")
+    print("Manual compile (VS x64 Native Tools Command Prompt):")
+    print(f"  cd /d {SCRIPT_DIR}")
     if "cfr" in enabled_features:
         print(f'ml64 /nologo /c /Fo"build\\obj\\target.obj" "src\\target.asm"')
     print(f'cl /nologo /O2 /W3 /LD /I"src" /Fo"build\\obj\\\\" /Fe"build\\{DLL_NAME}" ^')
@@ -223,15 +212,13 @@ Examples:
         if args.cfr:        enabled.add("cfr")
 
     if not enabled:
-        print("[!] No features selected. Use --all or select features individually.")
-        print("    Run with --list to see available features.")
         parser.print_usage()
+        print("No features selected. Use --all or --list.")
         sys.exit(1)
 
     generate_config(enabled)
 
     if args.no_compile:
-        print("\n[*] --no-compile specified. Config generated, skipping compilation.")
         print_manual_compile(enabled)
         return
 
