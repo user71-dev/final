@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kazuar v3 — Windows API Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf8f5; --bg-alt: #f3f0eb; --text: #2c2c2c; --muted: #6b6b6b;
+  --accent: #2563eb; --accent-light: #2563eb15; --accent-bg: #eff6ff;
+  --red: #dc2626; --green: #16a34a; --amber: #d97706; --purple: #7c3aed; --teal: #0d9488;
+  --code-bg: #1e1e2e; --code-text: #cdd6f4; --border: #e0ddd8; --card: #fff;
+  --shadow: 0 2px 8px rgba(0,0,0,0.06);
+  --kw: #cba6f7; --str: #a6e3a1; --fn: #89b4fa; --ty: #f9e2af; --cm: #6c7086; --num: #fab387; --mc: #f38ba8;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Be Vietnam Pro', sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+code, pre { font-family: 'JetBrains Mono', monospace; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* === HEADER === */
+header {
+  background: var(--card); border-bottom: 1px solid var(--border);
+  padding: 32px 0 24px; text-align: center; position: sticky; top: 0; z-index: 100;
+}
+header h1 { font-size: 26px; font-weight: 700; color: var(--accent); }
+header p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+/* Search */
+.search-wrap {
+  max-width: 560px; margin: 16px auto 0; position: relative;
+}
+#search {
+  width: 100%; padding: 12px 16px 12px 42px; border: 2px solid var(--border);
+  border-radius: 10px; font-size: 15px; font-family: inherit; background: var(--bg);
+  transition: border-color .2s;
+}
+#search:focus { outline: none; border-color: var(--accent); }
+.search-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); font-size: 18px;
+}
+.search-hint {
+  font-size: 12px; color: var(--muted); margin-top: 6px;
+}
+#result-count { font-weight: 600; color: var(--accent); }
+
+/* Filter chips */
+.chip-bar {
+  display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+  max-width: 800px; margin: 12px auto 0; padding: 0 16px;
+}
+.chip {
+  padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
+  border: 1px solid var(--border); background: var(--card); cursor: pointer;
+  transition: all .15s; user-select: none;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* === MAIN === */
+main { max-width: 920px; margin: 0 auto; padding: 32px 24px 80px; }
+
+/* Pattern cards */
+.pattern-section { margin-bottom: 40px; }
+.pattern-section > h2 {
+  font-size: 20px; font-weight: 700; color: var(--accent);
+  margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--accent);
+}
+.pattern-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 32px; }
+.pattern-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 18px; box-shadow: var(--shadow); cursor: pointer; transition: transform .15s, box-shadow .15s;
+}
+.pattern-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+.pattern-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.pattern-card .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+.pattern-card p { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.pattern-flow {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 11px;
+}
+.pattern-flow code {
+  background: var(--code-bg); color: var(--fn); padding: 2px 6px; border-radius: 4px;
+}
+.pattern-flow .arr { color: var(--muted); }
+
+/* Group sections */
+.group-section { margin-bottom: 48px; }
+.group-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--border);
+}
+.group-icon {
+  width: 36px; height: 36px; border-radius: 8px; display: flex;
+  align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: #fff; flex-shrink: 0;
+}
+.group-header h2 { font-size: 18px; font-weight: 700; }
+.group-header .count { font-size: 13px; color: var(--muted); margin-left: auto; }
+
+/* API cards */
+.api-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px 24px; margin-bottom: 14px; box-shadow: var(--shadow);
+  transition: border-color .15s; scroll-margin-top: 160px;
+}
+.api-card:hover { border-color: var(--accent); }
+.api-card.hidden { display: none; }
+.api-name {
+  font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 600; color: var(--accent);
+}
+.api-meta {
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px;
+  font-size: 12px;
+}
+.api-meta .lib {
+  padding: 2px 8px; border-radius: 4px; font-weight: 600;
+  background: var(--accent-light); color: var(--accent);
+}
+.api-meta .file-used {
+  padding: 2px 8px; border-radius: 4px;
+  background: #f0fdf4; color: var(--green); font-weight: 500;
+}
+.api-sig {
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted);
+  background: var(--bg-alt); padding: 8px 12px; border-radius: 6px;
+  margin-bottom: 12px; overflow-x: auto; white-space: nowrap;
+}
+.api-card h4 {
+  font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--muted); margin: 14px 0 4px;
+}
+.api-card p, .api-card li { font-size: 14px; line-height: 1.8; }
+.api-card ul { padding-left: 18px; }
+.api-card li { margin-bottom: 2px; }
+pre {
+  background: var(--code-bg); color: var(--code-text); padding: 12px 16px;
+  border-radius: 8px; overflow-x: auto; font-size: 12px; line-height: 1.6; margin: 8px 0;
+}
+.kw{color:var(--kw)}.str{color:var(--str)}.fn{color:var(--fn)}.ty{color:var(--ty)}.cm{color:var(--cm)}.num{color:var(--num)}.mc{color:var(--mc)}
+
+.callout {
+  background: var(--accent-bg); border-left: 4px solid var(--accent);
+  padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 13px;
+}
+
+/* No results */
+.no-results { text-align: center; padding: 40px; color: var(--muted); display: none; }
+
+@media (max-width: 640px) {
+  main { padding: 20px 12px 60px; }
+  .api-card { padding: 16px; }
+  .pattern-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Windows API Reference</h1>
+  <p>Toàn bộ API xuất hiện trong Kazuar v3 Loader Simulation &mdash; phân cụm, giải thích chi tiết</p>
+  <div class="search-wrap">
+    <span class="search-icon">&#128269;</span>
+    <input type="text" id="search" placeholder="Tìm API... (vd: CoCreateInstance, HeapAlloc, BCrypt...)" autocomplete="off">
+    <div class="search-hint">Hiển thị <span id="result-count">0</span> API &mdash; gõ tên API, thư viện, hoặc chức năng</div>
+  </div>
+  <div class="chip-bar" id="chips"></div>
+</header>
+
+<main>
+
+<!-- ======================================= -->
+<!-- API SETS - Các bộ API đi chung           -->
+<!-- ======================================= -->
+<div class="pattern-section">
+<h2>&#127919; API Sets &mdash; Các bộ API đi chung với nhau</h2>
+<p style="font-size:14px;color:var(--muted);margin:-8px 0 16px;">Những pattern thường gặp: nhớ theo bộ sẽ dễ hiểu flow hơn.</p>
+
+<div class="pattern-grid">
+
+<div class="pattern-card" onclick="filterByAPIs(['CreateFileW','GetFileSize','HeapAlloc','ReadFile','CloseHandle'])">
+  <div class="tag" style="background:#dcfce7;color:#16a34a;">File I/O</div>
+  <h4>Đọc file vào RAM</h4>
+  <p>Mở file &rarr; lấy size &rarr; cấp phát &rarr; đọc &rarr; đóng. Pattern chuẩn đọc binary file.</p>
+  <div class="pattern-flow">
+    <code>CreateFileW</code><span class="arr">&rarr;</span><code>GetFileSize</code><span class="arr">&rarr;</span><code>HeapAlloc</code><span class="arr">&rarr;</span><code>ReadFile</code><span class="arr">&rarr;</span><code>CloseHandle</code>
+  </div>
+</div>
+
+<div class="pattern-card" onclick="filterByAPIs(['BCryptOpenAlgorithmProvider','BCryptCreateHash','BCryptHashData','BCryptFinishHash','BCryptDestroyHash','BCryptCloseAlgorithmProvider'])">
+  <div class="tag" style="background:#fef3c7;color:#d97706;">Crypto</div>
+  <h4>Tính hash (SHA-256 / MD5)</h4>
+  <p>Mở thuật toán &rarr; tạo hash object &rarr; nạp dữ liệu &rarr; lấy kết quả &rarr; giải phóng.</p>
+  <div class="pattern-flow">
+    <code>BCryptOpen...</code><span class="arr">&rarr;</span><code>CreateHash</code><span class="arr">&rarr;</span><code>HashData</code><span class="arr">&rarr;</span><code>FinishHash</code><span class="arr">&rarr;</span><code>DestroyHash</code><span class="arr">&rarr;</span><code>Close...</code>
+  </div>
+</div>
+
+<div class="pattern-card" onclick="filterByAPIs(['BCryptOpenAlgorithmProvider','BCryptSetProperty','BCryptGenerateSymmetricKey','BCryptDecrypt','BCryptDestroyKey','BCryptCloseAlgorithmProvider'])">
+  <div class="tag" style="background:#fef3c7;color:#d97706;">Crypto</div>
+  <h4>Giải mã AES-256-CBC</h4>
+  <p>Mở AES &rarr; set CBC mode &rarr; tạo key &rarr; decrypt &rarr; hủy key &rarr; đóng.</p>
+  <div class="pattern-flow">
+    <code>BCryptOpen...</code><span class="arr">&rarr;</span><code>SetProperty</code><span class="arr">&rarr;</span><code>GenSymKey</code><span class="arr">&rarr;</span><code>Decrypt</code><span class="arr">&rarr;</span><code>DestroyKey</code><span class="arr">&rarr;</span><code>Close...</code>
+  </div>
+</div>
+
+<div class="pattern-card" onclick="filterByAPIs(['CreateToolhelp32Snapshot','Thread32First','Thread32Next','OpenThread','SuspendThread','ResumeThread','CloseHandle'])">
+  <div class="tag" style="background:#fce7f3;color:#db2777;">Thread</div>
+  <h4>Duyệt &amp; suspend thread</h4>
+  <p>Chụp snapshot &rarr; duyệt thread &rarr; mở &rarr; suspend &rarr; đóng handle. Reverse: Resume.</p>
+  <div class="pattern-flow">
+    <code>Snapshot</code><span class="arr">&rarr;</span><code>Thread32First</code><span class="arr">&rarr;</span><code>Thread32Next</code><span class="arr">&rarr;</span><code>OpenThread</code><span class="arr">&rarr;</span><code>Suspend/Resume</code>
+  </div>
+</div>
+
+<div class="pattern-card" onclick="filterByAPIs(['AddVectoredExceptionHandler','GetThreadContext','GetProcAddress','NtContinue'])">
+  <div class="tag" style="background:#ede9fe;color:#7c3aed;">Evasion</div>
+  <h4>Hardware Breakpoint Bypass</h4>
+  <p>Đăng ký VEH &rarr; lấy context &rarr; set Dr0/Dr1 (địa chỉ hàm) &rarr; NtContinue áp dụng.</p>
+  <div class="pattern-flow">
+    <code>AddVEH</code><span class="arr">&rarr;</span><code>GetThreadContext</code><span class="arr">&rarr;</span><code>GetProcAddress</code><span class="arr">&rarr;</span><code>NtContinue</code>
+  </div>
+</div>
+
+<div class="pattern-card" onclick="filterByAPIs(['RtlCaptureContext','SymInitialize','StackWalk64','SymFromAddr','SymCleanup'])">
+  <div class="tag" style="background:#e0f2fe;color:#0284c7;">Debug</div>
+  <h4>Stack Walking</h4>
+  <p>Chụp context &rarr; init symbol engine &rarr; duyệt stack frame &rarr; lấy tên hàm &rarr; cleanup.</p>
+  <div class="pattern-flow">
+    <code>RtlCapture</code><span class="arr">&rarr;</span><code>SymInit</code><span class="arr">&rarr;</span><code>StackWalk64</code><span class="arr">&rarr;</span><code>SymFromAddr</code><span class="arr">&rarr;</span><code>SymCleanup</code>
+  </div>
+</div>
+
+<div class="pattern-card" onclick="filterByAPIs(['VirtualProtect','memcpy_s'])">
+  <div class="tag" style="background:#fce7f3;color:#db2777;">Hook</div>
+  <h4>Ghi đè mã máy (Hooking)</h4>
+  <p>Bỏ bảo vệ bộ nhớ &rarr; ghi bytes mới &rarr; khôi phục bảo vệ.</p>
+  <div class="pattern-flow">
+    <code>VirtualProtect(RWX)</code><span class="arr">&rarr;</span><code>memcpy_s</code><span class="arr">&rarr;</span><code>VirtualProtect(restore)</code>
+  </div>
+</div>
+
+<div class="pattern-card" onclick="filterByAPIs(['CoCreateInstance','CoSetProxyBlanket','SysAllocString','SysFreeString'])">
+  <div class="tag" style="background:#f0fdf4;color:#16a34a;">COM</div>
+  <h4>Kết nối WMI</h4>
+  <p>Tạo WbemLocator &rarr; ConnectServer &rarr; set proxy blanket (impersonation).</p>
+  <div class="pattern-flow">
+    <code>CoCreateInstance</code><span class="arr">&rarr;</span><code>ConnectServer</code><span class="arr">&rarr;</span><code>CoSetProxyBlanket</code>
+  </div>
+</div>
+
+<div class="pattern-card" onclick="filterByAPIs(['CLSIDFromString','CoCreateInstance','SysAllocString','SysFreeString','VariantInit','VariantClear'])">
+  <div class="tag" style="background:#f0fdf4;color:#16a34a;">COM</div>
+  <h4>Tạo &amp; dùng COM Object</h4>
+  <p>Parse CLSID &rarr; tạo instance &rarr; chuẩn bị VARIANT/BSTR cho tham số &rarr; gọi method &rarr; cleanup.</p>
+  <div class="pattern-flow">
+    <code>CLSIDFromString</code><span class="arr">&rarr;</span><code>CoCreateInstance</code><span class="arr">&rarr;</span><code>Invoke</code><span class="arr">&rarr;</span><code>Release</code>
+  </div>
+</div>
+
+</div>
+</div>
+
+<!-- ======================================= -->
+<!-- API GROUPS                               -->
+<!-- ======================================= -->
+<div id="api-groups">
+
+<!-- ==================== GROUP: File I/O ==================== -->
+<div class="group-section" data-group="file">
+<div class="group-header">
+  <div class="group-icon" style="background:var(--green);">F</div>
+  <h2>File I/O</h2>
+  <span class="count"></span>
+</div>
+
+<div class="api-card" data-name="CreateFileW" data-lib="kernel32" data-group="file" data-keywords="mở file open handle đọc ghi">
+  <div class="api-name">CreateFileW</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">decrypt_payload.c</span></div>
+  <div class="api-sig">HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwAccess, DWORD dwShareMode, ...)</div>
+  <h4>Chức năng</h4>
+  <p>Mở hoặc tạo file/device, trả về <strong>HANDLE</strong> (con trỏ trừu tượng đại diện cho tài nguyên).</p>
+  <h4>Vai trò trong project</h4>
+  <p>Mở file <code>encrypted_payload.bin</code> ở chế độ chỉ đọc (<code>GENERIC_READ</code>) để nạp dữ liệu mã hóa vào RAM.</p>
+  <h4>Giải thích tham số chính</h4>
+  <ul>
+    <li><code>GENERIC_READ</code> &mdash; chỉ đọc, không ghi</li>
+    <li><code>FILE_SHARE_READ</code> &mdash; cho phép process khác cũng đọc file này đồng thời</li>
+    <li><code>OPEN_EXISTING</code> &mdash; chỉ mở file đã tồn tại, không tạo mới</li>
+  </ul>
+  <h4>Trả về</h4>
+  <p><code>HANDLE</code> hợp lệ nếu thành công, <code>INVALID_HANDLE_VALUE</code> nếu thất bại. Luôn phải <code>CloseHandle()</code> khi xong.</p>
+</div>
+
+<div class="api-card" data-name="GetFileSize" data-lib="kernel32" data-group="file" data-keywords="kích thước file size">
+  <div class="api-name">GetFileSize</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">decrypt_payload.c</span></div>
+  <div class="api-sig">DWORD GetFileSize(HANDLE hFile, LPDWORD lpFileSizeHigh)</div>
+  <h4>Chức năng</h4>
+  <p>Lấy kích thước file (tính bằng bytes). Cần biết size để cấp phát buffer đúng kích thước trước khi đọc.</p>
+  <h4>Vai trò</h4>
+  <p>Xác định bao nhiêu bytes cần <code>HeapAlloc</code> để chứa toàn bộ file mã hóa.</p>
+</div>
+
+<div class="api-card" data-name="ReadFile" data-lib="kernel32" data-group="file" data-keywords="đọc file read buffer">
+  <div class="api-name">ReadFile</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">decrypt_payload.c</span></div>
+  <div class="api-sig">BOOL ReadFile(HANDLE hFile, LPVOID lpBuffer, DWORD nBytesToRead, LPDWORD lpBytesRead, ...)</div>
+  <h4>Chức năng</h4>
+  <p>Đọc dữ liệu từ file (đã mở bằng <code>CreateFileW</code>) vào buffer trong RAM.</p>
+  <h4>Vai trò</h4>
+  <p>Đọc toàn bộ <code>encrypted_payload.bin</code> vào buffer <code>pEncrypted</code>. Sau đó file được đóng ngay, dữ liệu chỉ nằm trong RAM.</p>
+</div>
+
+<div class="api-card" data-name="CloseHandle" data-lib="kernel32" data-group="file" data-keywords="đóng handle giải phóng release">
+  <div class="api-name">CloseHandle</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">decrypt_payload.c, thread_suspend.c</span></div>
+  <div class="api-sig">BOOL CloseHandle(HANDLE hObject)</div>
+  <h4>Chức năng</h4>
+  <p>Đóng kernel object handle (file, thread, process, snapshot...). Giải phóng tài nguyên hệ thống.</p>
+  <h4>Quy tắc</h4>
+  <p>Mọi HANDLE từ <code>CreateFile</code>, <code>OpenThread</code>, <code>CreateToolhelp32Snapshot</code>... đều <strong>phải</strong> được <code>CloseHandle</code> khi không dùng nữa. Quên &rarr; memory/handle leak.</p>
+</div>
+
+<div class="api-card" data-name="GetModuleFileNameW" data-lib="kernel32" data-group="file" data-keywords="đường dẫn exe dll path module">
+  <div class="api-name">GetModuleFileNameW</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">dllmain.c</span></div>
+  <div class="api-sig">DWORD GetModuleFileNameW(HMODULE hModule, LPWSTR lpFilename, DWORD nSize)</div>
+  <h4>Chức năng</h4>
+  <p>Lấy đường dẫn đầy đủ của module (EXE hoặc DLL). Truyền <code>NULL</code> = lấy path của EXE chính.</p>
+  <h4>Vai trò</h4>
+  <p>Lấy thư mục chứa <code>hpbprndi.exe</code>, rồi ghép thêm <code>encrypted_payload.bin</code> để biết file mã hóa nằm ở đâu. Payload luôn nằm cùng thư mục với EXE host.</p>
+</div>
+</div>
+
+<!-- ==================== GROUP: Memory ==================== -->
+<div class="group-section" data-group="memory">
+<div class="group-header">
+  <div class="group-icon" style="background:var(--amber);">M</div>
+  <h2>Quản lý bộ nhớ</h2>
+  <span class="count"></span>
+</div>
+
+<div class="api-card" data-name="HeapAlloc" data-lib="kernel32" data-group="memory" data-keywords="cấp phát bộ nhớ allocate malloc ram">
+  <div class="api-name">HeapAlloc</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">decrypt_payload.c</span></div>
+  <div class="api-sig">LPVOID HeapAlloc(HANDLE hHeap, DWORD dwFlags, SIZE_T dwBytes)</div>
+  <h4>Chức năng</h4>
+  <p>Cấp phát vùng nhớ trên heap của process. Tương đương <code>malloc()</code> nhưng là Windows API native.</p>
+  <h4>Vai trò</h4>
+  <p>Cấp phát buffer cho: (1) dữ liệu file mã hóa, (2) dữ liệu đã giải mã. Dùng <code>GetProcessHeap()</code> để lấy heap mặc định.</p>
+  <h4>So với malloc</h4>
+  <p><code>malloc</code> (C runtime) bọc lại <code>HeapAlloc</code>. Dùng <code>HeapAlloc</code> trực tiếp khi muốn kiểm soát heap cụ thể hoặc tránh phụ thuộc CRT.</p>
+</div>
+
+<div class="api-card" data-name="HeapFree" data-lib="kernel32" data-group="memory" data-keywords="giải phóng bộ nhớ free release">
+  <div class="api-name">HeapFree</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">decrypt_payload.c</span></div>
+  <div class="api-sig">BOOL HeapFree(HANDLE hHeap, DWORD dwFlags, LPVOID lpMem)</div>
+  <h4>Chức năng</h4>
+  <p>Giải phóng vùng nhớ đã cấp bởi <code>HeapAlloc</code>. Phải dùng cùng heap handle.</p>
+</div>
+
+<div class="api-card" data-name="GetProcessHeap" data-lib="kernel32" data-group="memory" data-keywords="heap mặc định default process">
+  <div class="api-name">GetProcessHeap</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">decrypt_payload.c</span></div>
+  <div class="api-sig">HANDLE GetProcessHeap(void)</div>
+  <h4>Chức năng</h4>
+  <p>Trả về handle của heap mặc định của process. Mỗi process có ít nhất 1 heap. Dùng handle này với <code>HeapAlloc</code>/<code>HeapFree</code>.</p>
+</div>
+
+<div class="api-card" data-name="VirtualProtect" data-lib="kernel32" data-group="memory" data-keywords="bảo vệ bộ nhớ protection rwx execute hook">
+  <div class="api-name">VirtualProtect</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">control_flow.c</span></div>
+  <div class="api-sig">BOOL VirtualProtect(LPVOID lpAddress, SIZE_T dwSize, DWORD flNewProtect, PDWORD lpflOldProtect)</div>
+  <h4>Chức năng</h4>
+  <p>Thay đổi quyền bảo vệ của vùng bộ nhớ (read, write, execute). <strong>API quan trọng nhất cho hooking.</strong></p>
+  <h4>Vai trò</h4>
+  <p>Trước khi ghi shellcode vào return address (đang ở vùng code &mdash; chỉ read+execute), cần chuyển thành <code>PAGE_EXECUTE_READWRITE</code> (cho phép ghi). Sau khi ghi xong, khôi phục quyền gốc.</p>
+  <h4>Giá trị protection</h4>
+  <ul>
+    <li><code>PAGE_EXECUTE_READWRITE</code> (<code>0x40</code>) &mdash; đọc + ghi + chạy code (cần cho hooking)</li>
+    <li><code>PAGE_EXECUTE_READ</code> (<code>0x20</code>) &mdash; đọc + chạy, không ghi (bình thường của code)</li>
+    <li><code>PAGE_READWRITE</code> (<code>0x04</code>) &mdash; đọc + ghi, không chạy (bình thường của data)</li>
+  </ul>
+  <div class="callout">
+    <strong>Pattern hook:</strong> <code>VirtualProtect(addr, size, RWX, &old)</code> &rarr; ghi shellcode &rarr; <code>VirtualProtect(addr, size, old, &dummy)</code>. EDR thường giám sát việc set PAGE_EXECUTE_READWRITE vì đây là dấu hiệu hooking/injection.
+  </div>
+</div>
+
+<div class="api-card" data-name="malloc" data-lib="CRT" data-group="memory" data-keywords="cấp phát bộ nhớ c runtime allocate">
+  <div class="api-name">malloc / free</div>
+  <div class="api-meta"><span class="lib">C Runtime (CRT)</span><span class="file-used">control_flow.c</span></div>
+  <div class="api-sig">void* malloc(size_t size); void free(void* ptr);</div>
+  <h4>Chức năng</h4>
+  <p>Cấp phát / giải phóng bộ nhớ (C standard). Dùng trong <code>control_flow.c</code> cho <code>SaveOriginalBytes</code> và <code>UnhookAtAddress</code>.</p>
+</div>
+
+<div class="api-card" data-name="memcpy_s" data-lib="CRT" data-group="memory" data-keywords="copy sao chép bộ nhớ safe">
+  <div class="api-name">memcpy_s</div>
+  <div class="api-meta"><span class="lib">C Runtime (CRT)</span><span class="file-used">control_flow.c</span></div>
+  <div class="api-sig">errno_t memcpy_s(void* dest, size_t destSize, const void* src, size_t count)</div>
+  <h4>Chức năng</h4>
+  <p>Sao chép <code>count</code> bytes từ <code>src</code> sang <code>dest</code>. Phiên bản an toàn của <code>memcpy</code> &mdash; kiểm tra buffer overflow.</p>
+  <h4>Vai trò</h4>
+  <p>Copy bytes gốc từ return address (sao lưu) và copy shellcode vào return address (hook).</p>
+</div>
+</div>
+
+<!-- ==================== GROUP: Process & Thread ==================== -->
+<div class="group-section" data-group="thread">
+<div class="group-header">
+  <div class="group-icon" style="background:#db2777;">T</div>
+  <h2>Process &amp; Thread</h2>
+  <span class="count"></span>
+</div>
+
+<div class="api-card" data-name="GetCurrentProcessId" data-lib="kernel32" data-group="thread" data-keywords="PID process id hiện tại">
+  <div class="api-name">GetCurrentProcessId / GetCurrentThreadId</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">thread_suspend.c</span></div>
+  <div class="api-sig">DWORD GetCurrentProcessId(void); DWORD GetCurrentThreadId(void);</div>
+  <h4>Chức năng</h4>
+  <p>Lấy ID số của process / thread hiện tại. PID dùng để lọc thread (chỉ tìm thread của mình), TID để loại trừ thread hiện tại khỏi suspend.</p>
+</div>
+
+<div class="api-card" data-name="CreateToolhelp32Snapshot" data-lib="kernel32" data-group="thread" data-keywords="snapshot danh sách thread process enumerate">
+  <div class="api-name">CreateToolhelp32Snapshot</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">thread_suspend.c</span></div>
+  <div class="api-sig">HANDLE CreateToolhelp32Snapshot(DWORD dwFlags, DWORD th32ProcessID)</div>
+  <h4>Chức năng</h4>
+  <p>"Chụp ảnh" trạng thái hệ thống tại thời điểm gọi: danh sách tất cả thread, process, module, hoặc heap. Flag <code>TH32CS_SNAPTHREAD</code> = chụp thread.</p>
+  <h4>Vai trò</h4>
+  <p>Lấy danh sách toàn bộ thread trên hệ thống. Sau đó duyệt bằng <code>Thread32First</code>/<code>Thread32Next</code> để tìm thread thuộc process hiện tại.</p>
+  <div class="callout">
+    <strong>Lưu ý:</strong> Snapshot là ảnh tĩnh &mdash; nó không tự cập nhật. Thread tạo sau khi chụp sẽ không có trong danh sách.
+  </div>
+</div>
+
+<div class="api-card" data-name="Thread32First" data-lib="kernel32" data-group="thread" data-keywords="duyệt thread enumerate first next loop">
+  <div class="api-name">Thread32First / Thread32Next</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">thread_suspend.c</span></div>
+  <div class="api-sig">BOOL Thread32First(HANDLE hSnapshot, LPTHREADENTRY32 lpte);<br>BOOL Thread32Next(HANDLE hSnapshot, LPTHREADENTRY32 lpte);</div>
+  <h4>Chức năng</h4>
+  <p>Duyệt danh sách thread từ snapshot. <code>First</code> lấy thread đầu tiên, <code>Next</code> lấy tiếp theo. Kết hợp <code>do...while</code> để duyệt hết.</p>
+  <h4>THREADENTRY32</h4>
+  <ul>
+    <li><code>th32OwnerProcessID</code> &mdash; PID của process sở hữu thread</li>
+    <li><code>th32ThreadID</code> &mdash; TID của thread</li>
+  </ul>
+</div>
+
+<div class="api-card" data-name="OpenThread" data-lib="kernel32" data-group="thread" data-keywords="mở thread handle access">
+  <div class="api-name">OpenThread</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">thread_suspend.c</span></div>
+  <div class="api-sig">HANDLE OpenThread(DWORD dwDesiredAccess, BOOL bInheritHandle, DWORD dwThreadId)</div>
+  <h4>Chức năng</h4>
+  <p>Mở handle đến thread bằng TID. Cần chỉ định quyền: <code>THREAD_SUSPEND_RESUME</code> = quyền suspend/resume thread đó.</p>
+</div>
+
+<div class="api-card" data-name="SuspendThread" data-lib="kernel32" data-group="thread" data-keywords="đóng băng suspend pause dừng">
+  <div class="api-name">SuspendThread / ResumeThread</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">thread_suspend.c</span></div>
+  <div class="api-sig">DWORD SuspendThread(HANDLE hThread); DWORD ResumeThread(HANDLE hThread);</div>
+  <h4>Chức năng</h4>
+  <p><strong>Suspend:</strong> Đóng băng thread &mdash; thread ngừng chạy cho đến khi được resume. Trả về suspend count trước đó.</p>
+  <p><strong>Resume:</strong> Giảm suspend count đi 1. Thread chạy lại khi count = 0.</p>
+  <h4>Tại sao cần?</h4>
+  <p>Khi hook return address hay cài hardware breakpoint, nếu thread khác đang chạy song song, nó có thể gặp crash hoặc race condition. Suspend trước &rarr; hooking an toàn &rarr; resume sau.</p>
+</div>
+
+<div class="api-card" data-name="GetCurrentProcess" data-lib="kernel32" data-group="thread" data-keywords="process handle pseudo hiện tại">
+  <div class="api-name">GetCurrentProcess / GetCurrentThread</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">control_flow.c, evasion_etw_amsi.c</span></div>
+  <div class="api-sig">HANDLE GetCurrentProcess(void); HANDLE GetCurrentThread(void);</div>
+  <h4>Chức năng</h4>
+  <p>Trả về <strong>pseudo-handle</strong> (giá trị <code>-1</code>) đại diện cho process/thread hiện tại. Không cần <code>CloseHandle</code>.</p>
+  <h4>Vai trò</h4>
+  <p>Dùng làm tham số cho <code>StackWalk64</code> (cần process + thread handle) và <code>GetThreadContext</code> (cần thread handle).</p>
+</div>
+</div>
+
+<!-- ==================== GROUP: Module & Symbol ==================== -->
+<div class="group-section" data-group="module">
+<div class="group-header">
+  <div class="group-icon" style="background:#0284c7;">S</div>
+  <h2>Module &amp; Symbol (Debug)</h2>
+  <span class="count"></span>
+</div>
+
+<div class="api-card" data-name="GetModuleHandleA" data-lib="kernel32" data-group="module" data-keywords="module dll handle loaded nạp">
+  <div class="api-name">GetModuleHandleA</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">evasion_etw_amsi.c</span></div>
+  <div class="api-sig">HMODULE GetModuleHandleA(LPCSTR lpModuleName)</div>
+  <h4>Chức năng</h4>
+  <p>Lấy base address (handle) của DLL <strong>đã được load</strong> trong process. Không load DLL mới &mdash; chỉ tìm DLL đang có.</p>
+  <h4>Vai trò</h4>
+  <p>Lấy handle của <code>ntdll.dll</code> (DLL luôn có sẵn trong mọi process Windows) để sau đó dùng <code>GetProcAddress</code> tìm hàm <code>NtTraceControl</code>.</p>
+  <h4>So với LoadLibraryA</h4>
+  <p><code>GetModuleHandle</code> = tìm DLL đã load. <code>LoadLibrary</code> = load DLL mới (nếu chưa có) rồi trả handle.</p>
+</div>
+
+<div class="api-card" data-name="LoadLibraryA" data-lib="kernel32" data-group="module" data-keywords="load nạp dll thư viện library">
+  <div class="api-name">LoadLibraryA</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">evasion_etw_amsi.c, control_flow.c</span></div>
+  <div class="api-sig">HMODULE LoadLibraryA(LPCSTR lpLibFileName)</div>
+  <h4>Chức năng</h4>
+  <p>Load DLL vào bộ nhớ process và trả về base address. Nếu DLL đã load, tăng reference count và trả handle hiện có.</p>
+  <h4>Vai trò kép</h4>
+  <ul>
+    <li><strong>Trực tiếp:</strong> Load <code>amsi.dll</code> (bypass AMSI) và <code>dbghelp.dll</code> (stack walking).</li>
+    <li><strong>Gián tiếp:</strong> <code>hpbprndi.exe</code> gọi <code>LoadLibrary("hpbprndiLOC.dll")</code> &rarr; return address của lệnh gọi này chính là target của CFR hook.</li>
+  </ul>
+</div>
+
+<div class="api-card" data-name="GetProcAddress" data-lib="kernel32" data-group="module" data-keywords="địa chỉ hàm function address export">
+  <div class="api-name">GetProcAddress</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">evasion_etw_amsi.c, control_flow.c</span></div>
+  <div class="api-sig">FARPROC GetProcAddress(HMODULE hModule, LPCSTR lpProcName)</div>
+  <h4>Chức năng</h4>
+  <p>Lấy địa chỉ bộ nhớ của hàm exported trong DLL. Truyền tên hàm (string) &rarr; nhận con trỏ hàm.</p>
+  <h4>Vai trò</h4>
+  <ul>
+    <li>Tìm <code>NtTraceControl</code> trong ntdll &rarr; đặt hardware breakpoint lên địa chỉ này.</li>
+    <li>Tìm <code>AmsiScanBuffer</code> trong amsi.dll &rarr; đặt hardware breakpoint.</li>
+    <li>Tìm <code>NtContinue</code> trong ntdll &rarr; gọi để áp dụng debug registers.</li>
+    <li>Tìm <code>SymFunctionTableAccess64</code> + <code>SymGetModuleBase64</code> trong dbghelp.dll.</li>
+  </ul>
+  <div class="callout">
+    <strong>Dynamic resolution:</strong> Thay vì import hàm trực tiếp (nằm trong Import Address Table &mdash; EDR dễ thấy), malware dùng <code>GetProcAddress</code> tại runtime để tìm hàm. Import table chỉ thấy <code>GetProcAddress</code>, không thấy <code>NtTraceControl</code>.
+  </div>
+</div>
+
+<div class="api-card" data-name="SymInitialize" data-lib="dbghelp" data-group="module" data-keywords="symbol debug khởi tạo">
+  <div class="api-name">SymInitialize / SymCleanup</div>
+  <div class="api-meta"><span class="lib">dbghelp.dll</span><span class="file-used">control_flow.c</span></div>
+  <div class="api-sig">BOOL SymInitialize(HANDLE hProcess, PCSTR UserSearchPath, BOOL fInvadeProcess);<br>BOOL SymCleanup(HANDLE hProcess);</div>
+  <h4>Chức năng</h4>
+  <p>Khởi tạo / dọn dẹp symbol engine. <code>fInvadeProcess = TRUE</code> = tự enumerate tất cả module đã load và load symbol cho chúng.</p>
+  <h4>Vai trò</h4>
+  <p>Cần symbol engine để <code>SymFromAddr</code> có thể dịch địa chỉ thành tên hàm (ví dụ <code>0x7FF812345678</code> &rarr; <code>"LoadLibraryW"</code>).</p>
+</div>
+
+<div class="api-card" data-name="StackWalk64" data-lib="dbghelp" data-group="module" data-keywords="stack walking duyệt call stack frame">
+  <div class="api-name">StackWalk64</div>
+  <div class="api-meta"><span class="lib">dbghelp.dll</span><span class="file-used">control_flow.c</span></div>
+  <div class="api-sig">BOOL StackWalk64(DWORD MachineType, HANDLE hProcess, HANDLE hThread, LPSTACKFRAME64 StackFrame, PVOID ContextRecord, ...)</div>
+  <h4>Chức năng</h4>
+  <p>Duyệt call stack từng frame một. Mỗi lần gọi, nó di chuyển đến frame tiếp theo (hàm caller).</p>
+  <h4>Vai trò</h4>
+  <p>Đi ngược call stack: DllMain &larr; LoadLibrary &larr; hpbprndi.exe. Khi gặp frame <code>LoadLibrary</code>, lấy <code>AddrReturn.Offset</code> &mdash; đây là địa chỉ return mà LoadLibrary sẽ nhảy về, chính là target để hook.</p>
+  <h4>STACKFRAME64</h4>
+  <ul>
+    <li><code>AddrPC.Offset</code> &mdash; địa chỉ instruction hiện tại trong frame</li>
+    <li><code>AddrReturn.Offset</code> &mdash; địa chỉ return (nơi hàm sẽ trả về)</li>
+  </ul>
+</div>
+
+<div class="api-card" data-name="SymFromAddr" data-lib="dbghelp" data-group="module" data-keywords="symbol tên hàm address name resolve">
+  <div class="api-name">SymFromAddr</div>
+  <div class="api-meta"><span class="lib">dbghelp.dll</span><span class="file-used">control_flow.c</span></div>
+  <div class="api-sig">BOOL SymFromAddr(HANDLE hProcess, DWORD64 Address, PDWORD64 Displacement, PSYMBOL_INFO Symbol)</div>
+  <h4>Chức năng</h4>
+  <p>Dịch địa chỉ bộ nhớ thành thông tin symbol (tên hàm). Trả kết quả vào struct <code>SYMBOL_INFO</code>.</p>
+  <h4>Vai trò</h4>
+  <p>Với mỗi stack frame, kiểm tra tên hàm có phải <code>LoadLibraryA/W/ExA/ExW</code> không. Nếu match &rarr; đây là frame cần hook.</p>
+</div>
+
+<div class="api-card" data-name="RtlCaptureContext" data-lib="kernel32" data-group="module" data-keywords="context thanh ghi register capture">
+  <div class="api-name">RtlCaptureContext</div>
+  <div class="api-meta"><span class="lib">kernel32.dll (ntdll.dll)</span><span class="file-used">control_flow.c</span></div>
+  <div class="api-sig">void RtlCaptureContext(PCONTEXT ContextRecord)</div>
+  <h4>Chức năng</h4>
+  <p>Chụp toàn bộ trạng thái CPU (tất cả thanh ghi: RIP, RSP, RBP, R8-R15, flags...) tại thời điểm gọi.</p>
+  <h4>Vai trò</h4>
+  <p>Cung cấp điểm bắt đầu cho <code>StackWalk64</code>. Stack walker cần biết RIP (đang ở đâu) và RSP (stack pointer) để bắt đầu duyệt.</p>
+</div>
+</div>
+
+<!-- ==================== GROUP: Exception & Debug ==================== -->
+<div class="group-section" data-group="exception">
+<div class="group-header">
+  <div class="group-icon" style="background:var(--purple);">E</div>
+  <h2>Exception &amp; Debug Registers</h2>
+  <span class="count"></span>
+</div>
+
+<div class="api-card" data-name="AddVectoredExceptionHandler" data-lib="kernel32" data-group="exception" data-keywords="VEH exception handler đăng ký vector">
+  <div class="api-name">AddVectoredExceptionHandler</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">evasion_etw_amsi.c</span></div>
+  <div class="api-sig">PVOID AddVectoredExceptionHandler(ULONG First, PVECTORED_EXCEPTION_HANDLER Handler)</div>
+  <h4>Chức năng</h4>
+  <p>Đăng ký hàm xử lý exception kiểu VEH (Vectored Exception Handler). VEH được gọi <strong>trước</strong> mọi SEH handler khi exception xảy ra.</p>
+  <h4>Tham số</h4>
+  <ul>
+    <li><code>First = 1</code> &mdash; đăng ký ở đầu danh sách (ưu tiên cao nhất)</li>
+    <li><code>Handler</code> &mdash; con trỏ đến hàm <code>VehHandler</code></li>
+  </ul>
+  <h4>Vai trò</h4>
+  <p>Khi hardware breakpoint kích hoạt (CPU gặp instruction tại Dr0/Dr1), exception <code>SINGLE_STEP</code> xảy ra. VEH handler bắt exception này và thay đổi context (RIP, RSP, RAX) để "bỏ qua" hàm bị break.</p>
+  <div class="callout">
+    <strong>VEH vs SEH:</strong> SEH (Structured Exception Handling) gắn với từng frame/function. VEH là global &mdash; bắt MỌI exception trong process, bất kể xảy ra ở đâu. Thích hợp cho hardware breakpoint vì breakpoint có thể xảy ra ở bất kỳ hàm nào.
+  </div>
+</div>
+
+<div class="api-card" data-name="GetThreadContext" data-lib="kernel32" data-group="exception" data-keywords="context thanh ghi debug register Dr0 Dr7">
+  <div class="api-name">GetThreadContext</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">evasion_etw_amsi.c</span></div>
+  <div class="api-sig">BOOL GetThreadContext(HANDLE hThread, LPCONTEXT lpContext)</div>
+  <h4>Chức năng</h4>
+  <p>Đọc context (trạng thái thanh ghi) của thread. Set <code>ContextFlags = CONTEXT_DEBUG_REGISTERS</code> để chỉ đọc Dr0-Dr7.</p>
+  <h4>Vai trò</h4>
+  <p>Đọc giá trị hiện tại của debug registers, sau đó modify Dr0/Dr1/Dr7 và áp dụng bằng <code>NtContinue</code>.</p>
+  <h4>Debug Registers</h4>
+  <table>
+    <tr><th>Register</th><th>Chức năng</th></tr>
+    <tr><td>Dr0</td><td>Địa chỉ hardware breakpoint 0</td></tr>
+    <tr><td>Dr1</td><td>Địa chỉ hardware breakpoint 1</td></tr>
+    <tr><td>Dr2, Dr3</td><td>Hardware breakpoint 2, 3 (không dùng ở đây)</td></tr>
+    <tr><td>Dr7</td><td>Control register &mdash; bật/tắt từng breakpoint</td></tr>
+  </table>
+</div>
+
+<div class="api-card" data-name="NtContinue" data-lib="ntdll" data-group="exception" data-keywords="context apply set áp dụng thanh ghi undocumented">
+  <div class="api-name">NtContinue</div>
+  <div class="api-meta"><span class="lib">ntdll.dll (undocumented)</span><span class="file-used">evasion_etw_amsi.c</span></div>
+  <div class="api-sig">NTSTATUS NtContinue(PCONTEXT ThreadContext, BOOLEAN RaiseAlert)</div>
+  <h4>Chức năng</h4>
+  <p>Áp dụng CONTEXT mới cho thread hiện tại và tiếp tục thực thi. <strong>API undocumented</strong> (không có trong tài liệu chính thức Microsoft).</p>
+  <h4>Tại sao dùng thay SetThreadContext?</h4>
+  <p><code>SetThreadContext</code> yêu cầu thread bị <strong>suspend</strong> trước. Nhưng thread hiện tại đang chạy &mdash; không thể tự suspend mình. <code>NtContinue</code> không cần suspend: nó thay thế context và tiếp tục thực thi trên cùng thread.</p>
+  <h4>Vai trò</h4>
+  <p>Sau khi modify Dr0/Dr1/Dr7 trong struct CONTEXT, <code>NtContinue(&ctx, FALSE)</code> áp dụng các debug registers mới &rarr; hardware breakpoint bắt đầu hoạt động.</p>
+  <div class="callout">
+    <strong>Undocumented API:</strong> Microsoft không chính thức hỗ trợ NtContinue. Nó thuộc "native API" của ntdll &mdash; lớp dưới cùng mà kernel32 gọi đến. Malware thường dùng native API vì EDR có thể không hook ở tầng này.
+  </div>
+</div>
+
+<div class="api-card" data-name="OutputDebugStringA" data-lib="kernel32" data-group="exception" data-keywords="debug log ghi output message">
+  <div class="api-name">OutputDebugStringA</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">logger.c</span></div>
+  <div class="api-sig">void OutputDebugStringA(LPCSTR lpOutputString)</div>
+  <h4>Chức năng</h4>
+  <p>Gửi string đến debug output (kernel debug buffer). Xem bằng DebugView (Sysinternals) hoặc debugger (WinDbg, x64dbg).</p>
+  <h4>Đặc điểm</h4>
+  <p>Nếu không có debugger/DebugView lắng nghe &rarr; message biến mất, không để lại file log trên disk. An toàn cho simulation.</p>
+</div>
+
+<div class="api-card" data-name="GetLastError" data-lib="kernel32" data-group="exception" data-keywords="lỗi error code mã lỗi">
+  <div class="api-name">GetLastError</div>
+  <div class="api-meta"><span class="lib">kernel32.dll</span><span class="file-used">logger.c</span></div>
+  <div class="api-sig">DWORD GetLastError(void)</div>
+  <h4>Chức năng</h4>
+  <p>Lấy mã lỗi của API Windows gọi gần nhất bị thất bại. Mỗi thread có error code riêng (thread-local).</p>
+</div>
+</div>
+
+<!-- ==================== GROUP: CNG Crypto ==================== -->
+<div class="group-section" data-group="crypto">
+<div class="group-header">
+  <div class="group-icon" style="background:var(--amber);">K</div>
+  <h2>Cryptography (CNG / bcrypt)</h2>
+  <span class="count"></span>
+</div>
+
+<div class="api-card" data-name="BCryptOpenAlgorithmProvider" data-lib="bcrypt" data-group="crypto" data-keywords="mở thuật toán algorithm sha256 md5 aes provider">
+  <div class="api-name">BCryptOpenAlgorithmProvider</div>
+  <div class="api-meta"><span class="lib">bcrypt.dll (CNG)</span><span class="file-used">decrypt_payload.c</span></div>
+  <div class="api-sig">NTSTATUS BCryptOpenAlgorithmProvider(BCRYPT_ALG_HANDLE* phAlgorithm, LPCWSTR pszAlgId, ...)</div>
+  <h4>Chức năng</h4>
+  <p>Mở handle đến thuật toán crypto. Bước đầu tiên của mọi thao tác CNG.</p>
+  <h4>Thuật toán dùng trong project</h4>
+  <table>
+    <tr><th>Algorithm ID</th><th>Mục đích</th><th>Output</th></tr>
+    <tr><td><code>BCRYPT_SHA256_ALGORITHM</code></td><td>Tạo AES Key từ seed</td><td>32 bytes</td></tr>
+    <tr><td><code>BCRYPT_MD5_ALGORITHM</code></td><td>Tạo AES IV từ seed</td><td>16 bytes</td></tr>
+    <tr><td><code>BCRYPT_AES_ALGORITHM</code></td><td>Giải mã payload</td><td>Dữ liệu plaintext</td></tr>
+  </table>
+</div>
+
+<div class="api-card" data-name="BCryptCreateHash" data-lib="bcrypt" data-group="crypto" data-keywords="hash object tạo sha md5">
+  <div class="api-name">BCryptCreateHash</div>
+  <div class="api-meta"><span class="lib">bcrypt.dll</span><span class="file-used">decrypt_payload.c</span></div>
+  <div class="api-sig">NTSTATUS BCryptCreateHash(BCRYPT_ALG_HANDLE hAlgorithm, BCRYPT_HASH_HANDLE* phHash, ...)</div>
+  <h4>Chức năng</h4>
+  <p>Tạo hash object từ algorithm handle. Hash object giữ trạng thái trung gian khi nạp dữ liệu.</p>
+</div>
+
+<div class="api-card" data-name="BCryptHashData" data-lib="bcrypt" data-group="crypto" data-keywords="nạp dữ liệu hash input data">
+  <div class="api-name">BCryptHashData</div>
+  <div class="api-meta"><span class="lib">bcrypt.dll</span><span class="file-used">decrypt_payload.c</span></div>
+  <div class="api-sig">NTSTATUS BCryptHashData(BCRYPT_HASH_HANDLE hHash, PUCHAR pbInput, ULONG cbInput, ULONG dwFlags)</div>
+  <h4>Chức năng</h4>
+  <p>Nạp dữ liệu vào hash object. Có thể gọi nhiều lần (streaming). Ở đây nạp chuỗi seed <code>"2337973361"</code> một lần.</p>
+</div>
+
+<div class="api-card" data-name="BCryptFinishHash" data-lib="bcrypt" data-group="crypto" data-keywords="kết quả hash output digest final">
+  <div class="api-name">BCryptFinishHash</div>
+  <div class="api-meta"><span class="lib">bcrypt.dll</span><span class="file-used">decrypt_payload.c</span></div>
+  <div class="api-sig">NTSTATUS BCryptFinishHash(BCRYPT_HASH_HANDLE hHash, PUCHAR pbOutput, ULONG cbOutput, ULONG dwFlags)</div>
+  <h4>Chức năng</h4>
+  <p>Hoàn tất hash và ghi kết quả. SHA-256 &rarr; 32 bytes, MD5 &rarr; 16 bytes. Sau gọi này, hash object không dùng được nữa.</p>
+</div>
+
+<div class="api-card" data-name="BCryptSetProperty" data-lib="bcrypt" data-group="crypto" data-keywords="chế độ mode cbc ecb chaining">
+  <div class="api-name">BCryptSetProperty</div>
+  <div class="api-meta"><span class="lib">bcrypt.dll</span><span class="file-used">decrypt_payload.c</span></div>
+  <div class="api-sig">NTSTATUS BCryptSetProperty(BCRYPT_HANDLE hObject, LPCWSTR pszProperty, PUCHAR pbInput, ULONG cbInput, ...)</div>
+  <h4>Chức năng</h4>
+  <p>Set thuộc tính cho algorithm. Ở đây set <code>BCRYPT_CHAINING_MODE</code> = <code>BCRYPT_CHAIN_MODE_CBC</code> (AES-CBC mode).</p>
+  <h4>Các chế độ AES</h4>
+  <ul>
+    <li><strong>CBC</strong> (Cipher Block Chaining) &mdash; mỗi block XOR với ciphertext block trước. Cần IV. Dùng ở đây.</li>
+    <li><strong>ECB</strong> (Electronic Codebook) &mdash; mỗi block mã hóa độc lập. Không an toàn cho dữ liệu lớn.</li>
+    <li><strong>GCM</strong> &mdash; Authenticated encryption. An toàn nhất nhưng Kazuar không dùng.</li>
+  </ul>
+</div>
+
+<div class="api-card" data-name="BCryptGenerateSymmetricKey" data-lib="bcrypt" data-group="crypto" data-keywords="tạo key symmetric đối xứng aes">
+  <div class="api-name">BCryptGenerateSymmetricKey</div>
+  <div class="api-meta"><span class="lib">bcrypt.dll</span><span class="file-used">decrypt_payload.c</span></div>
+  <div class="api-sig">NTSTATUS BCryptGenerateSymmetricKey(BCRYPT_ALG_HANDLE hAlgorithm, BCRYPT_KEY_HANDLE* phKey, ..., PUCHAR pbSecret, ULONG cbSecret, ...)</div>
+  <h4>Chức năng</h4>
+  <p>Tạo key handle từ bytes key (32 bytes = AES-256). Key handle dùng cho <code>BCryptDecrypt</code>.</p>
+</div>
+
+<div class="api-card" data-name="BCryptDecrypt" data-lib="bcrypt" data-group="crypto" data-keywords="giải mã decrypt aes cbc plaintext">
+  <div class="api-name">BCryptDecrypt</div>
+  <div class="api-meta"><span class="lib">bcrypt.dll</span><span class="file-used">decrypt_payload.c</span></div>
+  <div class="api-sig">NTSTATUS BCryptDecrypt(BCRYPT_KEY_HANDLE hKey, PUCHAR pbInput, ULONG cbInput, ..., PUCHAR pbIV, ULONG cbIV, PUCHAR pbOutput, ULONG cbOutput, PULONG pcbResult, ULONG dwFlags)</div>
+  <h4>Chức năng</h4>
+  <p>Giải mã dữ liệu bằng symmetric key. Flag <code>BCRYPT_BLOCK_PADDING</code> = tự xử lý PKCS7 padding.</p>
+  <h4>Trick: gọi 2 lần</h4>
+  <ul>
+    <li><strong>Lần 1:</strong> <code>pbOutput = NULL</code> &rarr; chỉ trả về kích thước output cần thiết (<code>pcbResult</code>). Dùng để <code>HeapAlloc</code> đúng size.</li>
+    <li><strong>Lần 2:</strong> <code>pbOutput = buffer đã cấp</code> &rarr; giải mã thật, ghi kết quả vào buffer.</li>
+  </ul>
+  <div class="callout">
+    <strong>IV bị modify!</strong> <code>BCryptDecrypt</code> thay đổi nội dung IV trong quá trình giải mã (do CBC mode dùng ciphertext block trước làm IV cho block sau). Vì gọi 2 lần, phải <code>memcpy(ivCopy, iv, 16)</code> trước mỗi lần để khôi phục IV gốc.
+  </div>
+</div>
+
+<div class="api-card" data-name="BCryptDestroyHash" data-lib="bcrypt" data-group="crypto" data-keywords="hủy hash giải phóng destroy cleanup">
+  <div class="api-name">BCryptDestroyHash / BCryptDestroyKey / BCryptCloseAlgorithmProvider</div>
+  <div class="api-meta"><span class="lib">bcrypt.dll</span><span class="file-used">decrypt_payload.c</span></div>
+  <div class="api-sig">NTSTATUS BCryptDestroyHash(BCRYPT_HASH_HANDLE hHash);<br>NTSTATUS BCryptDestroyKey(BCRYPT_KEY_HANDLE hKey);<br>NTSTATUS BCryptCloseAlgorithmProvider(BCRYPT_ALG_HANDLE hAlgorithm, ULONG dwFlags);</div>
+  <h4>Chức năng</h4>
+  <p>Giải phóng handle CNG. Mỗi <code>BCryptOpen...</code> phải có <code>BCryptClose...</code>. Mỗi <code>BCryptCreate...</code> phải có <code>BCryptDestroy...</code>. Nếu quên &rarr; memory leak.</p>
+</div>
+</div>
+
+<!-- ==================== GROUP: COM Foundation ==================== -->
+<div class="group-section" data-group="com">
+<div class="group-header">
+  <div class="group-icon" style="background:var(--teal);">C</div>
+  <h2>COM Foundation</h2>
+  <span class="count"></span>
+</div>
+
+<div class="api-card" data-name="CoInitialize" data-lib="ole32" data-group="com" data-keywords="khởi tạo com initialize apartment">
+  <div class="api-name">CoInitialize</div>
+  <div class="api-meta"><span class="lib">ole32.dll</span><span class="file-used">com_folder.c</span></div>
+  <div class="api-sig">HRESULT CoInitialize(LPVOID pvReserved)</div>
+  <h4>Chức năng</h4>
+  <p>Khởi tạo COM library trên thread hiện tại. <strong>Phải gọi trước</strong> bất kỳ API COM nào. Truyền <code>NULL</code>.</p>
+  <h4>COM Apartment</h4>
+  <p><code>CoInitialize(NULL)</code> = STA (Single-Threaded Apartment). Mỗi thread cần gọi riêng. Phải có <code>CoUninitialize()</code> khi xong.</p>
+</div>
+
+<div class="api-card" data-name="CoCreateInstance" data-lib="ole32" data-group="com" data-keywords="tạo com object instance class factory">
+  <div class="api-name">CoCreateInstance</div>
+  <div class="api-meta"><span class="lib">ole32.dll</span><span class="file-used">adodb_stream.c, com_activate.c, com_folder.c, wmi_registry.c</span></div>
+  <div class="api-sig">HRESULT CoCreateInstance(REFCLSID rclsid, LPUNKNOWN pUnkOuter, DWORD dwClsContext, REFIID riid, LPVOID* ppv)</div>
+  <h4>Chức năng</h4>
+  <p><strong>API COM quan trọng nhất.</strong> Tạo instance của COM class bằng CLSID. Windows tìm CLSID trong registry &rarr; load DLL tương ứng &rarr; tạo object &rarr; trả interface pointer.</p>
+  <h4>Tham số dwClsContext</h4>
+  <table>
+    <tr><th>Giá trị</th><th>Ý nghĩa</th><th>Dùng ở đâu</th></tr>
+    <tr><td><code>CLSCTX_INPROC_SERVER</code></td><td>Load DLL vào process hiện tại</td><td>ADODB.Stream, WbemLocator</td></tr>
+    <tr><td><code>CLSCTX_LOCAL_SERVER</code></td><td>Tạo process riêng (EXE/dllhost)</td><td>ShellWindows (explorer.exe), COM Activate (dllhost.exe)</td></tr>
+  </table>
+  <div class="callout">
+    <strong>CLSCTX_LOCAL_SERVER</strong> là key evasion: COM object chạy trong process khác. Hành động (tạo folder, load payload) xảy ra ở explorer.exe hoặc dllhost.exe &mdash; không phải process malware.
+  </div>
+</div>
+
+<div class="api-card" data-name="CLSIDFromString" data-lib="ole32" data-group="com" data-keywords="parse clsid string guid convert">
+  <div class="api-name">CLSIDFromString</div>
+  <div class="api-meta"><span class="lib">ole32.dll</span><span class="file-used">adodb_stream.c, com_activate.c</span></div>
+  <div class="api-sig">HRESULT CLSIDFromString(LPCOLESTR lpsz, LPCLSID pclsid)</div>
+  <h4>Chức năng</h4>
+  <p>Chuyển chuỗi CLSID (ví dụ <code>"{00000566-0000-0010-8000-00AA006D2EA4}"</code>) thành struct <code>CLSID</code> (16 bytes GUID). <code>CoCreateInstance</code> cần CLSID struct, không nhận string.</p>
+</div>
+
+<div class="api-card" data-name="CoSetProxyBlanket" data-lib="ole32" data-group="com" data-keywords="security proxy impersonate authentication wmi">
+  <div class="api-name">CoSetProxyBlanket</div>
+  <div class="api-meta"><span class="lib">ole32.dll</span><span class="file-used">wmi_registry.c</span></div>
+  <div class="api-sig">HRESULT CoSetProxyBlanket(IUnknown* pProxy, DWORD dwAuthnSvc, DWORD dwAuthzSvc, ..., DWORD dwImpersonationLevel, ...)</div>
+  <h4>Chức năng</h4>
+  <p>Set thông số bảo mật cho COM proxy (interface gọi đến COM server ở process khác).</p>
+  <h4>Vai trò</h4>
+  <p>Set <code>RPC_C_IMP_LEVEL_IMPERSONATE</code> cho WMI connection &mdash; cho phép WMI server (<code>wmiprvse.exe</code>) giả danh identity của caller để thực hiện thao tác registry.</p>
+</div>
+</div>
+
+<!-- ==================== GROUP: OLE Automation ==================== -->
+<div class="group-section" data-group="ole">
+<div class="group-header">
+  <div class="group-icon" style="background:#ea580c;">V</div>
+  <h2>OLE Automation (VARIANT, BSTR, SAFEARRAY)</h2>
+  <span class="count"></span>
+</div>
+
+<div class="api-card" data-name="SysAllocString" data-lib="oleaut32" data-group="ole" data-keywords="bstr string tạo allocate com">
+  <div class="api-name">SysAllocString / SysFreeString</div>
+  <div class="api-meta"><span class="lib">oleaut32.dll</span><span class="file-used">wmi_registry.c, com_folder.c, adodb_stream.c</span></div>
+  <div class="api-sig">BSTR SysAllocString(const OLECHAR* psz); void SysFreeString(BSTR bstrString);</div>
+  <h4>Chức năng</h4>
+  <p>Tạo / giải phóng <strong>BSTR</strong> (Basic String) &mdash; kiểu string đặc biệt của COM. BSTR có 4 bytes length prefix trước chuỗi Unicode.</p>
+  <h4>Tại sao không dùng wchar_t*?</h4>
+  <p>COM method yêu cầu BSTR cho tham số kiểu string. <code>VT_BSTR</code> trong VARIANT phải là BSTR, không phải <code>wchar_t*</code>. Dùng sai &rarr; crash hoặc memory corruption.</p>
+  <h4>Quy tắc</h4>
+  <p>Mỗi <code>SysAllocString</code> phải có <code>SysFreeString</code>. Quên free = memory leak.</p>
+</div>
+
+<div class="api-card" data-name="VariantInit" data-lib="oleaut32" data-group="ole" data-keywords="variant khởi tạo init clear cleanup">
+  <div class="api-name">VariantInit / VariantClear</div>
+  <div class="api-meta"><span class="lib">oleaut32.dll</span><span class="file-used">com_folder.c</span></div>
+  <div class="api-sig">void VariantInit(VARIANTARG* pvarg); HRESULT VariantClear(VARIANTARG* pvarg);</div>
+  <h4>Chức năng</h4>
+  <p><strong>VARIANT</strong> là kiểu dữ liệu "đa hình" của COM &mdash; có thể chứa số, string, object, array... Tag <code>vt</code> cho biết kiểu thực tế.</p>
+  <ul>
+    <li><code>VariantInit</code> &mdash; set <code>vt = VT_EMPTY</code> (trống). Luôn gọi trước khi dùng.</li>
+    <li><code>VariantClear</code> &mdash; giải phóng dữ liệu bên trong (free BSTR, release IDispatch...). Luôn gọi khi xong.</li>
+  </ul>
+  <h4>Các kiểu VT thường gặp</h4>
+  <table>
+    <tr><th>Tag</th><th>Kiểu</th><th>Field</th></tr>
+    <tr><td><code>VT_I4</code></td><td>32-bit integer</td><td><code>.lVal</code></td></tr>
+    <tr><td><code>VT_BSTR</code></td><td>COM string</td><td><code>.bstrVal</code></td></tr>
+    <tr><td><code>VT_DISPATCH</code></td><td>IDispatch pointer</td><td><code>.pdispVal</code></td></tr>
+    <tr><td><code>VT_ARRAY | VT_UI1</code></td><td>Byte array (SAFEARRAY)</td><td><code>.parray</code></td></tr>
+  </table>
+</div>
+
+<div class="api-card" data-name="SafeArrayCreate" data-lib="oleaut32" data-group="ole" data-keywords="safearray tạo mảng array binary byte">
+  <div class="api-name">SafeArrayCreate / Access / Unaccesss / Destroy</div>
+  <div class="api-meta"><span class="lib">oleaut32.dll</span><span class="file-used">adodb_stream.c</span></div>
+  <div class="api-sig">SAFEARRAY* SafeArrayCreate(VARTYPE vt, UINT cDims, SAFEARRAYBOUND* rgsabound);<br>HRESULT SafeArrayAccessData(SAFEARRAY* psa, void** ppvData);<br>HRESULT SafeArrayUnaccessData(SAFEARRAY* psa);<br>HRESULT SafeArrayDestroy(SAFEARRAY* psa);</div>
+  <h4>Chức năng</h4>
+  <p><strong>SAFEARRAY</strong> = mảng an toàn của COM. Có bounds checking, biết kích thước, an toàn khi truyền qua COM boundaries.</p>
+  <h4>Pattern sử dụng</h4>
+  <div class="flow-box" style="margin-top:8px;">
+    <div class="flow-step"><div class="flow-num">1</div><div class="flow-text"><code>SafeArrayCreate(VT_UI1, 1, &bound)</code> &mdash; tạo mảng byte 1 chiều</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">2</div><div class="flow-text"><code>SafeArrayAccessData(psa, &pBuf)</code> &mdash; lock và lấy con trỏ trực tiếp đến dữ liệu</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">3</div><div class="flow-text"><code>memcpy(pBuf, pData, cbData)</code> &mdash; copy dữ liệu payload vào</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">4</div><div class="flow-text"><code>SafeArrayUnaccessData(psa)</code> &mdash; unlock</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">5</div><div class="flow-text">Truyền SAFEARRAY vào <code>ADODB.Stream.Write()</code> qua VARIANT</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">6</div><div class="flow-text"><code>SafeArrayDestroy(psa)</code> &mdash; giải phóng</div></div>
+  </div>
+</div>
+
+<div class="api-card" data-name="IDispatch" data-lib="oleaut32" data-group="ole" data-keywords="idispatch late binding invoke gọi hàm com method property">
+  <div class="api-name">IDispatch::GetIDsOfNames + Invoke</div>
+  <div class="api-meta"><span class="lib">oleaut32.dll (interface)</span><span class="file-used">adodb_stream.c, com_folder.c</span></div>
+  <div class="api-sig">HRESULT GetIDsOfNames(REFIID, LPOLESTR* rgszNames, UINT cNames, LCID, DISPID* rgDispId);<br>HRESULT Invoke(DISPID, REFIID, LCID, WORD wFlags, DISPPARAMS*, VARIANT* pVarResult, ...);</div>
+  <h4>Chức năng</h4>
+  <p><strong>IDispatch</strong> = interface COM cho phép gọi method bằng tên string tại runtime (late-binding), thay vì qua vtable trực tiếp.</p>
+  <ul>
+    <li><code>GetIDsOfNames("Open")</code> &rarr; trả về DISPID (số ID nội bộ của method)</li>
+    <li><code>Invoke(dispid, DISPATCH_METHOD, params)</code> &rarr; gọi method với tham số</li>
+  </ul>
+  <h4>Flags</h4>
+  <table>
+    <tr><th>Flag</th><th>Ý nghĩa</th><th>Ví dụ</th></tr>
+    <tr><td><code>DISPATCH_METHOD</code></td><td>Gọi method</td><td><code>stream.Open()</code></td></tr>
+    <tr><td><code>DISPATCH_PROPERTYGET</code></td><td>Đọc property</td><td><code>window.Document</code></td></tr>
+    <tr><td><code>DISPATCH_PROPERTYPUT</code></td><td>Ghi property</td><td><code>stream.Type = 1</code></td></tr>
+  </table>
+  <div class="callout">
+    <strong>Tại sao late-binding?</strong> Early-binding cần import type library &rarr; nằm trong import table, EDR dễ thấy. Late-binding chỉ cần <code>IDispatch</code> + tên string &rarr; import table sạch hơn, chỉ thấy <code>ole32.dll</code> / <code>oleaut32.dll</code>.
+  </div>
+</div>
+</div>
+
+</div><!-- /api-groups -->
+
+<div class="no-results" id="no-results">
+  <p style="font-size:48px;">&#128269;</p>
+  <p style="font-size:16px;margin-top:8px;">Không tìm thấy API nào phù hợp.</p>
+  <p style="font-size:13px;">Thử tìm bằng tên API, thư viện, hoặc chức năng bằng tiếng Việt.</p>
+</div>
+
+</main>
+
+<script>
+const searchInput = document.getElementById('search');
+const countEl = document.getElementById('result-count');
+const noResults = document.getElementById('no-results');
+const allCards = document.querySelectorAll('.api-card');
+const allGroups = document.querySelectorAll('.group-section');
+const chipBar = document.getElementById('chips');
+
+// Build chips from groups
+const groupNames = {
+  file: 'File I/O', memory: 'Memory', thread: 'Thread',
+  module: 'Module/Symbol', exception: 'Exception/Debug',
+  crypto: 'Crypto (CNG)', com: 'COM Foundation', ole: 'OLE Automation'
+};
+let activeChip = null;
+Object.entries(groupNames).forEach(([key, label]) => {
+  const chip = document.createElement('span');
+  chip.className = 'chip';
+  chip.textContent = label;
+  chip.dataset.group = key;
+  chip.onclick = () => {
+    if (activeChip === key) { activeChip = null; chip.classList.remove('active'); }
+    else {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      activeChip = key; chip.classList.add('active');
+    }
+    searchInput.value = '';
+    applyFilter();
+  };
+  chipBar.appendChild(chip);
+});
+
+function applyFilter() {
+  const q = searchInput.value.toLowerCase().trim();
+  let visible = 0;
+
+  allCards.forEach(card => {
+    const name = (card.dataset.name || '').toLowerCase();
+    const lib = (card.dataset.lib || '').toLowerCase();
+    const kw = (card.dataset.keywords || '').toLowerCase();
+    const group = card.dataset.group;
+    const text = card.textContent.toLowerCase();
+
+    let show = true;
+    if (activeChip && group !== activeChip) show = false;
+    if (q && show) {
+      show = name.includes(q) || lib.includes(q) || kw.includes(q) || text.includes(q);
+    }
+
+    card.classList.toggle('hidden', !show);
+    if (show) visible++;
+  });
+
+  // Show/hide group headers
+  allGroups.forEach(g => {
+    const cards = g.querySelectorAll('.api-card');
+    const anyVisible = Array.from(cards).some(c => !c.classList.contains('hidden'));
+    g.style.display = anyVisible ? '' : 'none';
+    // Update count
+    const cnt = g.querySelector('.count');
+    if (cnt) {
+      const vis = Array.from(cards).filter(c => !c.classList.contains('hidden')).length;
+      cnt.textContent = vis + ' API';
+    }
+  });
+
+  // Pattern section
+  const patternSection = document.querySelector('.pattern-section');
+  if (patternSection) patternSection.style.display = (q || activeChip) ? 'none' : '';
+
+  countEl.textContent = visible;
+  noResults.style.display = visible === 0 ? 'block' : 'none';
+}
+
+searchInput.addEventListener('input', () => {
+  if (searchInput.value) {
+    activeChip = null;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  }
+  applyFilter();
+});
+
+// Filter by pattern card click
+function filterByAPIs(names) {
+  searchInput.value = names.join(' ');
+  activeChip = null;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+
+  const q = names.map(n => n.toLowerCase());
+  let visible = 0;
+  allCards.forEach(card => {
+    const name = (card.dataset.name || '').toLowerCase();
+    const show = q.some(n => name.includes(n) || card.textContent.toLowerCase().includes(n));
+    card.classList.toggle('hidden', !show);
+    if (show) visible++;
+  });
+
+  allGroups.forEach(g => {
+    const cards = g.querySelectorAll('.api-card');
+    const anyVisible = Array.from(cards).some(c => !c.classList.contains('hidden'));
+    g.style.display = anyVisible ? '' : 'none';
+    const cnt = g.querySelector('.count');
+    if (cnt) cnt.textContent = Array.from(cards).filter(c => !c.classList.contains('hidden')).length + ' API';
+  });
+
+  document.querySelector('.pattern-section').style.display = 'none';
+  countEl.textContent = visible;
+  noResults.style.display = visible === 0 ? 'block' : 'none';
+
+  document.querySelector('#api-groups').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Initial count
+applyFilter();
+</script>
+</body>
+</html>
