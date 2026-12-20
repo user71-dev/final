@@ -48,7 +48,7 @@ nav .brand { font-weight: 700; font-size: 14px; color: var(--accent); margin-rig
 .box-blog .box-label { color: var(--success); }
 .box-warn .box-label { color: var(--warning); }
 
-pre { background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 18px 20px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; margin: 16px 0; font-family: 'Cascadia Code', 'Consolas', monospace; }
+pre { background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 18px 20px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; margin: 16px 0; font-family: 'Cascadia Code', 'Consolas', monospace; white-space: pre-wrap; word-wrap: break-word; }
 code { font-family: inherit; }
 .hl-kw { color: var(--code-keyword); } .hl-str { color: var(--code-string); }
 .hl-fn { color: var(--code-func); } .hl-tp { color: var(--code-type); }
@@ -56,7 +56,7 @@ code { font-family: inherit; }
 .inline-code { background: #e8e4de; padding: 2px 7px; border-radius: 4px; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 0.9em; }
 
 .translate { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 20px 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
-.translate-code { background: var(--code-bg); color: var(--code-text); padding: 16px; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 13px; line-height: 1.8; overflow-x: auto; }
+.translate-code { background: var(--code-bg); color: var(--code-text); padding: 16px; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 13px; line-height: 1.8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word; }
 .translate-explain { background: #fefcf9; padding: 16px; font-size: 14px; line-height: 1.8; }
 .translate-explain .line { padding: 2px 0; border-bottom: 1px solid #f0ece6; }
 .translate-explain .line:last-child { border: none; }
@@ -908,26 +908,56 @@ COM surrogate (dllhost.exe) là process riêng biệt. Kazuar Stage 2 (.NET code
 
 <p>Dominik Reichel (tác giả blog) đã công bố 3 Proof-of-Concept (POC) trên GitHub dưới tên <strong>TheEnergyStory</strong>. Đây là code chứng minh từng kỹ thuật riêng lẻ, giấy phép BSD-3-Clause (tự do sử dụng). Simulation DLL của chúng ta tích hợp cả 3 POC này vào một file duy nhất.</p>
 
-<h3>Cấu trúc folder POC</h3>
+<h3>Cấu trúc folder</h3>
 <div class="file-tree">
-<span class="folder">poc/</span>
-├── <span class="folder">PatchlessEtwAndAmsiBypass/</span>        <span class="desc">— POC #1</span>
-│   └── <span class="folder">Source/PatchlessEtwAndAmsiBypass/</span>
-│       ├── <span class="file">main.c</span>      <span class="desc">— Toàn bộ logic bypass</span>
-│       └── <span class="file">global.h</span>    <span class="desc">— Headers + typedef</span>
-├── <span class="folder">LoadLibraryControlFlowRedirection/</span>  <span class="desc">— POC #2</span>
-│   └── <span class="folder">Source/LoadLibraryControlFlowRedirection/</span>
-│       ├── <span class="file">core.c</span>      <span class="desc">— Stack walk + hook logic</span>
-│       ├── <span class="file">main.c</span>      <span class="desc">— Entry point + demo</span>
-│       ├── <span class="file">logger.c</span>    <span class="desc">— Debug output</span>
-│       ├── <span class="file">target.asm</span>  <span class="desc">— Assembly cho near address</span>
-│       └── <span class="file">global.h</span>    <span class="desc">— Headers + globals</span>
-└── <span class="folder">ShellWindowComFolderCreate/</span>         <span class="desc">— POC #3</span>
-    └── <span class="folder">Source/ShellWindowComFolderCreate/</span>
-        ├── <span class="file">main.c</span>      <span class="desc">— Shell COM folder creation</span>
-        ├── <span class="file">trace.c</span>     <span class="desc">— COM call tracing</span>
-        └── <span class="file">global.h</span>    <span class="desc">— Headers</span>
+<span class="folder">kazuar_sim/</span>
+├── <span class="file">build.py</span>                 <span class="desc">— Python builder script</span>
+└── <span class="folder">src/</span>
+    ├── <span class="file">dllmain.c</span>            <span class="desc">— DLL entry point, điều phối Stage 1</span>
+    ├── <span class="file">global.h</span>             <span class="desc">— Header chung, khai báo hàm</span>
+    ├── <span class="file">config.h</span>             <span class="desc">— Auto-gen bởi build.py</span>
+    ├── <span class="file">wmi_registry.c</span>       <span class="desc">— Ghi registry qua WMI (core)</span>
+    ├── <span class="file">adodb_stream.c</span>       <span class="desc">— Ghi file qua ADODB.Stream (core)</span>
+    ├── <span class="file">com_activate.c</span>       <span class="desc">— Kích hoạt Stage 2 (core)</span>
+    ├── <span class="file">decrypt_payload.c</span>    <span class="desc">— Giải mã AES-256-CBC (core)</span>
+    └── <span class="folder">poc/</span>                 <span class="desc">— Viết lại từ POC tác giả (evasion)</span>
+        ├── <span class="file">evasion_etw_amsi.c</span> <span class="desc">— ETW/AMSI bypass (POC #1)</span>
+        ├── <span class="file">control_flow.c</span>     <span class="desc">— Control Flow Redirection (POC #2)</span>
+        ├── <span class="file">target.asm</span>         <span class="desc">— Assembly trampoline (POC #2)</span>
+        ├── <span class="file">logger.c</span>           <span class="desc">— Debug log (POC #2)</span>
+        ├── <span class="file">com_folder.c</span>       <span class="desc">— Shell COM folder (POC #3)</span>
+        └── <span class="file">thread_suspend.c</span>   <span class="desc">— Suspend threads (POC #1)</span>
 </div>
+
+<h3>Giải thích từng file</h3>
+
+<p><strong>build.py</strong> — Script Python tự động hóa toàn bộ quá trình build DLL. Nó parse command-line arguments (--etw, --amsi, --cfr...), tạo file config.h với các #define tương ứng, tìm Visual Studio trên máy qua vswhere.exe, rồi gọi cl.exe + ml64.exe để compile tất cả source thành hpbprndiLOC.dll. Tính năng Core luôn được #define, Evasion thì tùy chọn.</p>
+
+<p><strong>dllmain.c</strong> — Entry point của DLL, được Windows gọi tự động khi hpbprndi.exe load DLL. Hàm DllMain() đóng vai trò "nhà điều hành": nó gọi lần lượt SuspendOtherThreads → SetupPatchlessBypass → HookAtAddress (evasion), sau đó ExecuteStage1Payload gọi tiếp DecryptPayloadFile → CopyADODBStreamRegistration → CreateFolderViaCOM → WriteFileViaADODB → RegisterCOMClass → ActivateCOMClasses (core). Mỗi hàm đều được bọc trong #ifdef nên chỉ chạy khi tính năng được bật.</p>
+
+<p><strong>global.h</strong> — File header chung cho tất cả source file. Khai báo prototype của mọi hàm (SuspendOtherThreads, SetupPatchlessBypass, HookAtAddress...), include config.h để đọc #define, và include các Windows header cần thiết (windows.h, wbemidl.h, bcrypt.h...).</p>
+
+<p><strong>config.h</strong> — File tự động sinh bởi build.py, không nên sửa tay. Chứa các dòng #define cho Core features (luôn có) và Evasion features (có hoặc bị comment tùy flag lúc build). Code C dùng #ifdef để kiểm tra từng #define trước khi compile block code tương ứng.</p>
+
+<p><strong>wmi_registry.c</strong> — Dùng WMI StdRegProv để ghi registry qua wmiprvse.exe. Có 2 việc: (1) copy ADODB.Stream registration từ HKCR sang HKCU để có thể dùng ADODB.Stream ở user-level, (2) đăng ký 3 COM CLSIDs cho .NET assembly (InprocServer32 = mscoree.dll + CodeBase = file path). Toàn bộ hành vi ghi registry hiển thị từ wmiprvse.exe, không phải malware process.</p>
+
+<p><strong>adodb_stream.c</strong> — Ghi file .NET assembly ra disk thông qua COM object ADODB.Stream thay vì CreateFile/WriteFile. Tạo Stream → set Type = Binary → Open → Write (SAFEARRAY of bytes) → SaveToFile. Đi qua đường COM nên bypass các hook trên file I/O API mà EDR thường đặt.</p>
+
+<p><strong>com_activate.c</strong> — Bước cuối của Stage 1: gọi CoCreateInstance() cho 3 CLSIDs đã đăng ký. Windows đọc registry, thấy InprocServer32 = mscoree.dll → load .NET CLR → đọc CodeBase → chạy .NET assembly trong dllhost.exe (COM surrogate). Stage 2 bắt đầu từ đây.</p>
+
+<p><strong>decrypt_payload.c</strong> — Giải mã file jtjdypzmb.yqg (chứa .NET assembly Stage 2) bằng AES-256-CBC. Key = SHA-256 của seed "2337973361" (32 bytes), IV = MD5 của cùng seed (16 bytes). Dùng Windows CNG API (BCrypt*) — không cần thư viện ngoài.</p>
+
+<p><strong>poc/evasion_etw_amsi.c</strong> — Viết lại từ POC #1 (PatchlessEtwAndAmsiBypass). Đăng ký VEH handler, lấy thread context, set Hardware Breakpoints trên Dr0 (NtTraceControl) và Dr1 (AmsiScanBuffer), áp dụng bằng NtContinue. Khi hàm bị chạm, VEH handler sửa RIP để skip hàm (ETW) hoặc sửa kết quả scan thành CLEAN (AMSI).</p>
+
+<p><strong>poc/control_flow.c</strong> — Viết lại từ POC #2 (LoadLibraryControlFlowRedirection). Dùng StackWalk64 tìm return address của LoadLibraryExW trên stack, lưu 13 bytes gốc, ghi đè bằng MOV R10 + CALL R10 để redirect về TargetFunction. Sau khi code chạy xong, phục hồi bytes gốc — không để lại dấu vết.</p>
+
+<p><strong>poc/target.asm</strong> — File assembly từ POC #2. Export hàm TargetFunction cho control_flow.c gọi. Lần gọi đầu trả về near address (dùng để tìm điểm hook), lần gọi thứ hai (sau khi bị redirect) chạy ExecuteStage1Payload.</p>
+
+<p><strong>poc/logger.c</strong> — Viết lại từ POC #2. Hàm DebugLog() và DebugLogEx() ghi message qua OutputDebugStringA — chỉ hiện khi có debugger attach (như DbgView). Không in ra console, không ghi file — dùng để debug trong lab.</p>
+
+<p><strong>poc/com_folder.c</strong> — Viết lại từ POC #3 (ShellWindowComFolderCreate). Dùng IShellWindows COM để "nhờ" explorer.exe tạo folder. Chuỗi call: CoCreateInstance → Item(0) → Document → Application → NameSpace(path) → NewFolder(name). Toàn bộ dùng IDispatch late-binding (GetIDsOfNames + Invoke).</p>
+
+<p><strong>poc/thread_suspend.c</strong> — Viết lại từ logic trong POC #1. Chụp snapshot tất cả threads (CreateToolhelp32Snapshot), lọc threads cùng process nhưng khác thread hiện tại, rồi SuspendThread từng cái. Có hàm đảo ngược ResumeOtherThreads để mở đóng băng sau khi xong.</p>
 
 <h3>POC #1 — PatchlessEtwAndAmsiBypass</h3>
 <p>Đây là POC đơn giản nhất — nó là một <strong>chương trình EXE chạy command-line</strong> (không phải DLL). Bạn truyền flag <span class="inline-code">-etw</span> hoặc <span class="inline-code">-amsi</span> để chọn bypass nào.</p>
