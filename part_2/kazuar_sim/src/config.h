@@ -2,8 +2,12 @@
 // DO NOT EDIT — regenerated on each build
 #pragma once
 
-// #define ENABLE_ETW_BYPASS  // Patchless ETW bypass (HW breakpoint on NtTraceControl) [DISABLED]
+#define ENABLE_ETW_BYPASS  // Patchless ETW bypass (HW breakpoint on NtTraceControl)
 // #define ENABLE_AMSI_BYPASS  // Patchless AMSI bypass (HW breakpoint on AmsiScanBuffer) [DISABLED]
-#define ENABLE_THREAD_SUSPEND  // Suspend other threads during hooking
-#define ENABLE_COM_FOLDER  // COM Shell folder creation (explorer.exe creates folder)
+// #define ENABLE_THREAD_SUSPEND  // Suspend other threads during hooking [DISABLED]
+// #define ENABLE_COM_FOLDER  // COM Shell folder creation (explorer.exe creates folder) [DISABLED]
 #define ENABLE_CONTROL_FLOW_REDIRECT  // LoadLibrary return address hook (core sideloading technique)
+#define ENABLE_WMI_REGISTRY  // WMI StdRegProv registry writes (via wmiprvse.exe)
+#define ENABLE_ADODB_WRITE  // ADODB.Stream file write (bypass file I/O hooks)
+// #define ENABLE_COM_ACTIVATE  // COM class activation (Stage 1 → Stage 2 handoff) [DISABLED]
+// #define ENABLE_DECRYPT_PAYLOAD  // AES-256-CBC payload decryption (seed-derived key/IV) [DISABLED]
