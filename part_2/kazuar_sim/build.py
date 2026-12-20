@@ -54,9 +54,9 @@ CORE_FEATURES = {
 }
 
 C_FILES = [
-    "dllmain.c", "logger.c", "wmi_registry.c", "adodb_stream.c",
+    "dllmain.c", "wmi_registry.c", "adodb_stream.c",
     "com_activate.c", "decrypt_payload.c",
-    "poc/evasion_etw_amsi.c", "poc/control_flow.c",
+    "poc/logger.c", "poc/evasion_etw_amsi.c", "poc/control_flow.c",
     "poc/com_folder.c", "poc/thread_suspend.c",
 ]
 ASM_FILE = "poc/target.asm"
@@ -189,9 +189,9 @@ def print_manual_compile(enabled_evasion):
     if "cfr" in enabled_evasion:
         print(f'ml64 /nologo /c /Fo"build\\obj\\target.obj" "src\\poc\\target.asm"')
     print(f'cl /nologo /O2 /W3 /LD /I"src" /Fo"build\\obj\\\\" /Fe"build\\{DLL_NAME}" ^')
-    print(f'  src\\dllmain.c src\\logger.c src\\wmi_registry.c src\\adodb_stream.c ^')
+    print(f'  src\\dllmain.c src\\wmi_registry.c src\\adodb_stream.c ^')
     print(f'  src\\com_activate.c src\\decrypt_payload.c ^')
-    print(f'  src\\poc\\evasion_etw_amsi.c src\\poc\\control_flow.c ^')
+    print(f'  src\\poc\\logger.c src\\poc\\evasion_etw_amsi.c src\\poc\\control_flow.c ^')
     print(f'  src\\poc\\com_folder.c src\\poc\\thread_suspend.c ^')
     if "cfr" in enabled_evasion:
         print(f'  build\\obj\\target.obj ^')
