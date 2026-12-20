@@ -3,89 +3,50 @@
 
 #ifdef ENABLE_WMI_REGISTRY
 
-static HRESULT WmiSetStringValue(IWbemServices* pSvc, LONG hDefKey,
-    LPCWSTR wszSubKey, LPCWSTR wszValueName, LPCWSTR wszValue)
+static HRESULT WmiExecMethod(IWbemServices* pSvc, LPCWSTR wszMethod,
+    LONG hDefKey, LPCWSTR wszSubKey,
+    LPCWSTR wszValueName, LPCWSTR wszValue)
 {
-    IWbemClassObject* pClass = NULL;
-    IWbemClassObject* pInParamsDefinition = NULL;
-    IWbemClassObject* pInParams = NULL;
-    IWbemClassObject* pOutParams = NULL;
+    IWbemClassObject *pClass = NULL, *pDef = NULL, *pIn = NULL, *pOut = NULL;
     HRESULT hr;
 
-    BSTR bstrClass = SysAllocString(L"StdRegProv");
-    BSTR bstrMethod = SysAllocString(L"SetStringValue");
+    BSTR bstrClass  = SysAllocString(L"StdRegProv");
+    BSTR bstrMethod = SysAllocString(wszMethod);
 
     hr = pSvc->lpVtbl->GetObject(pSvc, bstrClass, 0, NULL, &pClass, NULL);
-    if (FAILED(hr)) goto cleanup;
+    if (FAILED(hr)) goto done;
+    hr = pClass->lpVtbl->GetMethod(pClass, bstrMethod, 0, &pDef, NULL);
+    if (FAILED(hr)) goto done;
+    hr = pDef->lpVtbl->SpawnInstance(pDef, 0, &pIn);
+    if (FAILED(hr)) goto done;
 
-    hr = pClass->lpVtbl->GetMethod(pClass, bstrMethod, 0, &pInParamsDefinition, NULL);
-    if (FAILED(hr)) goto cleanup;
+    VARIANT v;
+    v.vt = VT_I4; v.lVal = hDefKey;
+    pIn->lpVtbl->Put(pIn, L"hDefKey", 0, &v, 0);
 
-    hr = pInParamsDefinition->lpVtbl->SpawnInstance(pInParamsDefinition, 0, &pInParams);
-    if (FAILED(hr)) goto cleanup;
+    v.vt = VT_BSTR; v.bstrVal = SysAllocString(wszSubKey);
+    pIn->lpVtbl->Put(pIn, L"sSubKeyName", 0, &v, 0);
+    SysFreeString(v.bstrVal);
 
-    VARIANT vDefKey; vDefKey.vt = VT_I4; vDefKey.lVal = hDefKey;
-    pInParams->lpVtbl->Put(pInParams, L"hDefKey", 0, &vDefKey, 0);
+    if (wszValueName) {
+        v.bstrVal = SysAllocString(wszValueName);
+        pIn->lpVtbl->Put(pIn, L"sValueName", 0, &v, 0);
+        SysFreeString(v.bstrVal);
+    }
+    if (wszValue) {
+        v.bstrVal = SysAllocString(wszValue);
+        pIn->lpVtbl->Put(pIn, L"sValue", 0, &v, 0);
+        SysFreeString(v.bstrVal);
+    }
 
-    VARIANT vSubKey; vSubKey.vt = VT_BSTR; vSubKey.bstrVal = SysAllocString(wszSubKey);
-    pInParams->lpVtbl->Put(pInParams, L"sSubKeyName", 0, &vSubKey, 0);
+    hr = pSvc->lpVtbl->ExecMethod(pSvc, bstrClass, bstrMethod, 0, NULL, pIn, &pOut, NULL);
 
-    VARIANT vValName; vValName.vt = VT_BSTR; vValName.bstrVal = SysAllocString(wszValueName);
-    pInParams->lpVtbl->Put(pInParams, L"sValueName", 0, &vValName, 0);
-
-    VARIANT vValue; vValue.vt = VT_BSTR; vValue.bstrVal = SysAllocString(wszValue);
-    pInParams->lpVtbl->Put(pInParams, L"sValue", 0, &vValue, 0);
-
-    hr = pSvc->lpVtbl->ExecMethod(pSvc, bstrClass, bstrMethod, 0, NULL, pInParams, &pOutParams, NULL);
-
-cleanup:
-    SysFreeString(vValue.bstrVal);
-    SysFreeString(vValName.bstrVal);
-    SysFreeString(vSubKey.bstrVal);
+done:
     SysFreeString(bstrMethod);
     SysFreeString(bstrClass);
-    if (pOutParams) pOutParams->lpVtbl->Release(pOutParams);
-    if (pInParams) pInParams->lpVtbl->Release(pInParams);
-    if (pInParamsDefinition) pInParamsDefinition->lpVtbl->Release(pInParamsDefinition);
-    if (pClass) pClass->lpVtbl->Release(pClass);
-    return hr;
-}
-
-static HRESULT WmiCreateKey(IWbemServices* pSvc, LONG hDefKey, LPCWSTR wszSubKey)
-{
-    IWbemClassObject* pClass = NULL;
-    IWbemClassObject* pInParamsDefinition = NULL;
-    IWbemClassObject* pInParams = NULL;
-    IWbemClassObject* pOutParams = NULL;
-    HRESULT hr;
-
-    BSTR bstrClass = SysAllocString(L"StdRegProv");
-    BSTR bstrMethod = SysAllocString(L"CreateKey");
-
-    hr = pSvc->lpVtbl->GetObject(pSvc, bstrClass, 0, NULL, &pClass, NULL);
-    if (FAILED(hr)) goto cleanup;
-
-    hr = pClass->lpVtbl->GetMethod(pClass, bstrMethod, 0, &pInParamsDefinition, NULL);
-    if (FAILED(hr)) goto cleanup;
-
-    hr = pInParamsDefinition->lpVtbl->SpawnInstance(pInParamsDefinition, 0, &pInParams);
-    if (FAILED(hr)) goto cleanup;
-
-    VARIANT vDefKey; vDefKey.vt = VT_I4; vDefKey.lVal = hDefKey;
-    pInParams->lpVtbl->Put(pInParams, L"hDefKey", 0, &vDefKey, 0);
-
-    VARIANT vSubKey; vSubKey.vt = VT_BSTR; vSubKey.bstrVal = SysAllocString(wszSubKey);
-    pInParams->lpVtbl->Put(pInParams, L"sSubKeyName", 0, &vSubKey, 0);
-
-    hr = pSvc->lpVtbl->ExecMethod(pSvc, bstrClass, bstrMethod, 0, NULL, pInParams, &pOutParams, NULL);
-
-cleanup:
-    SysFreeString(vSubKey.bstrVal);
-    SysFreeString(bstrMethod);
-    SysFreeString(bstrClass);
-    if (pOutParams) pOutParams->lpVtbl->Release(pOutParams);
-    if (pInParams) pInParams->lpVtbl->Release(pInParams);
-    if (pInParamsDefinition) pInParamsDefinition->lpVtbl->Release(pInParamsDefinition);
+    if (pOut) pOut->lpVtbl->Release(pOut);
+    if (pIn)  pIn->lpVtbl->Release(pIn);
+    if (pDef) pDef->lpVtbl->Release(pDef);
     if (pClass) pClass->lpVtbl->Release(pClass);
     return hr;
 }
@@ -109,13 +70,12 @@ static IWbemServices* ConnectWmi64(void) {
         pCtx->lpVtbl->SetValue(pCtx, L"__RequiredArchitecture", 0, &vArch);
     }
 
-    BSTR bstrNamespace = SysAllocString(L"ROOT\\DEFAULT");
-    hr = pLoc->lpVtbl->ConnectServer(pLoc, bstrNamespace, NULL, NULL, NULL, 0, NULL, pCtx, &pSvc);
-    SysFreeString(bstrNamespace);
+    BSTR ns = SysAllocString(L"ROOT\\DEFAULT");
+    hr = pLoc->lpVtbl->ConnectServer(pLoc, ns, NULL, NULL, NULL, 0, NULL, pCtx, &pSvc);
+    SysFreeString(ns);
 
     if (pCtx) pCtx->lpVtbl->Release(pCtx);
     pLoc->lpVtbl->Release(pLoc);
-
     if (FAILED(hr)) return NULL;
 
     hr = CoSetProxyBlanket((IUnknown*)pSvc, RPC_C_AUTHN_WINNT, RPC_C_AUTHZ_NONE, NULL,
@@ -132,14 +92,14 @@ BOOL CopyADODBStreamRegistration(void) {
     IWbemServices* pSvc = ConnectWmi64();
     if (!pSvc) { DebugLog("[-] WMI connect failed"); return FALSE; }
 
-    LPCWSTR wszClsidKey = L"Software\\Classes\\CLSID\\{00000566-0000-0010-8000-00AA006D2EA4}";
-    LPCWSTR wszInproc = L"Software\\Classes\\CLSID\\{00000566-0000-0010-8000-00AA006D2EA4}\\InprocServer32";
+    LPCWSTR key = L"Software\\Classes\\CLSID\\{00000566-0000-0010-8000-00AA006D2EA4}";
+    LPCWSTR ips = L"Software\\Classes\\CLSID\\{00000566-0000-0010-8000-00AA006D2EA4}\\InprocServer32";
 
-    WmiCreateKey(pSvc, HKCU, wszClsidKey);
-    WmiCreateKey(pSvc, HKCU, wszInproc);
-    WmiSetStringValue(pSvc, HKCU, wszClsidKey, L"", L"ADODB.Stream");
-    WmiSetStringValue(pSvc, HKCU, wszInproc, L"", L"msado15.dll");
-    WmiSetStringValue(pSvc, HKCU, wszInproc, L"ThreadingModel", L"Both");
+    WmiExecMethod(pSvc, L"CreateKey", HKCU, key, NULL, NULL);
+    WmiExecMethod(pSvc, L"CreateKey", HKCU, ips, NULL, NULL);
+    WmiExecMethod(pSvc, L"SetStringValue", HKCU, key, L"", L"ADODB.Stream");
+    WmiExecMethod(pSvc, L"SetStringValue", HKCU, ips, L"", L"msado15.dll");
+    WmiExecMethod(pSvc, L"SetStringValue", HKCU, ips, L"ThreadingModel", L"Both");
 
     pSvc->lpVtbl->Release(pSvc);
     DebugLog("[WMI] Done");
@@ -150,18 +110,16 @@ BOOL RegisterCOMClass(LPCWSTR wszClsid, LPCWSTR wszAssemblyPath) {
     IWbemServices* pSvc = ConnectWmi64();
     if (!pSvc) return FALSE;
 
-    WCHAR wszKey[256], wszInproc[280];
-    _snwprintf_s(wszKey, 256, _TRUNCATE,
-        L"Software\\Classes\\CLSID\\%s", wszClsid);
-    _snwprintf_s(wszInproc, 280, _TRUNCATE,
-        L"Software\\Classes\\CLSID\\%s\\InprocServer32", wszClsid);
+    WCHAR key[256], ips[280];
+    _snwprintf_s(key, 256, _TRUNCATE, L"Software\\Classes\\CLSID\\%s", wszClsid);
+    _snwprintf_s(ips, 280, _TRUNCATE, L"Software\\Classes\\CLSID\\%s\\InprocServer32", wszClsid);
 
-    WmiCreateKey(pSvc, HKCU, wszKey);
-    WmiCreateKey(pSvc, HKCU, wszInproc);
-    WmiSetStringValue(pSvc, HKCU, wszInproc, L"", L"mscoree.dll");
-    WmiSetStringValue(pSvc, HKCU, wszInproc, L"ThreadingModel", L"Both");
-    WmiSetStringValue(pSvc, HKCU, wszInproc, L"CodeBase", wszAssemblyPath);
-    WmiSetStringValue(pSvc, HKCU, wszInproc, L"RuntimeVersion", L"v4.0.30319");
+    WmiExecMethod(pSvc, L"CreateKey", HKCU, key, NULL, NULL);
+    WmiExecMethod(pSvc, L"CreateKey", HKCU, ips, NULL, NULL);
+    WmiExecMethod(pSvc, L"SetStringValue", HKCU, ips, L"", L"mscoree.dll");
+    WmiExecMethod(pSvc, L"SetStringValue", HKCU, ips, L"ThreadingModel", L"Both");
+    WmiExecMethod(pSvc, L"SetStringValue", HKCU, ips, L"CodeBase", wszAssemblyPath);
+    WmiExecMethod(pSvc, L"SetStringValue", HKCU, ips, L"RuntimeVersion", L"v4.0.30319");
 
     CHAR msg[512];
     _snprintf_s(msg, sizeof(msg), _TRUNCATE, "[WMI] Registered %ls", wszClsid);
