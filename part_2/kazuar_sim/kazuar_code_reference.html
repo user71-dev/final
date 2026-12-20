@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kazuar v3 Loader — Source Code Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf8f5;
+  --bg-alt: #f3f0eb;
+  --text: #2c2c2c;
+  --text-muted: #6b6b6b;
+  --accent: #c0392b;
+  --accent-light: #e74c3c20;
+  --code-bg: #1e1e2e;
+  --code-text: #cdd6f4;
+  --border: #e0ddd8;
+  --card-bg: #fff;
+  --card-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  --keyword: #cba6f7;
+  --string: #a6e3a1;
+  --func: #89b4fa;
+  --type: #f9e2af;
+  --comment: #6c7086;
+  --number: #fab387;
+  --macro: #f38ba8;
+  --nav-w: 260px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  display: flex;
+  min-height: 100vh;
+}
+
+/* === SIDEBAR NAV === */
+nav {
+  position: fixed;
+  left: 0; top: 0;
+  width: var(--nav-w);
+  height: 100vh;
+  background: var(--card-bg);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 24px 0;
+  z-index: 100;
+}
+nav h2 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 0 20px;
+  margin-bottom: 16px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+nav .file-group { margin-bottom: 8px; }
+nav .file-name {
+  display: block;
+  padding: 8px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  transition: background .15s;
+  border-left: 3px solid transparent;
+}
+nav .file-name:hover { background: var(--bg-alt); }
+nav .file-name.active {
+  background: var(--accent-light);
+  border-left-color: var(--accent);
+  color: var(--accent);
+}
+nav .func-list { display: none; }
+nav .file-group.open .func-list { display: block; }
+nav .func-link {
+  display: block;
+  padding: 4px 20px 4px 32px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color .15s;
+  font-family: 'JetBrains Mono', monospace;
+}
+nav .func-link:hover { color: var(--accent); }
+
+/* === MAIN CONTENT === */
+main {
+  margin-left: var(--nav-w);
+  flex: 1;
+  max-width: 900px;
+  padding: 40px 48px 80px;
+}
+
+/* Header */
+.hero {
+  text-align: center;
+  padding: 48px 0 40px;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 48px;
+}
+.hero h1 {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.hero p { color: var(--text-muted); font-size: 15px; }
+
+/* File sections */
+.file-section {
+  margin-bottom: 56px;
+  scroll-margin-top: 24px;
+}
+.file-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--accent);
+}
+.file-header .icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.file-header h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+.file-header .path {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+.file-desc {
+  background: var(--bg-alt);
+  padding: 16px 20px;
+  border-radius: 10px;
+  margin-bottom: 24px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* Function cards */
+.func-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--card-shadow);
+  scroll-margin-top: 24px;
+}
+.func-card h3 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.func-card .signature {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  word-break: break-all;
+}
+.func-card h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 16px 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.func-card p, .func-card li {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.func-card ul { padding-left: 20px; }
+.func-card li { margin-bottom: 4px; }
+
+/* Code blocks */
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 16px 20px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+  margin: 12px 0;
+}
+.kw { color: var(--keyword); }
+.str { color: var(--string); }
+.fn { color: var(--func); }
+.ty { color: var(--type); }
+.cm { color: var(--comment); }
+.num { color: var(--number); }
+.mc { color: var(--macro); }
+
+/* Flow diagram */
+.flow-box {
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin: 16px 0;
+}
+.flow-box h4 { margin-top: 0; }
+.flow-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.flow-num {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.flow-text { font-size: 14px; }
+.flow-arrow {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 18px;
+  margin: 2px 0 2px 8px;
+}
+
+/* Callout */
+.callout {
+  background: var(--accent-light);
+  border-left: 4px solid var(--accent);
+  padding: 14px 18px;
+  border-radius: 0 8px 8px 0;
+  margin: 16px 0;
+  font-size: 14px;
+}
+.callout strong { color: var(--accent); }
+
+/* Table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 13px;
+}
+th, td {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+th {
+  background: var(--bg-alt);
+  font-weight: 600;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  nav { display: none; }
+  main { margin-left: 0; padding: 24px 20px 60px; }
+}
+</style>
+</head>
+<body>
+
+<!-- === SIDEBAR === -->
+<nav id="sidebar">
+  <h2>Source Files</h2>
+
+  <div class="file-group" data-file="overview">
+    <span class="file-name" onclick="toggleGroup(this)">Tổng quan Flow</span>
+  </div>
+
+  <div class="file-group" data-file="build-py">
+    <span class="file-name" onclick="toggleGroup(this)">build.py</span>
+    <div class="func-list">
+      <a class="func-link" href="#py-generate_config">generate_config()</a>
+      <a class="func-link" href="#py-find_vcvars">find_vcvars()</a>
+      <a class="func-link" href="#py-compile_dll">compile_dll()</a>
+      <a class="func-link" href="#py-main">main()</a>
+    </div>
+  </div>
+
+  <div class="file-group" data-file="global-h">
+    <span class="file-name" onclick="toggleGroup(this)">global.h</span>
+    <div class="func-list">
+      <a class="func-link" href="#gh-overview">Declarations</a>
+    </div>
+  </div>
+
+  <div class="file-group" data-file="dllmain">
+    <span class="file-name" onclick="toggleGroup(this)">dllmain.c</span>
+    <div class="func-list">
+      <a class="func-link" href="#dm-DllMain">DllMain()</a>
+      <a class="func-link" href="#dm-ExecuteStage1Payload">ExecuteStage1Payload()</a>
+    </div>
+  </div>
+
+  <div class="file-group" data-file="evasion">
+    <span class="file-name" onclick="toggleGroup(this)">evasion_etw_amsi.c</span>
+    <div class="func-list">
+      <a class="func-link" href="#ev-VehHandler">VehHandler()</a>
+      <a class="func-link" href="#ev-SetupPatchlessBypass">SetupPatchlessBypass()</a>
+    </div>
+  </div>
+
+  <div class="file-group" data-file="thread">
+    <span class="file-name" onclick="toggleGroup(this)">thread_suspend.c</span>
+    <div class="func-list">
+      <a class="func-link" href="#ts-Suspend">SuspendOtherThreads()</a>
+      <a class="func-link" href="#ts-Resume">ResumeOtherThreads()</a>
+    </div>
+  </div>
+
+  <div class="file-group" data-file="cfr">
+    <span class="file-name" onclick="toggleGroup(this)">control_flow.c</span>
+    <div class="func-list">
+      <a class="func-link" href="#cf-GetLoadLibraryReturnAddress">GetLoadLibraryRetAddr()</a>
+      <a class="func-link" href="#cf-SaveOriginalBytes">SaveOriginalBytes()</a>
+      <a class="func-link" href="#cf-SearchTargetAddress">SearchTargetAddress()</a>
+      <a class="func-link" href="#cf-HookAtAddress">HookAtAddress()</a>
+      <a class="func-link" href="#cf-UnhookAtAddress">UnhookAtAddress()</a>
+      <a class="func-link" href="#cf-MainRedirect">MainRedirectTarget()</a>
+    </div>
+  </div>
+
+  <div class="file-group" data-file="decrypt">
+    <span class="file-name" onclick="toggleGroup(this)">decrypt_payload.c</span>
+    <div class="func-list">
+      <a class="func-link" href="#dp-DeriveKeyAndIV">DeriveKeyAndIV()</a>
+      <a class="func-link" href="#dp-DecryptPayloadFile">DecryptPayloadFile()</a>
+    </div>
+  </div>
+
+  <div class="file-group" data-file="wmi">
+    <span class="file-name" onclick="toggleGroup(this)">wmi_registry.c</span>
+    <div class="func-list">
+      <a class="func-link" href="#wmi-WmiExecMethod">WmiExecMethod()</a>
+      <a class="func-link" href="#wmi-ConnectWmi64">ConnectWmi64()</a>
+      <a class="func-link" href="#wmi-CopyADODB">CopyADODBStreamReg()</a>
+      <a class="func-link" href="#wmi-RegisterCOM">RegisterCOMClass()</a>
+    </div>
+  </div>
+
+  <div class="file-group" data-file="adodb">
+    <span class="file-name" onclick="toggleGroup(this)">adodb_stream.c</span>
+    <div class="func-list">
+      <a class="func-link" href="#ad-DispatchPutI4">DispatchPutI4()</a>
+      <a class="func-link" href="#ad-DispatchCall">DispatchCall()</a>
+      <a class="func-link" href="#ad-WriteFileViaADODB">WriteFileViaADODB()</a>
+    </div>
+  </div>
+
+  <div class="file-group" data-file="comfolder">
+    <span class="file-name" onclick="toggleGroup(this)">com_folder.c</span>
+    <div class="func-list">
+      <a class="func-link" href="#cf2-DispatchGet">DispatchGet()</a>
+      <a class="func-link" href="#cf2-CreateFolderViaCOM">CreateFolderViaCOM()</a>
+    </div>
+  </div>
+
+  <div class="file-group" data-file="comact">
+    <span class="file-name" onclick="toggleGroup(this)">com_activate.c</span>
+    <div class="func-list">
+      <a class="func-link" href="#ca-ActivateCOMClasses">ActivateCOMClasses()</a>
+    </div>
+  </div>
+
+  <div class="file-group" data-file="logger">
+    <span class="file-name" onclick="toggleGroup(this)">logger.c</span>
+    <div class="func-list">
+      <a class="func-link" href="#lg-DebugLog">DebugLog()</a>
+    </div>
+  </div>
+</nav>
+
+<!-- === MAIN CONTENT === -->
+<main>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Kazuar v3 Loader Simulation</h1>
+  <p>Source Code Reference &mdash; Giải thích chi tiết từng hàm trong toàn bộ dự án</p>
+  <p style="margin-top: 8px; font-size: 13px; color: var(--text-muted);">
+    Dựa trên blog: "COMmand &amp; Evade: Turla's Kazuar v3 Loader" &mdash; Dominik Reichel (2026-01-14)
+  </p>
+</div>
+
+<!-- =============================================== -->
+<!--  OVERVIEW                                       -->
+<!-- =============================================== -->
+<section class="file-section" id="overview">
+<div class="file-header">
+  <div class="icon">!</div>
+  <div>
+    <h2>Tổng quan: Flow toàn bộ Stage 1</h2>
+  </div>
+</div>
+
+<div class="file-desc">
+  <p><strong>Kazuar v3 Loader</strong> là malware loader của nhóm APT Turla. DLL này (<code>hpbprndiLOC.dll</code>) được nạp bởi chương trình hợp pháp <code>hpbprndi.exe</code> thông qua kỹ thuật <strong>DLL Sideloading</strong>. Toàn bộ logic chạy trong hàm <code>DllMain</code> khi DLL được load.</p>
+</div>
+
+<div class="flow-box">
+  <h4>Flow chính khi DLL được load</h4>
+
+  <div class="flow-step"><div class="flow-num">0</div><div class="flow-text"><strong>Suspend Threads</strong> &mdash; Đóng băng mọi thread khác trong tiến trình để tránh xung đột. <code>thread_suspend.c</code></div></div>
+  <div class="flow-arrow">&darr;</div>
+
+  <div class="flow-step"><div class="flow-num">1</div><div class="flow-text"><strong>Patchless ETW/AMSI Bypass</strong> &mdash; Cài Hardware Breakpoint lên <code>NtTraceControl</code> (ETW) và <code>AmsiScanBuffer</code> (AMSI). Khi hàm này bị gọi, VEH handler sẽ chặn và vô hiệu hóa. <code>evasion_etw_amsi.c</code></div></div>
+  <div class="flow-arrow">&darr;</div>
+
+  <div class="flow-step"><div class="flow-num">2</div><div class="flow-text"><strong>Control Flow Redirection</strong> (nếu bật) &mdash; Hook địa chỉ return của <code>LoadLibrary</code> trên stack, khiến khi <code>LoadLibrary</code> trả về, nó nhảy vào hàm <code>MainRedirectTargetFunction</code> thay vì quay lại caller. <code>control_flow.c</code>
+  <br>Nếu không bật CFR &rarr; gọi thẳng <code>ExecuteStage1Payload()</code>.</div></div>
+  <div class="flow-arrow">&darr;</div>
+
+  <div class="flow-step"><div class="flow-num">A</div><div class="flow-text"><strong>Giải mã payload</strong> &mdash; Đọc file <code>encrypted_payload.bin</code>, giải mã AES-256-CBC bằng key/IV tạo từ seed. Kết quả nằm trong RAM. <code>decrypt_payload.c</code></div></div>
+  <div class="flow-arrow">&darr;</div>
+
+  <div class="flow-step"><div class="flow-num">B</div><div class="flow-text"><strong>Copy ADODB.Stream registry</strong> &mdash; Dùng WMI (thực thi bởi <code>wmiprvse.exe</code>) để copy thông tin đăng ký ADODB.Stream từ HKCR sang HKCU. <code>wmi_registry.c</code></div></div>
+  <div class="flow-arrow">&darr;</div>
+
+  <div class="flow-step"><div class="flow-num">C</div><div class="flow-text"><strong>Tạo folder staging</strong> &mdash; Dùng Shell COM (thực thi bởi <code>explorer.exe</code>) để tạo folder <code>C:\ProgramData\WindowsSupport\Packages\Drivers</code>. <code>com_folder.c</code></div></div>
+  <div class="flow-arrow">&darr;</div>
+
+  <div class="flow-step"><div class="flow-num">D</div><div class="flow-text"><strong>Ghi payload ra file</strong> &mdash; Dùng ADODB.Stream COM để ghi dữ liệu giải mã (hoặc placeholder) thành file <code>jtjdypzmb.yqg</code>. <code>adodb_stream.c</code></div></div>
+  <div class="flow-arrow">&darr;</div>
+
+  <div class="flow-step"><div class="flow-num">E</div><div class="flow-text"><strong>Đăng ký 3 COM CLSIDs</strong> &mdash; Dùng WMI ghi registry để 3 CLSID trỏ đến file payload vừa ghi. <code>wmi_registry.c</code></div></div>
+  <div class="flow-arrow">&darr;</div>
+
+  <div class="flow-step"><div class="flow-num">F</div><div class="flow-text"><strong>Kích hoạt COM classes</strong> &mdash; Gọi <code>CoCreateInstance</code> với 3 CLSID &rarr; Windows COM tạo <code>dllhost.exe</code> (COM Surrogate) để load payload. <code>com_activate.c</code></div></div>
+  <div class="flow-arrow">&darr;</div>
+
+  <div class="flow-step"><div class="flow-num">R</div><div class="flow-text"><strong>Resume Threads</strong> &mdash; Mở lại các thread đã bị đóng băng. <code>thread_suspend.c</code></div></div>
+</div>
+
+<div class="callout">
+  <strong>Tại sao phức tạp như vậy?</strong> Mỗi bước chính sử dụng một tiến trình Windows khác nhau (<code>wmiprvse.exe</code>, <code>explorer.exe</code>, <code>dllhost.exe</code>) để thực hiện hành động, giúp ẩn danh tính thật sự của kẻ tấn công. Các công cụ EDR sẽ thấy hoạt động đến từ các tiến trình hệ thống hợp pháp, không phải từ DLL độc hại.
+</div>
+
+<div class="file-desc">
+  <strong>Vai trò của từng process:</strong>
+  <table>
+    <tr><th>Tiến trình</th><th>Hành động</th><th>Tại sao dùng?</th></tr>
+    <tr><td><code>hpbprndi.exe</code></td><td>Load DLL (DLL sideloading)</td><td>Chương trình hợp pháp có chữ ký số, tải DLL satellite</td></tr>
+    <tr><td><code>wmiprvse.exe</code></td><td>Ghi registry</td><td>Tiến trình hệ thống WMI &mdash; EDR ít nghi ngờ</td></tr>
+    <tr><td><code>explorer.exe</code></td><td>Tạo folder</td><td>Shell COM &mdash; explorer tạo folder thay cho malware</td></tr>
+    <tr><td><code>dllhost.exe</code></td><td>Load payload (Stage 2)</td><td>COM Surrogate &mdash; tiến trình chính thức để host COM objects</td></tr>
+  </table>
+</div>
+</section>
+
+<!-- =============================================== -->
+<!--  BUILD.PY                                       -->
+<!-- =============================================== -->
+<section class="file-section" id="build-py">
+<div class="file-header">
+  <div class="icon">Py</div>
+  <div>
+    <h2>build.py</h2>
+    <div class="file-desc" style="background:none;padding:0;margin:0;border-radius:0;">Python Builder Script</div>
+  </div>
+  <span class="path">build.py</span>
+</div>
+
+<div class="file-desc">
+  Script Python dùng để <strong>build (biên dịch)</strong> toàn bộ source C thành file DLL <code>hpbprndiLOC.dll</code>. Cho phép bật/tắt từng tính năng evasion qua tham số dòng lệnh. Quy trình: tạo file <code>config.h</code> (chứa #define) &rarr; gọi MSVC compiler (<code>cl.exe</code>) &rarr; xuất file DLL.
+</div>
+
+<div class="callout">
+  <strong>Cơ chế toggle:</strong> Mỗi tính năng evasion có một <code>#define</code> tương ứng (ví dụ <code>ENABLE_ETW_BYPASS</code>). Trong code C, mỗi đoạn code evasion nằm trong <code>#ifdef ENABLE_XXX ... #endif</code>. Nếu #define không tồn tại trong config.h &rarr; đoạn code đó sẽ bị bỏ qua khi compile &rarr; không có trong DLL.
+</div>
+
+<div class="file-desc" style="margin-bottom: 16px;">
+  <strong>Tham số dòng lệnh:</strong>
+  <table>
+    <tr><th>Flag</th><th>Tính năng</th><th>Mô tả</th></tr>
+    <tr><td><code>--etw</code></td><td>ETW Bypass</td><td>Vô hiệu hóa Event Tracing for Windows</td></tr>
+    <tr><td><code>--amsi</code></td><td>AMSI Bypass</td><td>Vô hiệu hóa Antimalware Scan Interface</td></tr>
+    <tr><td><code>--thread-sus</code></td><td>Thread Suspend</td><td>Đóng băng thread khi hooking</td></tr>
+    <tr><td><code>--com-folder</code></td><td>COM Folder</td><td>Tạo folder qua Shell COM (explorer.exe)</td></tr>
+    <tr><td><code>--cfr</code></td><td>Control Flow Redirect</td><td>Hook return address của LoadLibrary</td></tr>
+    <tr><td><code>--all</code></td><td>Tất cả</td><td>Bật hết evasion features</td></tr>
+    <tr><td><code>--no-compile</code></td><td>&mdash;</td><td>Chỉ tạo config.h, không biên dịch</td></tr>
+    <tr><td><code>--list</code></td><td>&mdash;</td><td>Liệt kê các tính năng có thể toggle</td></tr>
+  </table>
+</div>
+
+<!-- generate_config -->
+<div class="func-card" id="py-generate_config">
+  <h3>generate_config(enabled_evasion)</h3>
+  <div class="signature">def generate_config(enabled_evasion: set) -&gt; str</div>
+
+  <h4>Chức năng</h4>
+  <p>Tạo file <code>src/config.h</code> &mdash; file header chứa các <code>#define</code> quyết định tính năng nào được biên dịch vào DLL.</p>
+
+  <h4>Cách hoạt động</h4>
+  <ul>
+    <li><strong>Core features</strong> (WMI Registry, ADODB Write, COM Activate, Decrypt Payload) luôn được <code>#define</code> &mdash; không thể tắt vì đây là chức năng chính của loader.</li>
+    <li><strong>Evasion features</strong>: chỉ những key có trong <code>enabled_evasion</code> mới được <code>#define</code>. Các key không có sẽ bị comment (<code>// #define</code>).</li>
+    <li>Ghi nội dung vào <code>src/config.h</code>, trả về đường dẫn file.</li>
+  </ul>
+
+  <h4>Ví dụ output (config.h)</h4>
+<pre><span class="cm">// config.h — Auto-generated by build.py</span>
+<span class="mc">#pragma once</span>
+
+<span class="cm">// --- Core Stage 1 (always enabled) ---</span>
+<span class="mc">#define</span> <span class="ty">ENABLE_WMI_REGISTRY</span>
+<span class="mc">#define</span> <span class="ty">ENABLE_ADODB_WRITE</span>
+<span class="mc">#define</span> <span class="ty">ENABLE_COM_ACTIVATE</span>
+<span class="mc">#define</span> <span class="ty">ENABLE_DECRYPT_PAYLOAD</span>
+
+<span class="cm">// --- Evasion (toggleable) ---</span>
+<span class="mc">#define</span> <span class="ty">ENABLE_ETW_BYPASS</span>         <span class="cm">// &larr; được bật</span>
+<span class="cm">// #define ENABLE_AMSI_BYPASS</span>       <span class="cm">// &larr; bị tắt</span>
+<span class="mc">#define</span> <span class="ty">ENABLE_THREAD_SUSPEND</span>     <span class="cm">// &larr; được bật</span>
+...</pre>
+</div>
+
+<!-- find_vcvars -->
+<div class="func-card" id="py-find_vcvars">
+  <h3>find_vcvars()</h3>
+  <div class="signature">def find_vcvars() -&gt; Optional[str]</div>
+
+  <h4>Chức năng</h4>
+  <p>Tìm file <code>vcvarsall.bat</code> của Visual Studio &mdash; file batch script cần chạy trước khi dùng compiler <code>cl.exe</code> của Microsoft.</p>
+
+  <h4>Cách hoạt động</h4>
+  <ul>
+    <li>Dùng <code>vswhere.exe</code> (công cụ của VS Installer) để tìm đường dẫn cài đặt Visual Studio mới nhất có component C++.</li>
+    <li>Ghép đường dẫn: <code>{VS_PATH}/VC/Auxiliary/Build/vcvarsall.bat</code></li>
+    <li>Trả về đường dẫn nếu file tồn tại, trả <code>None</code> nếu không tìm thấy.</li>
+  </ul>
+
+  <h4>Tại sao cần?</h4>
+  <p>Compiler <code>cl.exe</code> của MSVC cần nhiều biến môi trường (<code>PATH</code>, <code>INCLUDE</code>, <code>LIB</code>). File <code>vcvarsall.bat x64</code> thiết lập tất cả biến này cho môi trường 64-bit.</p>
+</div>
+
+<!-- compile_dll -->
+<div class="func-card" id="py-compile_dll">
+  <h3>compile_dll(enabled_evasion)</h3>
+  <div class="signature">def compile_dll(enabled_evasion: set) -&gt; bool</div>
+
+  <h4>Chức năng</h4>
+  <p>Thực hiện biên dịch toàn bộ source code thành file DLL <code>hpbprndiLOC.dll</code>.</p>
+
+  <h4>Cách hoạt động</h4>
+  <div class="flow-box">
+    <div class="flow-step"><div class="flow-num">1</div><div class="flow-text">Tạo thư mục <code>build/</code> và <code>build/obj/</code></div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">2</div><div class="flow-text">Tìm <code>vcvarsall.bat</code> qua <code>find_vcvars()</code></div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">3</div><div class="flow-text">Nếu bật CFR: biên dịch file assembly <code>target.asm</code> thành <code>target.obj</code> bằng <code>ml64.exe</code></div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">4</div><div class="flow-text">Ghép lệnh <code>cl.exe</code> với tất cả file .c + .obj + thư viện</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">5</div><div class="flow-text">Chạy lệnh qua <code>subprocess.run(shell=True)</code></div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">6</div><div class="flow-text">Kiểm tra file DLL đã tạo thành công chưa</div></div>
+  </div>
+
+  <h4>Chi tiết lệnh biên dịch</h4>
+<pre><span class="cm">// Lệnh thực tế được ghép:</span>
+<span class="fn">call</span> <span class="str">"vcvarsall.bat"</span> x64
+<span class="fn">ml64.exe</span> /nologo /c /Fo<span class="str">"target.obj"</span> <span class="str">"target.asm"</span>   <span class="cm">// chỉ khi bật CFR</span>
+<span class="fn">cl.exe</span> /nologo /O2 /W3 /LD
+  /I<span class="str">"src"</span>                   <span class="cm">// include path</span>
+  src\dllmain.c src\wmi_registry.c ...  <span class="cm">// tất cả file .c</span>
+  /Fe<span class="str">"build\hpbprndiLOC.dll"</span> <span class="cm">// output</span>
+  /link /DLL kernel32.lib ole32.lib ...  <span class="cm">// link libraries</span></pre>
+
+  <h4>Tham số compiler</h4>
+  <table>
+    <tr><th>Flag</th><th>Ý nghĩa</th></tr>
+    <tr><td><code>/LD</code></td><td>Biên dịch thành DLL (không phải EXE)</td></tr>
+    <tr><td><code>/O2</code></td><td>Tối ưu hóa tốc độ</td></tr>
+    <tr><td><code>/W3</code></td><td>Mức cảnh báo trung bình</td></tr>
+    <tr><td><code>/link /DLL</code></td><td>Chỉ định linker tạo file DLL</td></tr>
+  </table>
+</div>
+
+<!-- main -->
+<div class="func-card" id="py-main">
+  <h3>main()</h3>
+  <div class="signature">def main() -&gt; None</div>
+
+  <h4>Chức năng</h4>
+  <p>Entry point của script. Xử lý tham số dòng lệnh bằng <code>argparse</code> và điều phối quá trình build.</p>
+
+  <h4>Flow</h4>
+  <ul>
+    <li><code>--list</code>: in danh sách tính năng rồi thoát.</li>
+    <li><code>--all</code>: bật tất cả evasion features vào set <code>enabled</code>.</li>
+    <li>Các flag riêng lẻ (<code>--etw</code>, <code>--cfr</code>, ...): thêm từng key vào set.</li>
+    <li>Gọi <code>generate_config(enabled)</code> để tạo <code>config.h</code>.</li>
+    <li><code>--no-compile</code>: chỉ tạo config, in lệnh compile thủ công rồi thoát.</li>
+    <li>Gọi <code>compile_dll(enabled)</code> để biên dịch DLL.</li>
+  </ul>
+</div>
+</section>
+
+<!-- =============================================== -->
+<!--  GLOBAL.H                                       -->
+<!-- =============================================== -->
+<section class="file-section" id="global-h">
+<div class="file-header">
+  <div class="icon">H</div>
+  <div>
+    <h2>global.h</h2>
+    <div class="file-desc" style="background:none;padding:0;margin:0;">Combined Header</div>
+  </div>
+  <span class="path">src/global.h</span>
+</div>
+
+<div class="file-desc" id="gh-overview">
+  <p>File header trung tâm, được <code>#include</code> bởi mọi file <code>.c</code>. Chứa:</p>
+  <ul>
+    <li><strong>Include hệ thống:</strong> <code>windows.h</code>, <code>stdio.h</code></li>
+    <li><strong>Link libraries:</strong> <code>ole32.lib</code> (COM), <code>oleaut32.lib</code> (OLE Automation)</li>
+    <li><strong>Khai báo hàm</strong> cho từng module, bọc trong <code>#ifdef</code> tương ứng</li>
+  </ul>
+  <p>Mỗi nhóm hàm chỉ được khai báo khi feature flag tương ứng được bật trong <code>config.h</code>. Ví dụ: các hàm WMI chỉ hiện khi <code>ENABLE_WMI_REGISTRY</code> được define.</p>
+</div>
+
+<div class="callout">
+  <strong>Conditional Compilation:</strong> Dòng <code>#include "config.h"</code> ở đầu file sẽ nạp các #define. Sau đó, mỗi <code>#ifdef ENABLE_XXX</code> sẽ kiểm tra: nếu define tồn tại &rarr; code bên trong được biên dịch; nếu không &rarr; compiler bỏ qua hoàn toàn, như thể code không tồn tại.
+</div>
+
+<div class="func-card">
+  <h3>Các nhóm khai báo chính</h3>
+  <table>
+    <tr><th>#ifdef Guard</th><th>Hàm được khai báo</th><th>File nguồn</th></tr>
+    <tr><td><code>ENABLE_CONTROL_FLOW_REDIRECT</code></td><td><code>TargetFunction()</code>, <code>GetLoadLibraryReturnAddress()</code>, <code>HookAtAddress()</code>, ...</td><td>control_flow.c + target.asm</td></tr>
+    <tr><td><code>ENABLE_ETW_BYPASS</code> hoặc<br><code>ENABLE_AMSI_BYPASS</code></td><td><code>SetupPatchlessBypass()</code></td><td>evasion_etw_amsi.c</td></tr>
+    <tr><td><code>ENABLE_THREAD_SUSPEND</code></td><td><code>SuspendOtherThreads()</code>, <code>ResumeOtherThreads()</code></td><td>thread_suspend.c</td></tr>
+    <tr><td><code>ENABLE_COM_FOLDER</code></td><td><code>CreateFolderViaCOM()</code></td><td>com_folder.c</td></tr>
+    <tr><td><code>ENABLE_WMI_REGISTRY</code></td><td><code>CopyADODBStreamRegistration()</code>, <code>RegisterCOMClass()</code></td><td>wmi_registry.c</td></tr>
+    <tr><td><code>ENABLE_ADODB_WRITE</code></td><td><code>WriteFileViaADODB()</code></td><td>adodb_stream.c</td></tr>
+    <tr><td><code>ENABLE_COM_ACTIVATE</code></td><td><code>ActivateCOMClasses()</code></td><td>com_activate.c</td></tr>
+    <tr><td><code>ENABLE_DECRYPT_PAYLOAD</code></td><td><code>DecryptPayloadFile()</code>, <code>FreeDecryptedPayload()</code></td><td>decrypt_payload.c</td></tr>
+  </table>
+</div>
+</section>
+
+<!-- =============================================== -->
+<!--  DLLMAIN.C                                      -->
+<!-- =============================================== -->
+<section class="file-section" id="dllmain">
+<div class="file-header">
+  <div class="icon">C</div>
+  <div>
+    <h2>dllmain.c</h2>
+    <div class="file-desc" style="background:none;padding:0;margin:0;">DLL Entry Point &amp; Orchestrator</div>
+  </div>
+  <span class="path">src/dllmain.c</span>
+</div>
+
+<div class="file-desc">
+  File trung tâm của DLL. Chứa <code>DllMain</code> (điểm vào khi DLL được load) và <code>ExecuteStage1Payload</code> (chuỗi hành động chính). File này <strong>không tự thực hiện</strong> gì phức tạp &mdash; nó chỉ gọi các hàm từ file khác theo đúng thứ tự.
+</div>
+
+<!-- DllMain -->
+<div class="func-card" id="dm-DllMain">
+  <h3>DllMain()</h3>
+  <div class="signature">BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)</div>
+
+  <h4>Chức năng</h4>
+  <p>Điểm vào bắt buộc của mọi DLL trên Windows. Được Windows gọi tự động khi DLL được nạp (<code>DLL_PROCESS_ATTACH</code>), gỡ (<code>DLL_PROCESS_DETACH</code>), hoặc khi thread mới tạo/hủy.</p>
+
+  <h4>Cách hoạt động</h4>
+  <ul>
+    <li>Chỉ chạy khi <code>fdwReason == DLL_PROCESS_ATTACH</code> (lần đầu DLL được load). Mọi lý do khác &rarr; return TRUE ngay.</li>
+    <li><strong>Step 0:</strong> Gọi <code>SuspendOtherThreads()</code> &mdash; đóng băng các thread khác.</li>
+    <li><strong>Step 1:</strong> Gọi <code>SetupPatchlessBypass(bEtw, bAmsi)</code> &mdash; cài bypass cho ETW/AMSI.</li>
+    <li><strong>Step 2 (nếu bật CFR):</strong> Thực hiện Control Flow Redirection:
+      <ul>
+        <li>Gọi <code>TargetFunction()</code> để tạo stack frame mẫu (hàm Assembly).</li>
+        <li>Tìm địa chỉ target bằng <code>SearchTargetAddress()</code>.</li>
+        <li>Tìm return address của LoadLibrary bằng <code>GetLoadLibraryReturnAddress()</code>.</li>
+        <li>Lưu bytes gốc tại return address bằng <code>SaveOriginalBytes()</code>.</li>
+        <li>Ghi đè return address bằng <code>HookAtAddress()</code> &rarr; khi LoadLibrary return, nó nhảy vào <code>MainRedirectTargetFunction()</code> thay vì quay lại caller.</li>
+      </ul>
+    </li>
+    <li><strong>Step 2 (nếu không bật CFR):</strong> Gọi thẳng <code>ExecuteStage1Payload()</code>.</li>
+    <li>Cuối cùng: <code>ResumeOtherThreads()</code>.</li>
+  </ul>
+
+  <div class="callout">
+    <strong>Tại sao có CFR?</strong> Control Flow Redirection giúp ẩn việc gọi hàm payload. Thay vì malware gọi trực tiếp (dễ bị trace), nó lợi dụng return address của <code>LoadLibrary</code> &mdash; một API hệ thống bình thường. Debugger/EDR sẽ thấy luồng thực thi "từ LoadLibrary trả về" thay vì "từ DLL độc hại gọi đi".
+  </div>
+</div>
+
+<!-- ExecuteStage1Payload -->
+<div class="func-card" id="dm-ExecuteStage1Payload">
+  <h3>ExecuteStage1Payload()</h3>
+  <div class="signature">void ExecuteStage1Payload(void)</div>
+
+  <h4>Chức năng</h4>
+  <p>Hàm điều phối chuỗi hành động chính của Stage 1: giải mã, ghi file, đăng ký COM, kích hoạt payload.</p>
+
+  <h4>Cách hoạt động (Step A &rarr; F)</h4>
+
+  <p><strong>Step A &mdash; Giải mã payload:</strong></p>
+  <ul>
+    <li>Lấy đường dẫn thư mục chứa EXE hiện tại bằng <code>GetModuleFileNameW()</code>.</li>
+    <li>Thay tên file thành <code>encrypted_payload.bin</code>.</li>
+    <li>Gọi <code>DecryptPayloadFile()</code> &rarr; nhận con trỏ đến dữ liệu giải mã trong RAM.</li>
+  </ul>
+
+  <p><strong>Step B &mdash; Copy ADODB.Stream registry:</strong></p>
+  <ul>
+    <li>Gọi <code>CopyADODBStreamRegistration()</code> &mdash; sao chép đăng ký COM của ADODB.Stream từ HKCR sang HKCU để có thể khởi tạo COM object.</li>
+  </ul>
+
+  <p><strong>Step C &mdash; Tạo folder staging:</strong></p>
+  <ul>
+    <li>Gọi <code>CreateFolderViaCOM()</code> 3 lần để tạo đường dẫn: <code>C:\ProgramData\WindowsSupport\Packages\Drivers</code></li>
+    <li>Mỗi lần tạo 1 cấp folder &mdash; parent phải tồn tại trước khi tạo child.</li>
+  </ul>
+
+  <p><strong>Step D &mdash; Ghi payload ra disk:</strong></p>
+  <ul>
+    <li>Nếu có dữ liệu giải mã (Step A thành công) &rarr; ghi dữ liệu đó ra file <code>PAYLOAD_PATH</code>.</li>
+    <li>Nếu không có (decrypt tắt hoặc thất bại) &rarr; ghi chuỗi placeholder <code>"KAZUAR_SIM_STAGE2_PLACEHOLDER"</code>.</li>
+    <li>Dùng <code>WriteFileViaADODB()</code> thay vì API ghi file thông thường để tránh bị hook bởi EDR.</li>
+  </ul>
+
+  <p><strong>Step E &mdash; Đăng ký 3 COM CLSIDs:</strong></p>
+  <ul>
+    <li>Gọi <code>RegisterCOMClass()</code> 3 lần với 3 CLSID khác nhau.</li>
+    <li>Mỗi CLSID được đăng ký trỏ đến file payload vừa ghi &mdash; để Windows COM biết: "khi ai đó tạo object từ CLSID này, hãy load file DLL ở đường dẫn kia".</li>
+  </ul>
+
+  <p><strong>Step F &mdash; Kích hoạt COM classes:</strong></p>
+  <ul>
+    <li>Gọi <code>ActivateCOMClasses()</code> &mdash; gọi <code>CoCreateInstance</code> với 3 CLSID &rarr; Windows COM tải file payload vào <code>dllhost.exe</code>.</li>
+  </ul>
+
+  <p>Cuối cùng: giải phóng bộ nhớ giải mã nếu có (<code>FreeDecryptedPayload</code>).</p>
+
+  <h4>Constants</h4>
+<pre><span class="mc">#define</span> <span class="ty">STAGING_DIR</span>   <span class="str">L"C:\\ProgramData\\WindowsSupport\\Packages\\Drivers"</span>
+<span class="mc">#define</span> <span class="ty">PAYLOAD_NAME</span>  <span class="str">L"jtjdypzmb.yqg"</span>
+<span class="mc">#define</span> <span class="ty">PAYLOAD_PATH</span>  <span class="ty">STAGING_DIR</span> <span class="str">L"\\"</span> <span class="ty">PAYLOAD_NAME</span>
+<span class="cm">// Kết quả: L"C:\ProgramData\WindowsSupport\Packages\Drivers\jtjdypzmb.yqg"</span></pre>
+</div>
+</section>
+
+<!-- =============================================== -->
+<!--  EVASION_ETW_AMSI.C                             -->
+<!-- =============================================== -->
+<section class="file-section" id="evasion">
+<div class="file-header">
+  <div class="icon">E</div>
+  <div>
+    <h2>evasion_etw_amsi.c</h2>
+    <div class="file-desc" style="background:none;padding:0;margin:0;">Patchless ETW/AMSI Bypass</div>
+  </div>
+  <span class="path">src/poc/evasion_etw_amsi.c</span>
+</div>
+
+<div class="file-desc">
+  <p>Kỹ thuật bypass <strong>ETW</strong> (Event Tracing for Windows) và <strong>AMSI</strong> (Antimalware Scan Interface) <strong>không cần patch bộ nhớ</strong>. Thay vì ghi đè mã hàm (dễ bị phát hiện), dùng <strong>Hardware Breakpoint</strong> (thanh ghi Debug DR0-DR7) kết hợp <strong>VEH</strong> (Vectored Exception Handler).</p>
+  <p><strong>Nguyên lý:</strong> Đặt breakpoint phần cứng lên hàm mục tiêu. Khi hàm bị gọi, CPU tạo exception <code>SINGLE_STEP</code>. VEH handler bắt exception này và thay đổi thanh ghi để hàm trả về ngay mà không thực thi &mdash; tương đương vô hiệu hóa hàm.</p>
+</div>
+
+<!-- VehHandler -->
+<div class="func-card" id="ev-VehHandler">
+  <h3>VehHandler()</h3>
+  <div class="signature">static ULONG VehHandler(PEXCEPTION_POINTERS pExInfo)</div>
+
+  <h4>Chức năng</h4>
+  <p>Hàm xử lý exception được đăng ký với Windows VEH. Mỗi khi CPU gặp hardware breakpoint, hàm này được gọi.</p>
+
+  <h4>Cách hoạt động</h4>
+  <ul>
+    <li>Kiểm tra loại exception: chỉ xử lý <code>EXCEPTION_SINGLE_STEP</code> (do hardware breakpoint). Mọi exception khác &rarr; bỏ qua.</li>
+    <li>Lấy địa chỉ gây exception (<code>ExceptionAddress</code>).</li>
+  </ul>
+
+  <p><strong>Nếu địa chỉ = NtTraceControl (ETW):</strong></p>
+  <ul>
+    <li>Đọc return address từ stack (<code>*(ULONG_PTR*)ctx-&gt;Rsp</code>).</li>
+    <li>Set <code>RIP = return address</code> &mdash; "nhảy" đến địa chỉ trả về.</li>
+    <li>Set <code>RSP += 8</code> &mdash; "pop" stack frame.</li>
+    <li><strong>Hiệu quả:</strong> NtTraceControl "trả về" ngay lập tức mà không thực thi &mdash; event trace không được ghi.</li>
+  </ul>
+
+  <p><strong>Nếu địa chỉ = AmsiScanBuffer (AMSI):</strong></p>
+  <ul>
+    <li>Tìm con trỏ <code>pResult</code> (tham số thứ 6 trên stack, offset +48 từ RSP).</li>
+    <li>Set <code>*pResult = 0</code> &mdash; kết quả scan = "sạch" (AMSI_RESULT_CLEAN).</li>
+    <li>Set <code>RIP = return address</code>, <code>RSP += 8</code>.</li>
+    <li>Set <code>RAX = S_OK</code> &mdash; trả về thành công.</li>
+    <li><strong>Hiệu quả:</strong> AmsiScanBuffer luôn trả về "sạch" mà không thực sự quét.</li>
+  </ul>
+
+  <div class="callout">
+    <strong>Patchless:</strong> Kỹ thuật này không ghi đè byte nào trong bộ nhớ. Các công cụ phát hiện patch (kiểm tra integrity của ntdll.dll, amsi.dll) sẽ không phát hiện. Hardware breakpoint nằm trong thanh ghi CPU, không phải RAM.
+  </div>
+</div>
+
+<!-- SetupPatchlessBypass -->
+<div class="func-card" id="ev-SetupPatchlessBypass">
+  <h3>SetupPatchlessBypass()</h3>
+  <div class="signature">BOOL SetupPatchlessBypass(BOOL bEtw, BOOL bAmsi)</div>
+
+  <h4>Chức năng</h4>
+  <p>Thiết lập toàn bộ hệ thống bypass: đăng ký VEH handler và cài hardware breakpoint.</p>
+
+  <h4>Cách hoạt động</h4>
+  <div class="flow-box">
+    <div class="flow-step"><div class="flow-num">1</div><div class="flow-text">Load <code>ntdll.dll</code> (đã nạp sẵn trong mọi process Windows).</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">2</div><div class="flow-text">Đăng ký <code>VehHandler</code> bằng <code>AddVectoredExceptionHandler(1, ...)</code>. Tham số <code>1</code> = ưu tiên cao nhất.</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">3</div><div class="flow-text">Lấy context hiện tại của thread (<code>GetThreadContext</code>) để đọc thanh ghi Debug.</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">4</div><div class="flow-text"><strong>Nếu bật ETW:</strong> Lấy địa chỉ <code>NtTraceControl</code> bằng <code>GetProcAddress</code>. Set <code>Dr0 = địa chỉ</code>, bật bit 0 của <code>Dr7</code> (enable BP0).</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">5</div><div class="flow-text"><strong>Nếu bật AMSI:</strong> Load <code>amsi.dll</code>, lấy địa chỉ <code>AmsiScanBuffer</code>. Set <code>Dr1 = địa chỉ</code>, bật bit 2 của <code>Dr7</code> (enable BP1).</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">6</div><div class="flow-text">Dùng <code>NtContinue(&ctx, FALSE)</code> để áp dụng context mới (bao gồm Dr0/Dr1/Dr7) cho thread hiện tại.</div></div>
+  </div>
+
+  <h4>Thanh ghi Debug</h4>
+  <table>
+    <tr><th>Thanh ghi</th><th>Vai trò</th><th>Giá trị set</th></tr>
+    <tr><td><code>Dr0</code></td><td>Địa chỉ breakpoint 0</td><td>Địa chỉ <code>NtTraceControl</code></td></tr>
+    <tr><td><code>Dr1</code></td><td>Địa chỉ breakpoint 1</td><td>Địa chỉ <code>AmsiScanBuffer</code></td></tr>
+    <tr><td><code>Dr7</code></td><td>Control register</td><td>Bit 0 = enable Dr0, Bit 2 = enable Dr1</td></tr>
+  </table>
+
+  <div class="callout">
+    <strong>Tại sao dùng NtContinue thay vì SetThreadContext?</strong> <code>SetThreadContext</code> không thể set context cho chính thread đang chạy (nó cần thread bị suspend). <code>NtContinue</code> là hàm nội bộ của ntdll, cho phép thay đổi context và tiếp tục thực thi trên cùng thread &mdash; giống như "tự teleport" thanh ghi.
+  </div>
+</div>
+</section>
+
+<!-- =============================================== -->
+<!--  THREAD_SUSPEND.C                               -->
+<!-- =============================================== -->
+<section class="file-section" id="thread">
+<div class="file-header">
+  <div class="icon">T</div>
+  <div>
+    <h2>thread_suspend.c</h2>
+    <div class="file-desc" style="background:none;padding:0;margin:0;">Thread Suspension / Resume</div>
+  </div>
+  <span class="path">src/poc/thread_suspend.c</span>
+</div>
+
+<div class="file-desc">
+  Đóng băng và mở lại tất cả thread khác trong process. Mục đích: đảm bảo không có thread nào can thiệp trong quá trình hook/bypass.
+</div>
+
+<!-- SuspendOtherThreads -->
+<div class="func-card" id="ts-Suspend">
+  <h3>SuspendOtherThreads()</h3>
+  <div class="signature">BOOL SuspendOtherThreads()</div>
+
+  <h4>Chức năng</h4>
+  <p>Duyệt qua tất cả thread trong process hiện tại, suspend (đóng băng) mọi thread <strong>trừ thread hiện tại</strong>.</p>
+
+  <h4>Cách hoạt động</h4>
+  <ul>
+    <li>Lấy PID và TID hiện tại (<code>GetCurrentProcessId</code>, <code>GetCurrentThreadId</code>).</li>
+    <li>Tạo snapshot của tất cả thread trên hệ thống bằng <code>CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0)</code>.</li>
+    <li>Duyệt từng thread: nếu thuộc cùng process <strong>và</strong> không phải thread hiện tại:
+      <ul>
+        <li>Mở thread bằng <code>OpenThread(THREAD_SUSPEND_RESUME, ...)</code>.</li>
+        <li>Gọi <code>SuspendThread(hThread)</code> để đóng băng.</li>
+      </ul>
+    </li>
+  </ul>
+</div>
+
+<!-- ResumeOtherThreads -->
+<div class="func-card" id="ts-Resume">
+  <h3>ResumeOtherThreads()</h3>
+  <div class="signature">BOOL ResumeOtherThreads()</div>
+
+  <h4>Chức năng</h4>
+  <p>Logic giống hệt <code>SuspendOtherThreads()</code> nhưng gọi <code>ResumeThread()</code> thay vì <code>SuspendThread()</code>.</p>
+
+  <div class="callout">
+    <strong>Tại sao cần suspend thread?</strong> Khi DLL hook return address hay cài hardware breakpoint, nếu thread khác đang chạy song song (ví dụ thread của host app), nó có thể gặp crash hoặc race condition. Suspend trước &rarr; hooking an toàn &rarr; resume sau.
+  </div>
+</div>
+</section>
+
+<!-- =============================================== -->
+<!--  CONTROL_FLOW.C                                 -->
+<!-- =============================================== -->
+<section class="file-section" id="cfr">
+<div class="file-header">
+  <div class="icon">CF</div>
+  <div>
+    <h2>control_flow.c</h2>
+    <div class="file-desc" style="background:none;padding:0;margin:0;">LoadLibrary Control Flow Redirection</div>
+  </div>
+  <span class="path">src/poc/control_flow.c</span>
+</div>
+
+<div class="file-desc">
+  <p>Kỹ thuật phức tạp nhất trong dự án. Mục tiêu: <strong>chuyển hướng luồng thực thi</strong> bằng cách ghi đè return address của <code>LoadLibrary</code> trên call stack.</p>
+  <p><strong>Bối cảnh:</strong> Khi <code>hpbprndi.exe</code> gọi <code>LoadLibrary("hpbprndiLOC.dll")</code>, nó lưu địa chỉ return lên stack. <code>DllMain</code> chạy bên trong <code>LoadLibrary</code>. Kỹ thuật này tìm và ghi đè return address đó &rarr; khi <code>LoadLibrary</code> trả về, nó không quay lại <code>hpbprndi.exe</code> mà nhảy vào hàm <code>MainRedirectTargetFunction()</code>.</p>
+</div>
+
+<!-- GetLoadLibraryReturnAddress -->
+<div class="func-card" id="cf-GetLoadLibraryReturnAddress">
+  <h3>GetLoadLibraryReturnAddress()</h3>
+  <div class="signature">UINT_PTR GetLoadLibraryReturnAddress()</div>
+
+  <h4>Chức năng</h4>
+  <p>Duyệt call stack (stack walking) để tìm return address của hàm <code>LoadLibrary</code>.</p>
+
+  <h4>Cách hoạt động</h4>
+  <ul>
+    <li>Load <code>dbghelp.dll</code> và lấy 2 function pointer cần thiết: <code>SymFunctionTableAccess64</code> và <code>SymGetModuleBase64</code>.</li>
+    <li>Chụp context hiện tại bằng <code>RtlCaptureContext()</code>.</li>
+    <li>Khởi tạo symbol engine: <code>SymInitialize()</code>.</li>
+    <li>Dùng <code>StackWalk64()</code> để duyệt từng frame trên call stack.</li>
+    <li>Với mỗi frame, dùng <code>SymFromAddr()</code> để lấy tên hàm.</li>
+    <li>Khi gặp frame có tên là <code>LoadLibraryA</code>, <code>LoadLibraryW</code>, <code>LoadLibraryExA</code>, hoặc <code>LoadLibraryExW</code> &rarr; lấy <code>AddrReturn.Offset</code> (địa chỉ mà LoadLibrary sẽ return về).</li>
+    <li>Dọn dẹp: <code>SymCleanup()</code>.</li>
+  </ul>
+
+  <div class="callout">
+    <strong>Stack Walking:</strong> Khi hàm A gọi hàm B, địa chỉ return (nơi B sẽ nhảy về sau khi xong) được push lên stack. <code>StackWalk64</code> đi ngược từ frame hiện tại (DllMain) qua LoadLibrary, qua caller (hpbprndi.exe)... Nó cho ta thấy chuỗi gọi hàm và return address của từng bước.
+  </div>
+</div>
+
+<!-- SaveOriginalBytes -->
+<div class="func-card" id="cf-SaveOriginalBytes">
+  <h3>SaveOriginalBytes()</h3>
+  <div class="signature">LPVOID SaveOriginalBytes(LPCVOID lpAddress, SIZE_T cbSize)</div>
+
+  <h4>Chức năng</h4>
+  <p>Sao lưu bytes gốc tại một địa chỉ trong bộ nhớ, trước khi ghi đè (hook). Dùng để unhook sau này.</p>
+
+  <h4>Cách hoạt động</h4>
+  <ul>
+    <li>Cấp phát 2 buffer: <code>lpFinal</code> (kết quả) và <code>lpTemp</code> (tạm).</li>
+    <li>Copy bytes từ địa chỉ gốc vào <code>lpTemp</code>.</li>
+    <li>Set quyền <code>PAGE_EXECUTE_READWRITE</code> cho <code>lpFinal</code> (vì bytes là mã máy, cần quyền execute).</li>
+    <li>Copy <code>lpTemp</code> &rarr; <code>lpFinal</code>.</li>
+    <li>Khôi phục quyền bộ nhớ gốc.</li>
+    <li>Trả về <code>lpFinal</code> &mdash; bản sao lưu an toàn của bytes gốc.</li>
+  </ul>
+</div>
+
+<!-- SearchTargetAddress -->
+<div class="func-card" id="cf-SearchTargetAddress">
+  <h3>SearchTargetAddress()</h3>
+  <div class="signature">LPVOID SearchTargetAddress(LPCVOID lpStartAddress)</div>
+
+  <h4>Chức năng</h4>
+  <p>Tìm chính xác địa chỉ bắt đầu của <code>MainRedirectTargetFunction()</code> trong bộ nhớ, bằng cách tìm pattern <code>0x50 0x56</code> (PUSH RAX; PUSH RSI).</p>
+
+  <h4>Cách hoạt động</h4>
+  <ul>
+    <li>Copy 32 bytes từ <code>lpStartAddress</code> (gần <code>g_pNearTargetAddress</code> &mdash; được set bởi <code>TargetFunction()</code> trong assembly).</li>
+    <li>Duyệt tìm cặp byte <code>0x50</code> <code>0x56</code> &mdash; đây là prologue điển hình (mở đầu) của hàm target.</li>
+    <li>Trả về địa chỉ tìm được.</li>
+  </ul>
+
+  <div class="callout">
+    <strong>Tại sao tìm bằng pattern?</strong> Hàm <code>TargetFunction()</code> (file assembly) đặt biến global <code>g_pNearTargetAddress</code> gần vị trí hàm thật. Nhưng do compiler có thể thêm padding/alignment, địa chỉ chính xác cần tìm bằng pattern matching opcode.
+  </div>
+</div>
+
+<!-- HookAtAddress -->
+<div class="func-card" id="cf-HookAtAddress">
+  <h3>HookAtAddress()</h3>
+  <div class="signature">BOOL HookAtAddress(LPVOID lpPatch, LPVOID pTarget)</div>
+
+  <h4>Chức năng</h4>
+  <p>Ghi đè 13 bytes tại <code>lpPatch</code> (return address của LoadLibrary) bằng mã máy nhảy đến <code>pTarget</code> (MainRedirectTargetFunction).</p>
+
+  <h4>Cách hoạt động</h4>
+  <ul>
+    <li>Thay đổi quyền bộ nhớ thành <code>PAGE_EXECUTE_READWRITE</code>.</li>
+    <li>Ghi shellcode 13 bytes:
+<pre><span class="cm">// MOV R10, &lt;target_address>  (10 bytes)</span>
+<span class="num">49 BA</span> <span class="str">[8 bytes: địa chỉ 64-bit]</span>
+<span class="cm">// CALL R10                    (3 bytes)</span>
+<span class="num">41 FF D2</span></pre>
+    </li>
+    <li>Khôi phục quyền bộ nhớ gốc.</li>
+    <li><strong>Hiệu quả:</strong> Khi LoadLibrary cố "return" về địa chỉ gốc, thay vào đó nó thực thi shellcode &rarr; nhảy vào <code>MainRedirectTargetFunction()</code>.</li>
+  </ul>
+</div>
+
+<!-- UnhookAtAddress -->
+<div class="func-card" id="cf-UnhookAtAddress">
+  <h3>UnhookAtAddress()</h3>
+  <div class="signature">BOOL UnhookAtAddress(LPCVOID lpSaved, LPVOID lpPatch, SIZE_T cbSize)</div>
+
+  <h4>Chức năng</h4>
+  <p>Khôi phục bytes gốc đã được lưu bởi <code>SaveOriginalBytes()</code>. Ghi đè ngược shellcode bằng bytes ban đầu.</p>
+</div>
+
+<!-- MainRedirectTargetFunction -->
+<div class="func-card" id="cf-MainRedirect">
+  <h3>MainRedirectTargetFunction()</h3>
+  <div class="signature">VOID MainRedirectTargetFunction()</div>
+
+  <h4>Chức năng</h4>
+  <p>Hàm đích mà LoadLibrary sẽ "return" vào sau khi bị hook. Đơn giản gọi <code>ExecuteStage1Payload()</code> để bắt đầu chuỗi hành động chính.</p>
+
+  <div class="callout">
+    <strong>Tóm tắt flow CFR:</strong><br>
+    <code>hpbprndi.exe</code> gọi <code>LoadLibrary("hpbprndiLOC.dll")</code><br>
+    &rarr; <code>DllMain</code> chạy, hook return address<br>
+    &rarr; LoadLibrary "return" nhưng nhảy vào <code>MainRedirectTargetFunction</code><br>
+    &rarr; Gọi <code>ExecuteStage1Payload()</code><br>
+    &rarr; Stage 1 payload chạy
+  </div>
+</div>
+</section>
+
+<!-- =============================================== -->
+<!--  DECRYPT_PAYLOAD.C                              -->
+<!-- =============================================== -->
+<section class="file-section" id="decrypt">
+<div class="file-header">
+  <div class="icon">D</div>
+  <div>
+    <h2>decrypt_payload.c</h2>
+    <div class="file-desc" style="background:none;padding:0;margin:0;">AES-256-CBC Payload Decryption</div>
+  </div>
+  <span class="path">src/decrypt_payload.c</span>
+</div>
+
+<div class="file-desc">
+  <p>Giải mã file payload đã mã hóa bằng AES-256-CBC. Key và IV được tạo từ một <strong>seed number</strong> cố định: <code>"2337973361"</code>.</p>
+  <p><strong>Thuật toán:</strong> Key = SHA-256(seed), IV = MD5(seed). Dùng Windows CNG (Cryptography Next Generation) API qua <code>bcrypt.h</code>.</p>
+</div>
+
+<!-- DeriveKeyAndIV -->
+<div class="func-card" id="dp-DeriveKeyAndIV">
+  <h3>DeriveKeyAndIV()</h3>
+  <div class="signature">static BOOL DeriveKeyAndIV(const char* seed, BYTE* pKey, DWORD cbKey, BYTE* pIV, DWORD cbIV)</div>
+
+  <h4>Chức năng</h4>
+  <p>Từ chuỗi seed, tạo ra 32-byte AES key và 16-byte IV.</p>
+
+  <h4>Cách hoạt động</h4>
+  <ul>
+    <li><strong>Tạo Key (32 bytes):</strong>
+      <ul>
+        <li>Mở SHA-256 algorithm: <code>BCryptOpenAlgorithmProvider(&hAlg, BCRYPT_SHA256_ALGORITHM, ...)</code></li>
+        <li>Tạo hash object: <code>BCryptCreateHash()</code></li>
+        <li>Nạp dữ liệu seed: <code>BCryptHashData()</code></li>
+        <li>Lấy kết quả 32 bytes: <code>BCryptFinishHash()</code></li>
+      </ul>
+    </li>
+    <li><strong>Tạo IV (16 bytes):</strong> Quy trình tương tự nhưng dùng MD5 thay SHA-256.</li>
+  </ul>
+
+  <h4>Ví dụ</h4>
+<pre><span class="cm">// Seed = "2337973361"</span>
+Key = SHA256(<span class="str">"2337973361"</span>) = <span class="num">32 bytes</span>
+IV  = MD5(<span class="str">"2337973361"</span>)    = <span class="num">16 bytes</span></pre>
+
+  <div class="callout">
+    <strong>Tại sao dùng seed thay vì key trực tiếp?</strong> Lưu key/IV trực tiếp trong binary dễ bị tìm thấy bằng strings/hex editor. Lưu seed number trông vô hại hơn &mdash; chỉ 10 ký tự số. Phải biết thuật toán (SHA256 cho key, MD5 cho IV) mới khôi phục được.
+  </div>
+</div>
+
+<!-- DecryptPayloadFile -->
+<div class="func-card" id="dp-DecryptPayloadFile">
+  <h3>DecryptPayloadFile()</h3>
+  <div class="signature">BOOL DecryptPayloadFile(LPCWSTR wszInputPath, BYTE** ppDecrypted, DWORD* pcbDecrypted)</div>
+
+  <h4>Chức năng</h4>
+  <p>Đọc file mã hóa, giải mã AES-256-CBC, trả dữ liệu giải mã qua con trỏ output.</p>
+
+  <h4>Cách hoạt động</h4>
+  <div class="flow-box">
+    <div class="flow-step"><div class="flow-num">1</div><div class="flow-text"><strong>Đọc file mã hóa</strong> vào RAM: <code>CreateFileW</code> &rarr; <code>GetFileSize</code> &rarr; <code>HeapAlloc</code> &rarr; <code>ReadFile</code>.</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">2</div><div class="flow-text"><strong>Tạo key/IV</strong> từ seed bằng <code>DeriveKeyAndIV()</code>.</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">3</div><div class="flow-text"><strong>Setup AES:</strong> Mở AES provider &rarr; Set CBC mode &rarr; Tạo symmetric key từ 32-byte key.</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">4</div><div class="flow-text"><strong>Decrypt lần 1</strong> (dry run): <code>BCryptDecrypt(..., NULL, 0, &cbPlaintext, ...)</code> &mdash; output = NULL để lấy kích thước output.</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">5</div><div class="flow-text"><strong>Cấp phát bộ nhớ</strong> cho dữ liệu giải mã: <code>HeapAlloc(cbPlaintext)</code>.</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">6</div><div class="flow-text"><strong>Decrypt lần 2</strong> (thật): <code>BCryptDecrypt(..., *ppDecrypted, cbPlaintext, pcbDecrypted, BCRYPT_BLOCK_PADDING)</code> &mdash; ghi kết quả vào buffer.</div></div>
+  </div>
+
+  <h4>Chi tiết quan trọng</h4>
+  <ul>
+    <li><strong>IV copy:</strong> <code>BCryptDecrypt</code> thay đổi IV trong quá trình giải mã (do CBC mode dùng IV cho block đầu, rồi dùng ciphertext block trước cho block sau). Vì gọi 2 lần, cần copy IV lại trước lần 2.</li>
+    <li><strong>BCRYPT_BLOCK_PADDING:</strong> AES-CBC cần padding (PKCS7) để dữ liệu chia hết cho block size (16 bytes). Flag này bảo hàm tự xử lý padding.</li>
+    <li><strong>Output qua con trỏ:</strong> <code>*ppDecrypted</code> trỏ đến vùng nhớ chứa dữ liệu giải mã. Caller phải gọi <code>FreeDecryptedPayload()</code> khi xong.</li>
+  </ul>
+</div>
+</section>
+
+<!-- =============================================== -->
+<!--  WMI_REGISTRY.C                                 -->
+<!-- =============================================== -->
+<section class="file-section" id="wmi">
+<div class="file-header">
+  <div class="icon">W</div>
+  <div>
+    <h2>wmi_registry.c</h2>
+    <div class="file-desc" style="background:none;padding:0;margin:0;">WMI-based Registry Operations</div>
+  </div>
+  <span class="path">src/wmi_registry.c</span>
+</div>
+
+<div class="file-desc">
+  <p>Thao tác registry thông qua <strong>WMI</strong> (Windows Management Instrumentation) thay vì dùng API registry trực tiếp (<code>RegSetValueEx</code>). Khi dùng WMI, hành động ghi registry thực tế được thực hiện bởi <code>wmiprvse.exe</code> (WMI Provider Host) &mdash; không phải process của malware.</p>
+  <p>File này chứa 2 chức năng chính: copy đăng ký ADODB.Stream vào HKCU, và đăng ký 3 COM CLSIDs.</p>
+</div>
+
+<!-- WmiExecMethod -->
+<div class="func-card" id="wmi-WmiExecMethod">
+  <h3>WmiExecMethod()</h3>
+  <div class="signature">static HRESULT WmiExecMethod(IWbemServices* pSvc, LPCWSTR wszMethod, LONG hDefKey, LPCWSTR wszSubKey, LPCWSTR wszValueName, LPCWSTR wszValue)</div>
+
+  <h4>Chức năng</h4>
+  <p>Hàm helper gọi một phương thức của <code>StdRegProv</code> (WMI Registry Provider). Hỗ trợ cả <code>CreateKey</code> (tạo registry key) và <code>SetStringValue</code> (ghi giá trị string).</p>
+
+  <h4>Cách hoạt động</h4>
+  <ul>
+    <li>Lấy class <code>StdRegProv</code> từ WMI: <code>pSvc-&gt;GetObject("StdRegProv")</code>.</li>
+    <li>Lấy định nghĩa method (CreateKey hoặc SetStringValue): <code>pClass-&gt;GetMethod()</code>.</li>
+    <li>Tạo instance input parameters: <code>pDef-&gt;SpawnInstance()</code>.</li>
+    <li>Set các tham số bắt buộc:
+      <ul>
+        <li><code>hDefKey</code> = <code>0x80000001</code> (HKEY_CURRENT_USER)</li>
+        <li><code>sSubKeyName</code> = đường dẫn registry key</li>
+      </ul>
+    </li>
+    <li>Nếu <code>wszValueName != NULL</code>: set thêm <code>sValueName</code> (tên value).</li>
+    <li>Nếu <code>wszValue != NULL</code>: set thêm <code>sValue</code> (giá trị).</li>
+    <li>Gọi <code>pSvc-&gt;ExecMethod("StdRegProv", method, pIn)</code>.</li>
+  </ul>
+
+  <h4>Cách phân biệt CreateKey vs SetStringValue</h4>
+  <table>
+    <tr><th>Method</th><th>wszValueName</th><th>wszValue</th></tr>
+    <tr><td><code>CreateKey</code></td><td><code>NULL</code></td><td><code>NULL</code></td></tr>
+    <tr><td><code>SetStringValue</code></td><td>Tên value (ví dụ <code>L""</code> = default)</td><td>Giá trị cần ghi</td></tr>
+  </table>
+
+  <h4>Ví dụ gọi</h4>
+<pre><span class="cm">// Tạo key mới:</span>
+<span class="fn">WmiExecMethod</span>(pSvc, <span class="str">L"CreateKey"</span>, HKCU, key, <span class="kw">NULL</span>, <span class="kw">NULL</span>);
+<span class="cm">// Ghi giá trị string:</span>
+<span class="fn">WmiExecMethod</span>(pSvc, <span class="str">L"SetStringValue"</span>, HKCU, ips, <span class="str">L""</span>, <span class="str">L"msado15.dll"</span>);</pre>
+</div>
+
+<!-- ConnectWmi64 -->
+<div class="func-card" id="wmi-ConnectWmi64">
+  <h3>ConnectWmi64()</h3>
+  <div class="signature">static IWbemServices* ConnectWmi64(void)</div>
+
+  <h4>Chức năng</h4>
+  <p>Kết nối đến WMI namespace <code>ROOT\DEFAULT</code> (nơi chứa <code>StdRegProv</code>) với 64-bit registry view.</p>
+
+  <h4>Cách hoạt động</h4>
+  <ul>
+    <li>Tạo <code>WbemLocator</code> COM object: <code>CoCreateInstance(CLSID_WbemLocator)</code>.</li>
+    <li>Tạo <code>WbemContext</code> với <code>__ProviderArchitecture = 64</code> và <code>__RequiredArchitecture = 64</code> &mdash; đảm bảo đọc/ghi registry 64-bit (không phải WoW64 view).</li>
+    <li>Kết nối: <code>pLoc-&gt;ConnectServer("ROOT\\DEFAULT")</code>.</li>
+    <li>Set security blanket: <code>CoSetProxyBlanket()</code> với <code>RPC_C_IMP_LEVEL_IMPERSONATE</code> &mdash; cho phép WMI server giả danh identity của caller.</li>
+    <li>Trả về <code>IWbemServices*</code> &mdash; interface để gọi WMI methods.</li>
+  </ul>
+</div>
+
+<!-- CopyADODBStreamRegistration -->
+<div class="func-card" id="wmi-CopyADODB">
+  <h3>CopyADODBStreamRegistration()</h3>
+  <div class="signature">BOOL CopyADODBStreamRegistration(void)</div>
+
+  <h4>Chức năng</h4>
+  <p>Sao chép đăng ký COM của ADODB.Stream vào HKCU để có thể khởi tạo COM object này mà không cần quyền admin.</p>
+
+  <h4>Tại sao cần?</h4>
+  <p>ADODB.Stream được đăng ký trong <code>HKCR</code> (HKEY_CLASSES_ROOT = HKLM\Software\Classes). Nếu malware tạo COM object trực tiếp, nó sẽ dùng bản đăng ký từ HKCR. Nhưng bằng cách copy vào <code>HKCU\Software\Classes</code> (không cần admin), COM runtime sẽ ưu tiên bản HKCU &mdash; cho phép kiểm soát hơn.</p>
+
+  <h4>Registry được tạo</h4>
+<pre><span class="str">HKCU\Software\Classes\CLSID\{00000566-0000-0010-8000-00AA006D2EA4}</span>
+  (Default) = <span class="str">"ADODB.Stream"</span>
+  <span class="str">\InprocServer32</span>
+    (Default)        = <span class="str">"msado15.dll"</span>
+    ThreadingModel   = <span class="str">"Both"</span></pre>
+</div>
+
+<!-- RegisterCOMClass -->
+<div class="func-card" id="wmi-RegisterCOM">
+  <h3>RegisterCOMClass()</h3>
+  <div class="signature">BOOL RegisterCOMClass(LPCWSTR wszClsid, LPCWSTR wszAssemblyPath)</div>
+
+  <h4>Chức năng</h4>
+  <p>Đăng ký một COM CLSID trong HKCU, trỏ đến file payload. Khi Windows COM khởi tạo object từ CLSID này, nó sẽ load file payload.</p>
+
+  <h4>Registry được tạo (cho mỗi CLSID)</h4>
+<pre><span class="str">HKCU\Software\Classes\CLSID\{CLSID}</span>
+  <span class="str">\InprocServer32</span>
+    (Default)        = <span class="str">"mscoree.dll"</span>      <span class="cm">// .NET CLR host</span>
+    ThreadingModel   = <span class="str">"Both"</span>
+    CodeBase         = <span class="str">"C:\...\jtjdypzmb.yqg"</span>  <span class="cm">// payload path</span>
+    RuntimeVersion   = <span class="str">"v4.0.30319"</span>       <span class="cm">// .NET 4.x</span></pre>
+
+  <div class="callout">
+    <strong>Cơ chế:</strong> <code>mscoree.dll</code> là .NET CLR host. Khi COM tạo instance từ CLSID &rarr; load <code>mscoree.dll</code> &rarr; đọc <code>CodeBase</code> để tìm .NET assembly &rarr; load assembly (<code>jtjdypzmb.yqg</code>) &rarr; thực thi code bên trong. Đây là cách Kazuar chuyển từ native code sang .NET payload.
+  </div>
+</div>
+</section>
+
+<!-- =============================================== -->
+<!--  ADODB_STREAM.C                                 -->
+<!-- =============================================== -->
+<section class="file-section" id="adodb">
+<div class="file-header">
+  <div class="icon">A</div>
+  <div>
+    <h2>adodb_stream.c</h2>
+    <div class="file-desc" style="background:none;padding:0;margin:0;">Write File via ADODB.Stream COM</div>
+  </div>
+  <span class="path">src/adodb_stream.c</span>
+</div>
+
+<div class="file-desc">
+  <p>Ghi dữ liệu ra file thông qua <strong>ADODB.Stream</strong> COM object thay vì dùng API file thông thường (<code>CreateFile</code>/<code>WriteFile</code>). Mục đích: né hook của EDR trên các API file I/O.</p>
+  <p>ADODB.Stream là COM object dùng trong ADO (ActiveX Data Objects), bình thường dùng để xử lý binary/text data trong ứng dụng database. Kazuar "mượn" nó để ghi file.</p>
+</div>
+
+<!-- DispatchPutI4 -->
+<div class="func-card" id="ad-DispatchPutI4">
+  <h3>DispatchPutI4()</h3>
+  <div class="signature">static HRESULT DispatchPutI4(IDispatch* p, LPCWSTR prop, LONG val)</div>
+
+  <h4>Chức năng</h4>
+  <p>Helper function: set một property kiểu số nguyên (VT_I4) trên COM object thông qua IDispatch (late-binding).</p>
+
+  <h4>Cách hoạt động</h4>
+  <ul>
+    <li>Lấy DISPID (ID nội bộ) của property bằng <code>GetIDsOfNames()</code>.</li>
+    <li>Tạo <code>VARIANT</code> với giá trị số nguyên.</li>
+    <li>Gọi <code>Invoke()</code> với flag <code>DISPATCH_PROPERTYPUT</code>.</li>
+  </ul>
+
+  <h4>Ví dụ</h4>
+<pre><span class="fn">DispatchPutI4</span>(pStream, <span class="str">L"Type"</span>, <span class="num">1</span>);   <span class="cm">// pStream.Type = 1 (adTypeBinary)</span>
+<span class="fn">DispatchPutI4</span>(pStream, <span class="str">L"Mode"</span>, <span class="num">3</span>);   <span class="cm">// pStream.Mode = 3 (adModeReadWrite)</span></pre>
+
+  <div class="callout">
+    <strong>IDispatch / Late-binding:</strong> Thay vì gọi phương thức COM trực tiếp qua vtable (cần biết interface tại compile time), <code>IDispatch</code> cho phép gọi bằng tên string tại runtime. Giống như dùng reflection trong C# hay Java. Malware thích cách này vì không cần import thư viện COM cụ thể &mdash; giảm dấu vết trong import table.
+  </div>
+</div>
+
+<!-- DispatchCall -->
+<div class="func-card" id="ad-DispatchCall">
+  <h3>DispatchCall()</h3>
+  <div class="signature">static HRESULT DispatchCall(IDispatch* p, LPCWSTR method, VARIANT* args, UINT cArgs)</div>
+
+  <h4>Chức năng</h4>
+  <p>Helper function: gọi một method trên COM object qua IDispatch. Tương tự <code>DispatchPutI4</code> nhưng dùng flag <code>DISPATCH_METHOD</code> và hỗ trợ nhiều tham số.</p>
+
+  <h4>Ví dụ</h4>
+<pre><span class="fn">DispatchCall</span>(pStream, <span class="str">L"Open"</span>, <span class="kw">NULL</span>, <span class="num">0</span>);        <span class="cm">// pStream.Open()</span>
+<span class="fn">DispatchCall</span>(pStream, <span class="str">L"Write"</span>, &amp;vData, <span class="num">1</span>);     <span class="cm">// pStream.Write(data)</span>
+<span class="fn">DispatchCall</span>(pStream, <span class="str">L"SaveToFile"</span>, args, <span class="num">2</span>);  <span class="cm">// pStream.SaveToFile(path, 2)</span>
+<span class="fn">DispatchCall</span>(pStream, <span class="str">L"Close"</span>, <span class="kw">NULL</span>, <span class="num">0</span>);       <span class="cm">// pStream.Close()</span></pre>
+</div>
+
+<!-- WriteFileViaADODB -->
+<div class="func-card" id="ad-WriteFileViaADODB">
+  <h3>WriteFileViaADODB()</h3>
+  <div class="signature">BOOL WriteFileViaADODB(LPCWSTR wszFilePath, const BYTE* pData, DWORD cbData)</div>
+
+  <h4>Chức năng</h4>
+  <p>Ghi dữ liệu binary ra file bằng ADODB.Stream COM object.</p>
+
+  <h4>Cách hoạt động</h4>
+  <div class="flow-box">
+    <div class="flow-step"><div class="flow-num">1</div><div class="flow-text">Tạo ADODB.Stream object: <code>CoCreateInstance({00000566-...}, IID_IDispatch)</code></div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">2</div><div class="flow-text">Set <code>Type = 1</code> (binary mode) và <code>Mode = 3</code> (read/write)</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">3</div><div class="flow-text">Gọi <code>Open()</code></div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">4</div><div class="flow-text">Tạo <code>SAFEARRAY</code> chứa dữ liệu binary, gọi <code>Write(safearray)</code></div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">5</div><div class="flow-text">Gọi <code>SaveToFile(path, 2)</code> &mdash; <code>2</code> = adSaveCreateOverWrite (ghi đè nếu file đã tồn tại)</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">6</div><div class="flow-text">Gọi <code>Close()</code> và release COM object</div></div>
+  </div>
+
+  <h4>Chi tiết SAFEARRAY</h4>
+  <p><code>SAFEARRAY</code> là kiểu mảng an toàn của COM/OLE. ADODB.Stream.Write yêu cầu dữ liệu binary phải nằm trong SAFEARRAY kiểu <code>VT_UI1</code> (byte array):</p>
+  <ul>
+    <li><code>SafeArrayCreate(VT_UI1, 1, &bound)</code> &mdash; tạo mảng 1 chiều.</li>
+    <li><code>SafeArrayAccessData()</code> &mdash; lock mảng và lấy con trỏ trực tiếp.</li>
+    <li><code>memcpy()</code> &mdash; copy dữ liệu vào mảng.</li>
+    <li><code>SafeArrayUnaccessData()</code> &mdash; unlock.</li>
+  </ul>
+</div>
+</section>
+
+<!-- =============================================== -->
+<!--  COM_FOLDER.C                                   -->
+<!-- =============================================== -->
+<section class="file-section" id="comfolder">
+<div class="file-header">
+  <div class="icon">F</div>
+  <div>
+    <h2>com_folder.c</h2>
+    <div class="file-desc" style="background:none;padding:0;margin:0;">COM Shell Folder Creation</div>
+  </div>
+  <span class="path">src/poc/com_folder.c</span>
+</div>
+
+<div class="file-desc">
+  <p>Tạo folder thông qua <strong>Shell COM</strong> (Windows Explorer interface). Thay vì gọi <code>CreateDirectory()</code>, malware yêu cầu <code>explorer.exe</code> tạo folder &mdash; hành động xuất hiện như explorer tạo folder bình thường.</p>
+</div>
+
+<!-- DispatchGet -->
+<div class="func-card" id="cf2-DispatchGet">
+  <h3>DispatchGet()</h3>
+  <div class="signature">static HRESULT DispatchGet(IDispatch* pDisp, LPCWSTR wszName, VARIANT* pArgs, UINT cArgs, VARIANT* pResult)</div>
+
+  <h4>Chức năng</h4>
+  <p>Helper: lấy property hoặc gọi method trên COM object qua IDispatch, tự động chọn <code>DISPATCH_METHOD</code> (nếu có args) hoặc <code>DISPATCH_PROPERTYGET</code> (nếu không args).</p>
+</div>
+
+<!-- CreateFolderViaCOM -->
+<div class="func-card" id="cf2-CreateFolderViaCOM">
+  <h3>CreateFolderViaCOM()</h3>
+  <div class="signature">BOOL CreateFolderViaCOM(LPCWSTR wszNamespace, LPCWSTR wszFolderName)</div>
+
+  <h4>Chức năng</h4>
+  <p>Tạo một folder con bên trong <code>wszNamespace</code> (đường dẫn cha), thông qua chuỗi Shell COM objects.</p>
+
+  <h4>Cách hoạt động (chuỗi COM)</h4>
+  <div class="flow-box">
+    <div class="flow-step"><div class="flow-num">1</div><div class="flow-text"><strong>ShellWindows</strong>: Tạo <code>IShellWindows</code> object (<code>CLSCTX_LOCAL_SERVER</code> &rarr; chạy trong <code>explorer.exe</code>).</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">2</div><div class="flow-text"><strong>Item(0)</strong>: Lấy cửa sổ Explorer đầu tiên đang mở (Shell Window object).</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">3</div><div class="flow-text"><strong>Document</strong>: Lấy Shell Folder View Document từ cửa sổ.</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">4</div><div class="flow-text"><strong>Application</strong>: Lấy Shell.Application object (interface chính của Windows Shell).</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">5</div><div class="flow-text"><strong>NameSpace(path)</strong>: Lấy Folder object đại diện cho thư mục cha.</div></div>
+    <div class="flow-arrow">&darr;</div>
+    <div class="flow-step"><div class="flow-num">6</div><div class="flow-text"><strong>NewFolder(name)</strong>: Tạo folder con mới bên trong thư mục cha.</div></div>
+  </div>
+
+  <h4>Ví dụ gọi</h4>
+<pre><span class="fn">CreateFolderViaCOM</span>(<span class="str">L"C:\\ProgramData"</span>, <span class="str">L"WindowsSupport"</span>);
+<span class="fn">CreateFolderViaCOM</span>(<span class="str">L"C:\\ProgramData\\WindowsSupport"</span>, <span class="str">L"Packages"</span>);
+<span class="fn">CreateFolderViaCOM</span>(<span class="str">L"C:\\...\\Packages"</span>, <span class="str">L"Drivers"</span>);</pre>
+
+  <div class="callout">
+    <strong>Tại sao phức tạp như vậy chỉ để tạo folder?</strong> <code>CreateDirectory()</code> API sẽ hiển thị trong process monitor là "malware.dll gọi CreateDirectory". Nhưng qua Shell COM, hành động tạo folder xảy ra trong <code>explorer.exe</code> &mdash; trông như người dùng (hoặc Windows) tạo folder thông qua Explorer. EDR khó liên kết hành động này với DLL độc hại.
+  </div>
+</div>
+</section>
+
+<!-- =============================================== -->
+<!--  COM_ACTIVATE.C                                 -->
+<!-- =============================================== -->
+<section class="file-section" id="comact">
+<div class="file-header">
+  <div class="icon">!</div>
+  <div>
+    <h2>com_activate.c</h2>
+    <div class="file-desc" style="background:none;padding:0;margin:0;">COM Class Activation (Stage 1 &rarr; Stage 2)</div>
+  </div>
+  <span class="path">src/com_activate.c</span>
+</div>
+
+<div class="file-desc">
+  File ngắn nhất nhưng là bước cuối cùng và quan trọng nhất &mdash; kích hoạt Stage 2 payload.
+</div>
+
+<!-- ActivateCOMClasses -->
+<div class="func-card" id="ca-ActivateCOMClasses">
+  <h3>ActivateCOMClasses()</h3>
+  <div class="signature">BOOL ActivateCOMClasses(void)</div>
+
+  <h4>Chức năng</h4>
+  <p>Kích hoạt 3 COM class bằng cách gọi <code>CoCreateInstance()</code> với flag <code>CLSCTX_LOCAL_SERVER</code>.</p>
+
+  <h4>Cách hoạt động</h4>
+  <ul>
+    <li>Duyệt mảng 3 CLSID (đã được đăng ký ở Step E bởi <code>RegisterCOMClass</code>).</li>
+    <li>Với mỗi CLSID: chuyển string thành CLSID struct bằng <code>CLSIDFromString()</code>.</li>
+    <li>Gọi <code>CoCreateInstance(&clsid, NULL, CLSCTX_LOCAL_SERVER, IID_IUnknown, ...)</code>.</li>
+    <li>Release object nếu tạo thành công.</li>
+  </ul>
+
+  <h4>Điều gì xảy ra bên trong Windows COM?</h4>
+  <ul>
+    <li>COM runtime tìm CLSID trong registry &rarr; thấy ở HKCU (do Step E đã đăng ký).</li>
+    <li>Thấy <code>InprocServer32 = mscoree.dll</code> &rarr; load .NET CLR host.</li>
+    <li><code>CLSCTX_LOCAL_SERVER</code> &rarr; COM tạo <code>dllhost.exe</code> (COM Surrogate) để host object.</li>
+    <li><code>dllhost.exe</code> load <code>mscoree.dll</code> &rarr; đọc <code>CodeBase</code> &rarr; load file <code>jtjdypzmb.yqg</code> (payload .NET assembly).</li>
+    <li><strong>Kết quả:</strong> Payload Stage 2 chạy trong <code>dllhost.exe</code> &mdash; một tiến trình Windows hợp pháp.</li>
+  </ul>
+
+  <h4>3 CLSIDs</h4>
+<pre><span class="str">{D6BCEDD7-8E53-4769-9826-24954C975AAC}</span>
+<span class="str">{045CE7DB-2160-4067-BB86-0D54E20FA95D}</span>
+<span class="str">{5806CA31-7A57-4125-AC69-4D597BD5FE38}</span></pre>
+
+  <div class="callout">
+    <strong>Tại sao 3 CLSID?</strong> Mỗi CLSID đại diện cho một component khác nhau của Kazuar backdoor (.NET assembly có nhiều class). Kích hoạt cả 3 đảm bảo tất cả components của Stage 2 được load. Trong simulation này, chỉ log kết quả &mdash; không thực sự execute payload.
+  </div>
+</div>
+</section>
+
+<!-- =============================================== -->
+<!--  LOGGER.C                                       -->
+<!-- =============================================== -->
+<section class="file-section" id="logger">
+<div class="file-header">
+  <div class="icon">L</div>
+  <div>
+    <h2>logger.c</h2>
+    <div class="file-desc" style="background:none;padding:0;margin:0;">Debug Logging</div>
+  </div>
+  <span class="path">src/poc/logger.c</span>
+</div>
+
+<div class="file-desc">
+  Hệ thống logging đơn giản dùng <code>OutputDebugStringA()</code> &mdash; xuất message đến kernel debug output, có thể xem bằng <strong>DebugView</strong> (Sysinternals).
+</div>
+
+<!-- DebugLog -->
+<div class="func-card" id="lg-DebugLog">
+  <h3>DebugLog() / DebugLogEx()</h3>
+  <div class="signature">VOID DebugLog(LPCSTR lpMessage)<br>VOID DebugLogEx(LPCSTR lpMessage, BOOL bPrintError)</div>
+
+  <h4>Chức năng</h4>
+  <ul>
+    <li><code>DebugLog(msg)</code>: Ghi message ra debug output.</li>
+    <li><code>DebugLogEx(msg, TRUE)</code>: Ghi message kèm mã lỗi Windows (<code>GetLastError()</code>).</li>
+  </ul>
+
+  <h4>Cách xem output</h4>
+  <p>Chạy <strong>DebugView</strong> (Sysinternals) trước khi thực thi DLL. Tick "Capture Global Win32" để bắt <code>OutputDebugString</code>. Toàn bộ log từ DLL sẽ hiện trong DebugView theo thời gian thực.</p>
+
+  <div class="callout">
+    <strong>Tại sao dùng OutputDebugString?</strong> API này gửi text đến kernel debug buffer, không tạo file log trên disk. Nếu không có debugger/DebugView lắng nghe, message biến mất &mdash; không để lại dấu vết. Rất phù hợp cho simulation: thấy flow khi cần, ẩn hoàn toàn khi không cần.
+  </div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<div style="margin-top: 48px; padding-top: 24px; border-top: 2px solid var(--border); text-align: center; color: var(--text-muted); font-size: 13px;">
+  <p>Kazuar v3 Loader Simulation &mdash; Source Code Reference</p>
+  <p style="margin-top: 4px;">Dựa trên phân tích blog "COMmand &amp; Evade" của Dominik Reichel &mdash; POC: TheEnergyStory (BSD-3-Clause)</p>
+</div>
+
+</main>
+
+<!-- === SIDEBAR JS === -->
+<script>
+function toggleGroup(el) {
+  const group = el.parentElement;
+  const wasOpen = group.classList.contains('open');
+
+  // Close all
+  document.querySelectorAll('.file-group').forEach(g => g.classList.remove('open'));
+  document.querySelectorAll('.file-name').forEach(n => n.classList.remove('active'));
+
+  if (!wasOpen) {
+    group.classList.add('open');
+    el.classList.add('active');
+  }
+
+  // Navigate to file section
+  const fileId = group.dataset.file;
+  const target = document.getElementById(fileId);
+  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Highlight active section on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      document.querySelectorAll('.file-group').forEach(g => {
+        const isMatch = g.dataset.file === id;
+        g.classList.toggle('open', isMatch);
+        g.querySelector('.file-name').classList.toggle('active', isMatch);
+      });
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+
+document.querySelectorAll('.file-section').forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
