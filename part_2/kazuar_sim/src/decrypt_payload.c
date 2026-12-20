@@ -1,9 +1,4 @@
-// decrypt_payload.c — Stage 1 Payload Decryption
-// Kazuar decrypts the .NET COM assembly (jtjdypzmb.yqg) in memory
-// Cipher: AES-256-CBC, Key = SHA256(seed), IV = MD5(seed)
-// Seed: "2337973361"
-// After decrypt: raw inflate (zlib decompress)
-// Uses Windows CNG (bcrypt.h) — no OpenSSL dependency
+// decrypt_payload.c — AES-256-CBC Payload Decryption
 #include "global.h"
 
 #ifdef ENABLE_DECRYPT_PAYLOAD
@@ -41,7 +36,6 @@ done:
 }
 
 BOOL DecryptPayloadFile(LPCWSTR wszInputPath, BYTE** ppDecrypted, DWORD* pcbDecrypted) {
-    DebugLog("[Decrypt] Reading encrypted payload file");
     *ppDecrypted = NULL;
     *pcbDecrypted = 0;
 
@@ -59,15 +53,12 @@ BOOL DecryptPayloadFile(LPCWSTR wszInputPath, BYTE** ppDecrypted, DWORD* pcbDecr
     ReadFile(hFile, pEncrypted, cbFile, &cbRead, NULL);
     CloseHandle(hFile);
 
-    // Derive key and IV from seed
     BYTE key[32], iv[16];
     if (!DeriveKeyAndIV(SIM_SEED, key, 32, iv, 16)) {
         DebugLog("[-] Key derivation failed");
         HeapFree(GetProcessHeap(), 0, pEncrypted);
         return FALSE;
     }
-
-    DebugLog("[Decrypt] Key = SHA256(seed), IV = MD5(seed) — derived");
 
     // AES-256-CBC decrypt
     BCRYPT_ALG_HANDLE hAes = NULL;
@@ -96,7 +87,7 @@ BOOL DecryptPayloadFile(LPCWSTR wszInputPath, BYTE** ppDecrypted, DWORD* pcbDecr
     }
 
     CHAR msg[128];
-    _snprintf_s(msg, sizeof(msg), _TRUNCATE, "[Decrypt] Decrypted %u bytes → %u bytes plaintext", cbFile, *pcbDecrypted);
+    _snprintf_s(msg, sizeof(msg), _TRUNCATE, "[Decrypt] %u -> %u bytes", cbFile, *pcbDecrypted);
     DebugLog(msg);
     ok = TRUE;
 
@@ -111,4 +102,4 @@ void FreeDecryptedPayload(BYTE* pDecrypted) {
     if (pDecrypted) HeapFree(GetProcessHeap(), 0, pDecrypted);
 }
 
-#endif // ENABLE_DECRYPT_PAYLOAD
+#endif

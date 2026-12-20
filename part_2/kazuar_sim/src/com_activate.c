@@ -1,7 +1,4 @@
-// com_activate.c — COM Class Activation (Stage 1 → Stage 2 handoff)
-// Kazuar activates the dropped .NET assembly via CoCreateInstance
-// mscoree.dll loads the CLR → dllhost.exe COM surrogate runs Stage 2
-// Blog CLSIDs: {D6BCEDD7-...}, {045CE7DB-...}, {5806CA31-...}
+// com_activate.c — COM Class Activation
 #include "global.h"
 
 #ifdef ENABLE_COM_ACTIVATE
@@ -13,7 +10,6 @@ static const WCHAR* g_wszKazuarCLSIDs[] = {
 };
 
 BOOL ActivateCOMClasses(void) {
-    DebugLog("[COM-Activate] Attempting CoCreateInstance for registered CLSIDs");
     BOOL bSuccess = FALSE;
 
     for (int i = 0; i < 3; i++) {
@@ -26,23 +22,18 @@ BOOL ActivateCOMClasses(void) {
 
         CHAR msg[256];
         if (SUCCEEDED(hr)) {
-            _snprintf_s(msg, sizeof(msg), _TRUNCATE,
-                "[COM-Activate] CLSID %d activated (CLR → dllhost.exe)", i);
+            _snprintf_s(msg, sizeof(msg), _TRUNCATE, "[COM-Activate] CLSID %d activated", i);
             DebugLog(msg);
             if (pUnk) pUnk->lpVtbl->Release(pUnk);
             bSuccess = TRUE;
         } else {
-            _snprintf_s(msg, sizeof(msg), _TRUNCATE,
-                "[COM-Activate] CLSID %d activation failed (0x%08X) — expected in simulation", i, hr);
+            _snprintf_s(msg, sizeof(msg), _TRUNCATE, "[COM-Activate] CLSID %d failed (0x%08X)", i, hr);
             DebugLog(msg);
         }
     }
 
-    // In real Kazuar, activation triggers mscoree.dll → CLR → dllhost.exe
-    // which calls EeseOleAscaUtcent(outDir, encryptedBytes, seed, flags)
-    // We simulate up to this point but do NOT execute Stage 2
-    DebugLog("[COM-Activate] Stage 1 → Stage 2 handoff point (simulation stops here)");
+    DebugLog("[COM-Activate] Stage 1 -> Stage 2 handoff (simulation stops here)");
     return bSuccess;
 }
 
-#endif // ENABLE_COM_ACTIVATE
+#endif
