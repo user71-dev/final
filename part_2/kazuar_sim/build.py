@@ -54,11 +54,12 @@ CORE_FEATURES = {
 }
 
 C_FILES = [
-    "dllmain.c", "logger.c", "evasion_etw_amsi.c", "control_flow.c",
-    "com_folder.c", "thread_suspend.c", "wmi_registry.c", "adodb_stream.c",
+    "dllmain.c", "logger.c", "wmi_registry.c", "adodb_stream.c",
     "com_activate.c", "decrypt_payload.c",
+    "poc/evasion_etw_amsi.c", "poc/control_flow.c",
+    "poc/com_folder.c", "poc/thread_suspend.c",
 ]
-ASM_FILE = "target.asm"
+ASM_FILE = "poc/target.asm"
 
 
 def generate_config(enabled_evasion):
@@ -186,12 +187,12 @@ def print_manual_compile(enabled_evasion):
     print("Manual compile (VS x64 Native Tools Command Prompt):")
     print(f"  cd /d {SCRIPT_DIR}")
     if "cfr" in enabled_evasion:
-        print(f'ml64 /nologo /c /Fo"build\\obj\\target.obj" "src\\target.asm"')
+        print(f'ml64 /nologo /c /Fo"build\\obj\\target.obj" "src\\poc\\target.asm"')
     print(f'cl /nologo /O2 /W3 /LD /I"src" /Fo"build\\obj\\\\" /Fe"build\\{DLL_NAME}" ^')
-    print(f'  src\\dllmain.c src\\logger.c src\\evasion_etw_amsi.c ^')
-    print(f'  src\\control_flow.c src\\com_folder.c src\\thread_suspend.c ^')
-    print(f'  src\\wmi_registry.c src\\adodb_stream.c ^')
+    print(f'  src\\dllmain.c src\\logger.c src\\wmi_registry.c src\\adodb_stream.c ^')
     print(f'  src\\com_activate.c src\\decrypt_payload.c ^')
+    print(f'  src\\poc\\evasion_etw_amsi.c src\\poc\\control_flow.c ^')
+    print(f'  src\\poc\\com_folder.c src\\poc\\thread_suspend.c ^')
     if "cfr" in enabled_evasion:
         print(f'  build\\obj\\target.obj ^')
     libs = ["kernel32.lib", "user32.lib", "ole32.lib", "oleaut32.lib",
