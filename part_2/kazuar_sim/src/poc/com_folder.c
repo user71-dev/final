@@ -1,8 +1,6 @@
 // com_folder.c — COM-based Folder Creation via Shell Window
 // Source: https://github.com/TheEnergyStory/ShellWindowComFolderCreate
 // License: BSD-3-Clause
-// Technique: IShellWindows -> Item(0) -> Document -> Application -> NameSpace -> NewFolder
-// The folder is created by explorer.exe, not by the calling process
 #include "global.h"
 
 #ifdef ENABLE_COM_FOLDER
@@ -26,30 +24,30 @@ BOOL CreateFolderViaCOM(LPCWSTR wszNamespace, LPCWSTR wszFolderName) {
 
     CoInitialize(NULL);
 
-    DebugLog("[COM] 1. CoCreateInstance(CLSID_ShellWindows)");
+    // Step 1: ShellWindows
     hr = CoCreateInstance(&CLSID_ShellWindows, NULL, CLSCTX_LOCAL_SERVER, &IID_IShellWindows, (LPVOID*)&pSW);
     if (FAILED(hr)) goto cleanup;
 
-    DebugLog("[COM] 2. IShellWindows::Item(0)");
+    // Step 2: Item(0)
     VARIANT vIdx; vIdx.vt = VT_I4; vIdx.lVal = 0;
     hr = DispatchGet((IDispatch*)pSW, L"Item", &vIdx, 1, &vExp);
     if (FAILED(hr) || vExp.vt != VT_DISPATCH) goto cleanup;
 
-    DebugLog("[COM] 3. Get .Document");
+    // Step 3: Document
     hr = DispatchGet(vExp.pdispVal, L"Document", NULL, 0, &vDoc);
     if (FAILED(hr) || vDoc.vt != VT_DISPATCH) goto cleanup;
 
-    DebugLog("[COM] 4. Get .Application");
+    // Step 4: Application
     hr = DispatchGet(vDoc.pdispVal, L"Application", NULL, 0, &vApp);
     if (FAILED(hr) || vApp.vt != VT_DISPATCH) goto cleanup;
 
-    DebugLog("[COM] 5. NameSpace()");
+    // Step 5: NameSpace
     VARIANT vPath; vPath.vt = VT_BSTR; vPath.bstrVal = SysAllocString(wszNamespace);
     hr = DispatchGet(vApp.pdispVal, L"NameSpace", &vPath, 1, &vFolder);
     SysFreeString(vPath.bstrVal);
     if (FAILED(hr) || vFolder.vt != VT_DISPATCH) goto cleanup;
 
-    DebugLog("[COM] 6. NewFolder()");
+    // Step 6: NewFolder
     VARIANT vName; vName.vt = VT_BSTR; vName.bstrVal = SysAllocString(wszFolderName);
     DISPID dispid;
     OLECHAR* szMember = L"NewFolder";
@@ -65,12 +63,9 @@ cleanup:
     if (pSW) pSW->lpVtbl->Release(pSW);
     CoUninitialize();
 
-    if (SUCCEEDED(hr)) {
-        DebugLog("[COM] Folder created successfully via explorer.exe");
-        return TRUE;
-    }
+    if (SUCCEEDED(hr)) { DebugLog("[COM] Folder created"); return TRUE; }
     DebugLog("[COM] Folder creation failed");
     return FALSE;
 }
 
-#endif // ENABLE_COM_FOLDER
+#endif
