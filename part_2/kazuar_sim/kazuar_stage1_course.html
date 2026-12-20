@@ -18,27 +18,25 @@
 body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
 .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
 
-/* NAV */
-nav { position: sticky; top: 0; z-index: 100; background: var(--code-bg); padding: 12px 0; border-bottom: 3px solid var(--accent); }
-nav .container { display: flex; align-items: center; gap: 16px; overflow-x: auto; }
-nav a { color: var(--code-text); text-decoration: none; font-size: 13px; white-space: nowrap; padding: 4px 10px; border-radius: 4px; transition: .2s; }
+nav { position: sticky; top: 0; z-index: 100; background: var(--code-bg); padding: 10px 0; border-bottom: 3px solid var(--accent); }
+nav .container { display: flex; align-items: center; gap: 12px; overflow-x: auto; flex-wrap: nowrap; }
+nav a { color: var(--code-text); text-decoration: none; font-size: 12px; white-space: nowrap; padding: 4px 8px; border-radius: 4px; transition: .2s; }
 nav a:hover, nav a.active { background: var(--accent); color: #fff; }
-nav .brand { font-weight: 700; font-size: 15px; color: var(--accent); margin-right: 8px; flex-shrink: 0; }
+nav .brand { font-weight: 700; font-size: 14px; color: var(--accent); margin-right: 6px; flex-shrink: 0; }
 
-/* HERO */
 .hero { background: var(--code-bg); color: var(--code-text); padding: 60px 0 50px; text-align: center; }
 .hero h1 { font-size: 2.2em; margin-bottom: 12px; }
 .hero h1 span { color: var(--accent); }
 .hero p { color: var(--code-comment); font-size: 1.05em; max-width: 600px; margin: 0 auto; }
 
-/* MODULE */
 .module { padding: 50px 0 40px; border-bottom: 1px solid var(--border); }
 .module:nth-child(even) { background: var(--bg-alt); }
 .module-num { display: inline-block; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 12px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
 .module h2 { font-size: 1.7em; margin-bottom: 6px; }
 .module h3 { font-size: 1.25em; margin: 30px 0 12px; color: var(--accent); border-left: 3px solid var(--accent); padding-left: 12px; }
+.module ul, .module ol { margin: 10px 0 10px 24px; }
+.module p { margin: 8px 0; }
 
-/* BOXES */
 .box { border-radius: 8px; padding: 18px 20px; margin: 20px 0; }
 .box-why { background: var(--accent-bg); border-left: 4px solid var(--accent); }
 .box-analogy { background: #eef6ff; border-left: 4px solid var(--info); }
@@ -50,7 +48,6 @@ nav .brand { font-weight: 700; font-size: 15px; color: var(--accent); margin-rig
 .box-blog .box-label { color: var(--success); }
 .box-warn .box-label { color: var(--warning); }
 
-/* CODE */
 pre { background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 18px 20px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; margin: 16px 0; font-family: 'Cascadia Code', 'Consolas', monospace; }
 code { font-family: inherit; }
 .hl-kw { color: var(--code-keyword); } .hl-str { color: var(--code-string); }
@@ -58,15 +55,13 @@ code { font-family: inherit; }
 .hl-cm { color: var(--code-comment); font-style: italic; } .hl-num { color: var(--code-num); }
 .inline-code { background: #e8e4de; padding: 2px 7px; border-radius: 4px; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 0.9em; }
 
-/* TRANSLATE — code vs Vietnamese */
 .translate { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 20px 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
-.translate-code { background: var(--code-bg); color: var(--code-text); padding: 16px; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 13px; line-height: 1.8; }
+.translate-code { background: var(--code-bg); color: var(--code-text); padding: 16px; font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 13px; line-height: 1.8; overflow-x: auto; }
 .translate-explain { background: #fefcf9; padding: 16px; font-size: 14px; line-height: 1.8; }
 .translate-explain .line { padding: 2px 0; border-bottom: 1px solid #f0ece6; }
 .translate-explain .line:last-child { border: none; }
 @media(max-width:700px) { .translate { grid-template-columns: 1fr; } }
 
-/* FLOW DIAGRAM */
 .flow { margin: 24px 0; }
 .flow-step { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 0; }
 .flow-num { width: 36px; height: 36px; background: var(--accent); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
@@ -75,7 +70,6 @@ code { font-family: inherit; }
 .flow-content strong { color: var(--accent); }
 .flow-process { font-size: 12px; color: var(--text-muted); background: #e8e4de; padding: 1px 8px; border-radius: 10px; margin-left: 4px; }
 
-/* QUIZ */
 .quiz { background: var(--bg-alt); border: 2px solid var(--border); border-radius: 10px; padding: 24px; margin: 24px 0; }
 .quiz h4 { color: var(--accent); margin-bottom: 14px; font-size: 1.05em; }
 .quiz-opt { display: block; padding: 10px 14px; margin: 6px 0; border: 2px solid var(--border); border-radius: 6px; cursor: pointer; transition: .2s; font-size: 14px; }
@@ -84,14 +78,12 @@ code { font-family: inherit; }
 .quiz-opt.wrong { border-color: var(--accent); background: #fde8e8; }
 .quiz-feedback { margin-top: 12px; padding: 10px 14px; border-radius: 6px; display: none; font-size: 14px; }
 
-/* PROCESS MAP */
 .process-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 20px 0; }
 .process-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 14px; text-align: center; box-shadow: 0 2px 4px var(--shadow); }
 .process-card .icon { font-size: 28px; margin-bottom: 6px; }
 .process-card h5 { font-size: 14px; color: var(--accent); margin-bottom: 4px; }
 .process-card p { font-size: 12px; color: var(--text-muted); }
 
-/* TABS */
 .tabs { margin: 20px 0; }
 .tab-buttons { display: flex; gap: 0; border-bottom: 2px solid var(--border); }
 .tab-btn { padding: 8px 18px; border: none; background: none; cursor: pointer; font-size: 14px; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: .2s; }
@@ -99,7 +91,11 @@ code { font-family: inherit; }
 .tab-content { display: none; padding: 16px 0; }
 .tab-content.active { display: block; }
 
-/* FOOTER */
+.file-tree { font-family: 'Cascadia Code', monospace; font-size: 13px; background: var(--code-bg); color: var(--code-text); padding: 16px 20px; border-radius: 8px; margin: 16px 0; line-height: 1.8; }
+.file-tree .folder { color: var(--code-func); }
+.file-tree .file { color: var(--code-string); }
+.file-tree .desc { color: var(--code-comment); }
+
 footer { background: var(--code-bg); color: var(--code-comment); padding: 30px 0; text-align: center; font-size: 13px; }
 footer a { color: var(--code-func); }
 </style>
@@ -109,81 +105,83 @@ footer a { color: var(--code-func); }
 <nav>
 <div class="container">
   <span class="brand">Kazuar v3</span>
-  <a href="#m0">Tong quan</a>
+  <a href="#m0">Tổng quan</a>
   <a href="#m1">DLL Sideloading</a>
   <a href="#m2">Thread Suspend</a>
-  <a href="#m3">ETW/AMSI Bypass</a>
+  <a href="#m3">ETW/AMSI</a>
   <a href="#m4">Control Flow</a>
   <a href="#m5">WMI Registry</a>
-  <a href="#m6">Shell COM Folder</a>
+  <a href="#m6">Shell COM</a>
   <a href="#m7">ADODB.Stream</a>
-  <a href="#m8">Decrypt Payload</a>
+  <a href="#m8">Decrypt</a>
   <a href="#m9">COM Activate</a>
   <a href="#m10">Full Flow</a>
+  <a href="#m11">POC Files</a>
+  <a href="#m12">Builder</a>
 </div>
 </nav>
 
 <div class="hero">
 <div class="container">
   <h1>Kazuar v3 Loader — <span>Stage 1</span></h1>
-  <p>Khoa hoc giai thich tung buoc cach Turla APT dung COM Abuse de trien khai malware, mapping voi bai blog goc va simulation code</p>
+  <p>Khóa học giải thích từng bước cách Turla APT dùng COM Abuse để triển khai malware, mapping với bài blog gốc và simulation code</p>
 </div>
 </div>
 
-<!-- =============== MODULE 0: TONG QUAN =============== -->
+<!-- =============== MODULE 0: TỔNG QUAN =============== -->
 <section class="module" id="m0">
 <div class="container">
 <span class="module-num">Module 0</span>
-<h2>Buc tranh tong the</h2>
+<h2>Bức tranh tổng thể</h2>
 
-<p>Kazuar la backdoor cua nhom <strong>Turla</strong> (con goi la Snake, Venomous Bear) — mot trong nhung nhom APT nguy hiem nhat the gioi, duoc cho la lien ket voi tinh bao Nga. Blog goc cua Dominik Reichel (r136a1.dev) phan tich chi tiet cach Kazuar v3 Loader hoat dong.</p>
+<p>Kazuar là backdoor của nhóm <strong>Turla</strong> (còn gọi là Snake, Venomous Bear) — một trong những nhóm APT nguy hiểm nhất thế giới, được cho là liên kết với tình báo Nga. Blog gốc của Dominik Reichel (r136a1.dev) phân tích chi tiết cách Kazuar v3 Loader hoạt động.</p>
 
 <div class="box box-why">
-<span class="box-label">Tai sao phai hieu Stage 1?</span>
-Stage 1 la "nguoi gac cong" — no quyet dinh moi thu co chay duoc hay khong. Neu Stage 1 bi phat hien, toan bo chien dich that bai. Vi vay Turla bo rat nhieu ky thuat evasion vao day.
+<span class="box-label">Tại sao phải hiểu Stage 1?</span>
+Stage 1 là "người gác cổng" — nó quyết định mọi thứ có chạy được hay không. Nếu Stage 1 bị phát hiện, toàn bộ chiến dịch thất bại. Vì vậy Turla bỏ rất nhiều kỹ thuật evasion vào đây.
 </div>
 
-<h3>3 Stage cua Kazuar v3</h3>
+<h3>3 Stage của Kazuar v3</h3>
 <div class="process-map">
   <div class="process-card">
     <div class="icon">📦</div>
     <h5>Stage 0 — Delivery</h5>
-    <p>VBScript tai 5 file xuong may nan nhan, chay hpbprndi.exe</p>
+    <p>VBScript tải 5 file xuống máy nạn nhân, chạy hpbprndi.exe</p>
   </div>
   <div class="process-card" style="border-color: var(--accent); border-width: 2px;">
     <div class="icon">🔧</div>
     <h5>Stage 1 — Native Loader</h5>
-    <p>DLL sideloading, evasion, decrypt, drop .NET assembly, dang ky COM</p>
+    <p>DLL sideloading, evasion, decrypt, drop .NET assembly, đăng ký COM</p>
   </div>
   <div class="process-card">
     <div class="icon">🎯</div>
     <h5>Stage 2 — .NET Loader</h5>
-    <p>Decrypt 3 payload chinh (KERNEL, WORKER, BRIDGE), chay Kazuar</p>
+    <p>Decrypt 3 payload chính (KERNEL, WORKER, BRIDGE), chạy Kazuar</p>
   </div>
 </div>
 
 <div class="box box-blog">
-<span class="box-label">Blog goc noi gi</span>
-Blog mo ta DLL export 4 ham: <strong>Fxmbrfqx</strong> (suspend threads), <strong>Qtupnngh</strong> (control flow + main logic), <strong>Iotnj</strong> va <strong>Waoqmz</strong> (redirection code). DllMain la "nha dieu hanh", goi cac ham nay theo thu tu thong qua callback APIs (EnumWindows, EnumSystemCodePagesW...).
+<span class="box-label">Blog gốc nói gì</span>
+Blog mô tả DLL export 4 hàm: <strong>Fxmbrfqx</strong> (suspend threads), <strong>Qtupnngh</strong> (control flow + main logic), <strong>Iotnj</strong> và <strong>Waoqmz</strong> (redirection code). DllMain là "nhà điều hành", gọi các hàm này theo thứ tự thông qua callback APIs (EnumWindows, EnumSystemCodePagesW...).
 </div>
 
-<h3>Full Flow cua Stage 1 (theo thu tu)</h3>
+<h3>Full Flow của Stage 1 (theo thứ tự)</h3>
 <div class="flow">
-  <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><strong>Suspend threads</strong> — Dong bang toan bo thread khac <span class="flow-process">hpbprndi.exe</span></div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><strong>ETW/AMSI bypass</strong> — Tat logging va antivirus scanning <span class="flow-process">trong process</span></div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><strong>Suspend threads</strong> — Đóng băng toàn bộ thread khác <span class="flow-process">hpbprndi.exe</span></div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><strong>ETW/AMSI bypass</strong> — Tắt logging và antivirus scanning <span class="flow-process">trong process</span></div></div><div class="flow-line"></div>
   <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><strong>Control Flow Redirection</strong> — Hook LoadLibrary return address <span class="flow-process">trong process</span></div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><strong>Decrypt payload</strong> — Giai ma .NET assembly trong memory <span class="flow-process">trong process</span></div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">5</div><div class="flow-content"><strong>WMI Registry</strong> — Copy ADODB.Stream registration vao HKCU <span class="flow-process">wmiprvse.exe</span></div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">6</div><div class="flow-content"><strong>Shell COM Folder</strong> — Tao folder C:\ProgramData\WindowsSupport\... <span class="flow-process">explorer.exe</span></div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><strong>Decrypt payload</strong> — Giải mã .NET assembly trong memory <span class="flow-process">trong process</span></div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">5</div><div class="flow-content"><strong>WMI Registry</strong> — Copy ADODB.Stream registration vào HKCU <span class="flow-process">wmiprvse.exe</span></div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">6</div><div class="flow-content"><strong>Shell COM Folder</strong> — Tạo folder C:\ProgramData\WindowsSupport\... <span class="flow-process">explorer.exe</span></div></div><div class="flow-line"></div>
   <div class="flow-step"><div class="flow-num">7</div><div class="flow-content"><strong>ADODB.Stream</strong> — Ghi file .NET assembly ra disk <span class="flow-process">trong process</span></div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">8</div><div class="flow-content"><strong>WMI Registry (lan 2)</strong> — Dang ky 3 COM CLSIDs <span class="flow-process">wmiprvse.exe</span></div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">9</div><div class="flow-content"><strong>CoCreateInstance</strong> — Kich hoat Stage 2 trong dllhost.exe <span class="flow-process">dllhost.exe</span></div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">10</div><div class="flow-content"><strong>Resume threads</strong> — Mo dong bang, hpbprndi.exe tiep tuc binh thuong</div></div>
+  <div class="flow-step"><div class="flow-num">8</div><div class="flow-content"><strong>WMI Registry (lần 2)</strong> — Đăng ký 3 COM CLSIDs <span class="flow-process">wmiprvse.exe</span></div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">9</div><div class="flow-content"><strong>CoCreateInstance</strong> — Kích hoạt Stage 2 trong dllhost.exe <span class="flow-process">dllhost.exe</span></div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">10</div><div class="flow-content"><strong>Resume threads</strong> — Mở đóng băng, hpbprndi.exe tiếp tục bình thường</div></div>
 </div>
 
 <div class="box box-analogy">
-<span class="box-label">Vi du thuc te</span>
-Tuong tuong ban la ten trom dot nhap vao toa nha. Buoc 1: tat camera an ninh (ETW/AMSI bypass). Buoc 2: khoa cua phong bao ve (thread suspend). Buoc 3: di cua sau thay vi cua chinh (control flow redirect). Buoc 4-8: mang do an cap vao, cat giau vao noi bi mat (decrypt + drop + COM). Buoc 9: goi dong bon vao lam phan con lai (activate Stage 2). Buoc 10: mo cua phong bao ve lai, lam nhu khong co gi xay ra.
+<span class="box-label">Ví dụ thực tế</span>
+Tưởng tượng bạn là tên trộm đột nhập vào tòa nhà. Bước 1: tắt camera an ninh (ETW/AMSI bypass). Bước 2: khóa cửa phòng bảo vệ (thread suspend). Bước 3: đi cửa sau thay vì cửa chính (control flow redirect). Bước 4-8: mang đồ ăn cắp vào, cất giấu vào nơi bí mật (decrypt + drop + COM). Bước 9: gọi đồng bọn vào làm phần còn lại (activate Stage 2). Bước 10: mở cửa phòng bảo vệ lại, làm như không có gì xảy ra.
 </div>
 
 </div>
@@ -193,66 +191,66 @@ Tuong tuong ban la ten trom dot nhap vao toa nha. Buoc 1: tat camera an ninh (ET
 <section class="module" id="m1">
 <div class="container">
 <span class="module-num">Module 1</span>
-<h2>DLL Sideloading — Cua truoc hop phap</h2>
+<h2>DLL Sideloading — Cửa trước hợp pháp</h2>
 
-<p>DLL Sideloading la ky thuat <strong>loi dung chuong trinh hop phap de load malware DLL</strong>. Thay vi chay malware truc tiep (de bi phat hien), Turla dung mot chuong trinh co chu ky so hop phap cua HP de "keo" malware DLL vao.</p>
+<p>DLL Sideloading là kỹ thuật <strong>lợi dụng chương trình hợp pháp để load malware DLL</strong>. Thay vì chạy malware trực tiếp (dễ bị phát hiện), Turla dùng một chương trình có chữ ký số hợp pháp của HP để "kéo" malware DLL vào.</p>
 
 <div class="box box-analogy">
-<span class="box-label">Vi du</span>
-Giong nhu ban khong the mang sung qua cua an ninh san bay, nhung ban co the nho mot phi cong (nguoi duoc tin tuong) xach ho va dua lai cho ban ben trong.
+<span class="box-label">Ví dụ</span>
+Giống như bạn không thể mang súng qua cửa an ninh sân bay, nhưng bạn có thể nhờ một phi công (người được tin tưởng) xách hộ và đưa lại cho bạn bên trong.
 </div>
 
-<h3>MFC Satellite DLL — Diem yeu cua hpbprndi.exe</h3>
-<p>File <span class="inline-code">hpbprndi.exe</span> la chuong trinh cai dat may in cua HP — 100% hop phap, co chu ky so. Nhung no co mot "thoi quen": khi khoi dong, no tu dong tim va load file <span class="inline-code">hpbprndiLOC.dll</span> (MFC Localization Satellite DLL) tu cung folder.</p>
+<h3>MFC Satellite DLL — Điểm yếu của hpbprndi.exe</h3>
+<p>File <span class="inline-code">hpbprndi.exe</span> là chương trình cài đặt máy in của HP — 100% hợp pháp, có chữ ký số. Nhưng nó có một "thói quen": khi khởi động, nó tự động tìm và load file <span class="inline-code">hpbprndiLOC.dll</span> (MFC Localization Satellite DLL) từ cùng folder.</p>
 
-<p>Windows co quy tac: khi mot EXE goi <span class="inline-code">LoadLibrary("hpbprndiLOC.dll")</span> ma khong chi dinh duong dan day du, Windows se <strong>tim trong folder chua EXE truoc</strong>. Day chinh la diem bi loi dung.</p>
+<p>Windows có quy tắc: khi một EXE gọi <span class="inline-code">LoadLibrary("hpbprndiLOC.dll")</span> mà không chỉ định đường dẫn đầy đủ, Windows sẽ <strong>tìm trong folder chứa EXE trước</strong>. Đây chính là điểm bị lợi dụng.</p>
 
 <div class="translate">
 <div class="translate-code">
-<span class="hl-cm">// Windows load DLL theo thu tu:</span>
-<span class="hl-num">1.</span> Folder chua EXE      <span class="hl-cm">// &lt;-- TIM O DAY TRUOC</span>
+<span class="hl-cm">// Windows load DLL theo thứ tự:</span>
+<span class="hl-num">1.</span> Folder chứa EXE      <span class="hl-cm">// &lt;-- TÌM Ở ĐÂY TRƯỚC</span>
 <span class="hl-num">2.</span> System32
 <span class="hl-num">3.</span> Windows
 <span class="hl-num">4.</span> Current directory
 <span class="hl-num">5.</span> PATH folders
 
-<span class="hl-cm">// Turla dat malware DLL cung folder voi EXE</span>
+<span class="hl-cm">// Turla đặt malware DLL cùng folder với EXE</span>
 C:\...\Printer\Driver\
-  ├── hpbprndi.exe       <span class="hl-cm">// HP printer (hop phap)</span>
-  ├── hpbprndiLOC.dll    <span class="hl-cm">// MALWARE (gia mao)</span>
+  ├── hpbprndi.exe       <span class="hl-cm">// HP printer (hợp pháp)</span>
+  ├── hpbprndiLOC.dll    <span class="hl-cm">// MALWARE (giả mạo)</span>
   ├── jayb.dadk          <span class="hl-cm">// Encrypted KERNEL</span>
   ├── kgjlj.sil          <span class="hl-cm">// Encrypted WORKER</span>
   └── pkrfsu.ldy         <span class="hl-cm">// Encrypted BRIDGE</span>
 </div>
 <div class="translate-explain">
-  <div class="line"><strong>Thu tu tim DLL:</strong> Windows uu tien folder chua EXE. Day la DLL Search Order — mot co che binh thuong nhung bi loi dung.</div>
-  <div class="line"><strong>Folder Structure:</strong> Turla dat tat ca file vao cung folder. EXE hop phap, DLL la malware, 3 file con lai la payload ma hoa.</div>
-  <div class="line"><strong>Ket qua:</strong> Khi EXE chay, no load malware DLL thay vi DLL goc cua HP. Task Manager chi hien thi hpbprndi.exe — tron mat moi nguoi.</div>
+  <div class="line"><strong>Thứ tự tìm DLL:</strong> Windows ưu tiên folder chứa EXE. Đây là DLL Search Order — một cơ chế bình thường nhưng bị lợi dụng.</div>
+  <div class="line"><strong>Folder Structure:</strong> Turla đặt tất cả file vào cùng folder. EXE hợp pháp, DLL là malware, 3 file còn lại là payload mã hóa.</div>
+  <div class="line"><strong>Kết quả:</strong> Khi EXE chạy, nó load malware DLL thay vì DLL gốc của HP. Task Manager chỉ hiển thị hpbprndi.exe — trốn mắt mọi người.</div>
 </div>
 </div>
 
-<h3>Mapping voi code simulation</h3>
-<p>Trong simulation cua chung ta, file <span class="inline-code">dllmain.c</span> chinh la entry point — ham <span class="inline-code">DllMain()</span> duoc Windows goi tu dong khi DLL duoc load:</p>
+<h3>Mapping với code simulation</h3>
+<p>Trong simulation của chúng ta, file <span class="inline-code">dllmain.c</span> chính là entry point — hàm <span class="inline-code">DllMain()</span> được Windows gọi tự động khi DLL được load:</p>
 
 <pre><code><span class="hl-tp">BOOL WINAPI</span> <span class="hl-fn">DllMain</span>(<span class="hl-tp">HINSTANCE</span> hinstDLL, <span class="hl-tp">DWORD</span> fdwReason, <span class="hl-tp">LPVOID</span> lpvReserved) {
-    <span class="hl-kw">if</span> (fdwReason != DLL_PROCESS_ATTACH)   <span class="hl-cm">// Chi chay khi DLL vua duoc load</span>
+    <span class="hl-kw">if</span> (fdwReason != DLL_PROCESS_ATTACH)   <span class="hl-cm">// Chỉ chạy khi DLL vừa được load</span>
         <span class="hl-kw">return</span> <span class="hl-num">TRUE</span>;
 
-    <span class="hl-cm">// == TAT CA STAGE 1 BAT DAU TU DAY ==</span>
+    <span class="hl-cm">// == TẤT CẢ STAGE 1 BẮT ĐẦU TỪ ĐÂY ==</span>
     ...
 }</code></pre>
 
 <div class="box box-blog">
-<span class="box-label">Blog goc noi gi</span>
-Blog: "DllMain is the orchestrator that calls the other exports in a nested way. It uses callback-based APIs (EnumWindows, EnumSystemCodePagesW, EnumResourceTypesW, EnumDesktopsW) to redirect control flow." Kazuar that su dung callback APIs de che giau flow — simulation cua chung ta don gian hoa bang cach goi truc tiep.
+<span class="box-label">Blog gốc nói gì</span>
+Blog: "DllMain is the orchestrator that calls the other exports in a nested way. It uses callback-based APIs (EnumWindows, EnumSystemCodePagesW, EnumResourceTypesW, EnumDesktopsW) to redirect control flow." Kazuar thật sử dụng callback APIs để che giấu flow — simulation của chúng ta đơn giản hóa bằng cách gọi trực tiếp.
 </div>
 
 <div class="quiz" data-quiz="q1">
-<h4>Kiem tra hieu biet</h4>
-<p>Tai sao Turla dung hpbprndi.exe (chuong trinh cua HP) thay vi chay malware truc tiep?</p>
-<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">Vi chuong trinh HP chay nhanh hon</div>
-<div class="quiz-opt" data-correct="true" onclick="checkQuiz(this)">Vi hpbprndi.exe co chu ky so hop phap, it bi nghi ngo va co the bypass cac chinh sach application whitelisting</div>
-<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">Vi HP cho phep su dung chuong trinh cua ho de lam gi cung duoc</div>
+<h4>Kiểm tra hiểu biết</h4>
+<p>Tại sao Turla dùng hpbprndi.exe (chương trình của HP) thay vì chạy malware trực tiếp?</p>
+<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">Vì chương trình HP chạy nhanh hơn</div>
+<div class="quiz-opt" data-correct="true" onclick="checkQuiz(this)">Vì hpbprndi.exe có chữ ký số hợp pháp, ít bị nghi ngờ và có thể bypass các chính sách application whitelisting</div>
+<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">Vì HP cho phép sử dụng chương trình của họ để làm gì cũng được</div>
 <div class="quiz-feedback"></div>
 </div>
 
@@ -263,26 +261,26 @@ Blog: "DllMain is the orchestrator that calls the other exports in a nested way.
 <section class="module" id="m2">
 <div class="container">
 <span class="module-num">Module 2</span>
-<h2>Thread Suspension — Dong bang moi thu</h2>
+<h2>Thread Suspension — Đóng băng mọi thứ</h2>
 
-<p>Viec dau tien Stage 1 lam (qua ham <strong>Fxmbrfqx</strong>) la <strong>tam dung tat ca thread khac</strong> trong process hpbprndi.exe. Chi thread cua malware duoc phep chay.</p>
+<p>Việc đầu tiên Stage 1 làm (qua hàm <strong>Fxmbrfqx</strong>) là <strong>tạm dừng tất cả thread khác</strong> trong process hpbprndi.exe. Chỉ thread của malware được phép chạy.</p>
 
 <div class="box box-why">
-<span class="box-label">Tai sao phai suspend?</span>
-<strong>1) Tranh xung dot:</strong> Khi malware dang sua doi bo nho (hook return address, set hardware breakpoints), neu thread khac cung dang chay song song, chung co the truy cap vao dung cho dang bi sua → crash hoac hanh vi bat thuong.<br>
-<strong>2) Anti-debug:</strong> Debugger thuong dung thread rieng de giam sat — suspend het thi debugger cung bi "dong bang".<br>
-<strong>3) Anti-scanner:</strong> Mot so scanner chay trong cung process (nhu AMSI provider) — suspend chung truoc khi bypass.
+<span class="box-label">Tại sao phải suspend?</span>
+<strong>1) Tránh xung đột:</strong> Khi malware đang sửa đổi bộ nhớ (hook return address, set hardware breakpoints), nếu thread khác cũng đang chạy song song, chúng có thể truy cập vào đúng chỗ đang bị sửa → crash hoặc hành vi bất thường.<br>
+<strong>2) Anti-debug:</strong> Debugger thường dùng thread riêng để giám sát — suspend hết thì debugger cũng bị "đóng băng".<br>
+<strong>3) Anti-scanner:</strong> Một số scanner chạy trong cùng process (như AMSI provider) — suspend chúng trước khi bypass.
 </div>
 
-<h3>Cach hoat dong</h3>
+<h3>Cách hoạt động</h3>
 <div class="flow">
-  <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><strong>CreateToolhelp32Snapshot</strong> — Chup "anh" tat ca thread dang chay tren he thong</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><strong>Thread32First/Next</strong> — Duyet tung thread mot trong "buc anh"</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><strong>Loc:</strong> Chi lay thread thuoc process hien tai (dwPid) VA khong phai thread cua minh (dwTid)</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><strong>SuspendThread</strong> — Dong bang tung thread mot</div></div>
+  <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><strong>CreateToolhelp32Snapshot</strong> — Chụp "ảnh" tất cả thread đang chạy trên hệ thống</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><strong>Thread32First/Next</strong> — Duyệt từng thread một trong "bức ảnh"</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><strong>Lọc:</strong> Chỉ lấy thread thuộc process hiện tại (dwPid) VÀ không phải thread của mình (dwTid)</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><strong>SuspendThread</strong> — Đóng băng từng thread một</div></div>
 </div>
 
-<h3>Code va giai thich</h3>
+<h3>Code và giải thích</h3>
 <div class="translate">
 <div class="translate-code">
 <span class="hl-tp">BOOL</span> <span class="hl-fn">SuspendOtherThreads</span>() {
@@ -292,7 +290,8 @@ Blog: "DllMain is the orchestrator that calls the other exports in a nested way.
     <span class="hl-tp">HANDLE</span> hSnap = <span class="hl-fn">CreateToolhelp32Snapshot</span>(
         TH32CS_SNAPTHREAD, <span class="hl-num">0</span>);
 
-    <span class="hl-tp">THREADENTRY32</span> te = { .dwSize = <span class="hl-kw">sizeof</span>(THREADENTRY32) };
+    <span class="hl-tp">THREADENTRY32</span> te;
+    te.dwSize = <span class="hl-kw">sizeof</span>(te);
     <span class="hl-kw">if</span> (<span class="hl-fn">Thread32First</span>(hSnap, &amp;te)) {
         <span class="hl-kw">do</span> {
             <span class="hl-kw">if</span> (te.th32OwnerProcessID == dwPid
@@ -309,26 +308,26 @@ Blog: "DllMain is the orchestrator that calls the other exports in a nested way.
 }
 </div>
 <div class="translate-explain">
-  <div class="line"><strong>Lay ID cua minh:</strong> Can biet minh la ai (PID + TID) de khong tu dong bang chinh minh</div>
-  <div class="line"><strong>Chup snapshot:</strong> Nhu chup anh danh sach thread. Flag TH32CS_SNAPTHREAD = "toi muon xem tat ca thread"</div>
-  <div class="line"><strong>Khoi tao struct:</strong> THREADENTRY32 chua thong tin moi thread. Phai set dwSize truoc khi dung</div>
-  <div class="line"><strong>Vong lap duyet:</strong> Thread32First lay thread dau tien, Thread32Next lay tiep cho den het</div>
-  <div class="line"><strong>Dieu kien loc:</strong> Chi quan tam thread cung process (dwPid) nhung khong phai minh (dwTid)</div>
-  <div class="line"><strong>Dong bang:</strong> OpenThread mo handle, SuspendThread dung thread, CloseHandle tra handle</div>
+  <div class="line"><strong>Lấy ID của mình:</strong> Cần biết mình là ai (PID + TID) để không tự đóng băng chính mình</div>
+  <div class="line"><strong>Chụp snapshot:</strong> Như chụp ảnh danh sách thread. Flag TH32CS_SNAPTHREAD = "tôi muốn xem tất cả thread"</div>
+  <div class="line"><strong>Khởi tạo struct:</strong> THREADENTRY32 chứa thông tin mỗi thread. Phải set dwSize trước khi dùng</div>
+  <div class="line"><strong>Vòng lặp duyệt:</strong> Thread32First lấy thread đầu tiên, Thread32Next lấy tiếp cho đến hết</div>
+  <div class="line"><strong>Điều kiện lọc:</strong> Chỉ quan tâm thread cùng process (dwPid) nhưng không phải mình (dwTid)</div>
+  <div class="line"><strong>Đóng băng:</strong> OpenThread mở handle, SuspendThread dừng thread, CloseHandle trả handle</div>
 </div>
 </div>
 
 <div class="box box-analogy">
-<span class="box-label">Vi du</span>
-Tuong tuong ban vao phong lam viec chung. Truoc khi lam chuyen "mo am" (hook code), ban bao "moi nguoi nghi 5 phut" (SuspendThread). Chi ban lam viec. Xong roi ban bao "tiep tuc di" (ResumeThread). Khong ai thay ban lam gi.
+<span class="box-label">Ví dụ</span>
+Tưởng tượng bạn vào phòng làm việc chung. Trước khi làm chuyện "mờ ám" (hook code), bạn bảo "mọi người nghỉ 5 phút" (SuspendThread). Chỉ bạn làm việc. Xong rồi bạn bảo "tiếp tục đi" (ResumeThread). Không ai thấy bạn làm gì.
 </div>
 
 <div class="quiz" data-quiz="q2">
-<h4>Kiem tra hieu biet</h4>
-<p>Dieu kien <span class="inline-code">te.th32ThreadID != dwTid</span> de lam gi?</p>
-<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">De chi suspend thread chinh</div>
-<div class="quiz-opt" data-correct="true" onclick="checkQuiz(this)">De tranh tu suspend chinh minh — neu malware thread bi dong bang thi khong ai giai phong duoc</div>
-<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">De tang toc do xu ly</div>
+<h4>Kiểm tra hiểu biết</h4>
+<p>Điều kiện <span class="inline-code">te.th32ThreadID != dwTid</span> để làm gì?</p>
+<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">Để chỉ suspend thread chính</div>
+<div class="quiz-opt" data-correct="true" onclick="checkQuiz(this)">Để tránh tự suspend chính mình — nếu malware thread bị đóng băng thì không ai giải phóng được</div>
+<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">Để tăng tốc độ xử lý</div>
 <div class="quiz-feedback"></div>
 </div>
 
@@ -339,52 +338,52 @@ Tuong tuong ban vao phong lam viec chung. Truoc khi lam chuyen "mo am" (hook cod
 <section class="module" id="m3">
 <div class="container">
 <span class="module-num">Module 3</span>
-<h2>Patchless ETW/AMSI Bypass — Vo hinh truoc tat ca</h2>
+<h2>Patchless ETW/AMSI Bypass — Vô hình trước tất cả</h2>
 
-<p>Day la ky thuat <strong>tinh vi nhat</strong> cua Stage 1. Thay vi sua doi (patch) code cua Windows nhu malware thong thuong, Kazuar dung <strong>Hardware Breakpoints</strong> — mot co che debug cua CPU — de can thiep vao ham bao mat <strong>ma khong thay doi mot byte nao trong memory</strong>.</p>
+<p>Đây là kỹ thuật <strong>tinh vi nhất</strong> của Stage 1. Thay vì sửa đổi (patch) code của Windows như malware thông thường, Kazuar dùng <strong>Hardware Breakpoints</strong> — một cơ chế debug của CPU — để can thiệp vào hàm bảo mật <strong>mà không thay đổi một byte nào trong memory</strong>.</p>
 
-<h3>ETW va AMSI la gi?</h3>
+<h3>ETW và AMSI là gì?</h3>
 <div class="process-map">
   <div class="process-card">
     <div class="icon">📡</div>
     <h5>ETW (Event Tracing for Windows)</h5>
-    <p>He thong logging cua Windows. Moi khi process lam gi (load DLL, tao file, ket noi mang...), ETW ghi lai. EDR/antivirus doc ETW de phat hien hanh vi bat thuong.</p>
+    <p>Hệ thống logging của Windows. Mỗi khi process làm gì (load DLL, tạo file, kết nối mạng...), ETW ghi lại. EDR/antivirus đọc ETW để phát hiện hành vi bất thường.</p>
   </div>
   <div class="process-card">
     <div class="icon">🛡️</div>
     <h5>AMSI (Antimalware Scan Interface)</h5>
-    <p>Windows goi AMSI truoc khi thuc thi script/code. AMSI gui noi dung cho antivirus quet. Neu la malware → bi chan.</p>
+    <p>Windows gọi AMSI trước khi thực thi script/code. AMSI gửi nội dung cho antivirus quét. Nếu là malware → bị chặn.</p>
   </div>
 </div>
 
 <div class="box box-why">
-<span class="box-label">Tai sao "patchless"?</span>
-Malware thong thuong sua byte dau tien cua ham (nhu ghi <span class="inline-code">RET</span> vao dau ham) de vo hieu hoa. Nhung EDR co the phat hien "ai do da sua bo nho cua ntdll.dll". Patchless bypass <strong>khong sua gi ca</strong> — no dung co che CPU (debug registers) de chan ham, nen khong de lai dau vet trong memory.
+<span class="box-label">Tại sao "patchless"?</span>
+Malware thông thường sửa byte đầu tiên của hàm (như ghi <span class="inline-code">RET</span> vào đầu hàm) để vô hiệu hóa. Nhưng EDR có thể phát hiện "ai đó đã sửa bộ nhớ của ntdll.dll". Patchless bypass <strong>không sửa gì cả</strong> — nó dùng cơ chế CPU (debug registers) để chặn hàm, nên không để lại dấu vết trong memory.
 </div>
 
 <h3>Hardware Breakpoints — Debug Registers</h3>
-<p>CPU x86-64 co 4 thanh ghi debug dac biet: <strong>Dr0, Dr1, Dr2, Dr3</strong>. Moi thanh ghi co the chua 1 dia chi. Khi CPU thuc thi lenh tai dia chi do → CPU tu dong phat sinh exception <span class="inline-code">EXCEPTION_SINGLE_STEP</span>.</p>
+<p>CPU x86-64 có 4 thanh ghi debug đặc biệt: <strong>Dr0, Dr1, Dr2, Dr3</strong>. Mỗi thanh ghi có thể chứa 1 địa chỉ. Khi CPU thực thi lệnh tại địa chỉ đó → CPU tự động phát sinh exception <span class="inline-code">EXCEPTION_SINGLE_STEP</span>.</p>
 
-<p>Thanh ghi <strong>Dr7</strong> la "cong tac": no quyet dinh Dr0-Dr3 nao dang hoat dong.</p>
+<p>Thanh ghi <strong>Dr7</strong> là "công tắc": nó quyết định Dr0-Dr3 nào đang hoạt động.</p>
 
 <div class="translate">
 <div class="translate-code">
 ctx.Dr0 = (ULONG_PTR)<span class="hl-fn">g_pNtTraceControl</span>;
-ctx.Dr7 |= <span class="hl-num">0x1</span>;   <span class="hl-cm">// Bat Dr0</span>
+ctx.Dr7 |= <span class="hl-num">0x1</span>;   <span class="hl-cm">// Bật Dr0</span>
 
 ctx.Dr1 = (ULONG_PTR)<span class="hl-fn">g_pAmsiScanBuffer</span>;
-ctx.Dr7 |= <span class="hl-num">0x4</span>;   <span class="hl-cm">// Bat Dr1</span>
+ctx.Dr7 |= <span class="hl-num">0x4</span>;   <span class="hl-cm">// Bật Dr1</span>
 </div>
 <div class="translate-explain">
-  <div class="line"><strong>Dr0 = NtTraceControl:</strong> Dat "bay" tai ham ETW. Khi bat ky ai goi ham nay → CPU ngat</div>
-  <div class="line"><strong>Dr7 bit 0 (0x1):</strong> "Bat cong tac" cho Dr0. Khong bat = Dr0 bi bo qua</div>
-  <div class="line"><strong>Dr1 = AmsiScanBuffer:</strong> Dat "bay" tai ham AMSI. Moi lan scan → CPU ngat</div>
-  <div class="line"><strong>Dr7 bit 2 (0x4):</strong> "Bat cong tac" cho Dr1</div>
+  <div class="line"><strong>Dr0 = NtTraceControl:</strong> Đặt "bẫy" tại hàm ETW. Khi bất kỳ ai gọi hàm này → CPU ngắt</div>
+  <div class="line"><strong>Dr7 bit 0 (0x1):</strong> "Bật công tắc" cho Dr0. Không bật = Dr0 bị bỏ qua</div>
+  <div class="line"><strong>Dr1 = AmsiScanBuffer:</strong> Đặt "bẫy" tại hàm AMSI. Mỗi lần scan → CPU ngắt</div>
+  <div class="line"><strong>Dr7 bit 2 (0x4):</strong> "Bật công tắc" cho Dr1</div>
 </div>
 </div>
 
-<h3>VEH — Nguoi xu ly exception</h3>
-<p>Khi CPU ngat (vi cham breakpoint), Windows goi <strong>Vectored Exception Handler</strong> (VEH) dau tien. Kazuar dang ky VEH cua minh de "bat" exception va xu ly:</p>
+<h3>VEH — Người xử lý exception</h3>
+<p>Khi CPU ngắt (vì chạm breakpoint), Windows gọi <strong>Vectored Exception Handler</strong> (VEH) đầu tiên. Kazuar đăng ký VEH của mình để "bắt" exception và xử lý:</p>
 
 <div class="tabs">
 <div class="tab-buttons">
@@ -395,20 +394,20 @@ ctx.Dr7 |= <span class="hl-num">0x4</span>;   <span class="hl-cm">// Bat Dr1</sp
 <div class="translate">
 <div class="translate-code">
 <span class="hl-kw">if</span> (addr == g_pNtTraceControl) {
-    <span class="hl-cm">// Lay return address tu stack</span>
+    <span class="hl-cm">// Lấy return address từ stack</span>
     ULONG_PTR ret = *(ULONG_PTR*)ctx-&gt;Rsp;
-    <span class="hl-cm">// Nhay thang ve caller</span>
+    <span class="hl-cm">// Nhảy thẳng về caller</span>
     ctx-&gt;Rip = ret;
     ctx-&gt;Rsp += <span class="hl-num">8</span>;
     <span class="hl-kw">return</span> EXCEPTION_CONTINUE_EXECUTION;
 }
 </div>
 <div class="translate-explain">
-  <div class="line"><strong>Kiem tra dia chi:</strong> Co phai NtTraceControl bi cham khong?</div>
-  <div class="line"><strong>Lay return address:</strong> Doc 8 byte dau tien tren stack — day la dia chi ma caller mong doi ham se quay ve</div>
-  <div class="line"><strong>Nhay ve:</strong> Thay vi chay NtTraceControl, thay doi RIP (con tro lenh) de quay lai ngay caller. Ham khong bao gio duoc thuc thi!</div>
-  <div class="line"><strong>RSP += 8:</strong> Dieu chinh stack nhu the ham da return binh thuong</div>
-  <div class="line"><strong>Ket qua:</strong> ETW khong ghi duoc gi — tuong nhu khong co gi xay ra</div>
+  <div class="line"><strong>Kiểm tra địa chỉ:</strong> Có phải NtTraceControl bị chạm không?</div>
+  <div class="line"><strong>Lấy return address:</strong> Đọc 8 byte đầu tiên trên stack — đây là địa chỉ mà caller mong đợi hàm sẽ quay về</div>
+  <div class="line"><strong>Nhảy về:</strong> Thay vì chạy NtTraceControl, thay đổi RIP (con trỏ lệnh) để quay lại ngay caller. Hàm không bao giờ được thực thi!</div>
+  <div class="line"><strong>RSP += 8:</strong> Điều chỉnh stack như thể hàm đã return bình thường</div>
+  <div class="line"><strong>Kết quả:</strong> ETW không ghi được gì — tưởng như không có gì xảy ra</div>
 </div>
 </div>
 </div>
@@ -416,10 +415,10 @@ ctx.Dr7 |= <span class="hl-num">0x4</span>;   <span class="hl-cm">// Bat Dr1</sp
 <div class="translate">
 <div class="translate-code">
 <span class="hl-kw">if</span> (addr == g_pAmsiScanBuffer) {
-    <span class="hl-cm">// Lay con tro ket qua scan (tham so thu 6)</span>
+    <span class="hl-cm">// Lấy con trỏ kết quả scan (tham số thứ 6)</span>
     PULONG pResult = *(PULONG*)(ctx-&gt;Rsp + <span class="hl-num">48</span>);
     *pResult = <span class="hl-num">0</span>;   <span class="hl-cm">// AMSI_RESULT_CLEAN</span>
-    <span class="hl-cm">// Nhay ve va bao S_OK</span>
+    <span class="hl-cm">// Nhảy về và báo S_OK</span>
     ULONG_PTR ret = *(ULONG_PTR*)ctx-&gt;Rsp;
     ctx-&gt;Rip = ret;
     ctx-&gt;Rsp += <span class="hl-num">8</span>;
@@ -428,34 +427,34 @@ ctx.Dr7 |= <span class="hl-num">0x4</span>;   <span class="hl-cm">// Bat Dr1</sp
 }
 </div>
 <div class="translate-explain">
-  <div class="line"><strong>Kiem tra dia chi:</strong> Co phai AmsiScanBuffer bi cham khong?</div>
-  <div class="line"><strong>Sua ket qua:</strong> Tham so cuoi cua AmsiScanBuffer la con tro den ket qua scan. Set = 0 (CLEAN) nghia la "khong co malware"</div>
-  <div class="line"><strong>Return S_OK:</strong> Dat RAX = S_OK de caller nghi rang AMSI da quet thanh cong va tim thay: SACH!</div>
-  <div class="line"><strong>Ket qua:</strong> Antivirus nhan bao cao "khong co gi bat thuong" — malware duoc phep chay</div>
+  <div class="line"><strong>Kiểm tra địa chỉ:</strong> Có phải AmsiScanBuffer bị chạm không?</div>
+  <div class="line"><strong>Sửa kết quả:</strong> Tham số cuối của AmsiScanBuffer là con trỏ đến kết quả scan. Set = 0 (CLEAN) nghĩa là "không có malware"</div>
+  <div class="line"><strong>Return S_OK:</strong> Đặt RAX = S_OK để caller nghĩ rằng AMSI đã quét thành công và tìm thấy: SẠCH!</div>
+  <div class="line"><strong>Kết quả:</strong> Antivirus nhận báo cáo "không có gì bất thường" — malware được phép chạy</div>
 </div>
 </div>
 </div>
 </div>
 
-<h3>NtContinue — Kich hoat breakpoint</h3>
-<p>Sau khi set Dr0/Dr1/Dr7 trong struct CONTEXT, Kazuar goi <span class="inline-code">NtContinue(&ctx, FALSE)</span>. Day la ham cua ntdll — no <strong>ap dung CONTEXT moi cho thread hien tai</strong>, bao gom debug registers. Sau lenh nay, breakpoints bat dau hoat dong.</p>
+<h3>NtContinue — Kích hoạt breakpoint</h3>
+<p>Sau khi set Dr0/Dr1/Dr7 trong struct CONTEXT, Kazuar gọi <span class="inline-code">NtContinue(&ctx, FALSE)</span>. Đây là hàm của ntdll — nó <strong>áp dụng CONTEXT mới cho thread hiện tại</strong>, bao gồm debug registers. Sau lệnh này, breakpoints bắt đầu hoạt động.</p>
 
 <div class="box box-warn">
-<span class="box-label">Luu y quan trong</span>
-Kazuar dung <span class="inline-code">NtContinue</span> thay vi <span class="inline-code">SetThreadContext</span> vi SetThreadContext yeu cau thread phai bi suspend truoc. NtContinue hoat dong tren chinh thread dang chay — khong can suspend, khong de lai trace tren API monitor.
+<span class="box-label">Lưu ý quan trọng</span>
+Kazuar dùng <span class="inline-code">NtContinue</span> thay vì <span class="inline-code">SetThreadContext</span> vì SetThreadContext yêu cầu thread phải bị suspend trước. NtContinue hoạt động trên chính thread đang chạy — không cần suspend, không để lại trace trên API monitor.
 </div>
 
 <div class="box box-blog">
-<span class="box-label">Blog goc</span>
+<span class="box-label">Blog gốc</span>
 "This uses hardware breakpoints, not byte patches. It registers a vectored exception handler, resolves NtTraceControl and AmsiScanBuffer, takes a thread context with GetThreadContext, sets Dr0/Dr1 and Dr7, and commits the change with NtContinue." — POC: github.com/TheEnergyStory/PatchlessEtwAndAmsiBypass
 </div>
 
 <div class="quiz" data-quiz="q3">
-<h4>Kiem tra hieu biet</h4>
-<p>Tai sao ky thuat nay goi la "patchless"?</p>
-<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">Vi no khong can quyen admin</div>
-<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">Vi no chi hoat dong tren Windows 10</div>
-<div class="quiz-opt" data-correct="true" onclick="checkQuiz(this)">Vi no khong sua doi byte nao trong memory cua ntdll/amsi — chi dung debug registers cua CPU de can thiep</div>
+<h4>Kiểm tra hiểu biết</h4>
+<p>Tại sao kỹ thuật này gọi là "patchless"?</p>
+<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">Vì nó không cần quyền admin</div>
+<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">Vì nó chỉ hoạt động trên Windows 10</div>
+<div class="quiz-opt" data-correct="true" onclick="checkQuiz(this)">Vì nó không sửa đổi byte nào trong memory của ntdll/amsi — chỉ dùng debug registers của CPU để can thiệp</div>
 <div class="quiz-feedback"></div>
 </div>
 
@@ -466,34 +465,34 @@ Kazuar dung <span class="inline-code">NtContinue</span> thay vi <span class="inl
 <section class="module" id="m4">
 <div class="container">
 <span class="module-num">Module 4</span>
-<h2>Control Flow Redirection — Cuop duong ve</h2>
+<h2>Control Flow Redirection — Cướp đường về</h2>
 
-<p>Day la ky thuat dac trung nhat cua Kazuar. Thay vi goi ham malware truc tiep, Kazuar <strong>sua doi noi ma LoadLibrary se quay ve</strong>, de khi LoadLibrary hoan tat, chuong trinh tu nhien "nhay" vao code cua malware.</p>
+<p>Đây là kỹ thuật đặc trưng nhất của Kazuar. Thay vì gọi hàm malware trực tiếp, Kazuar <strong>sửa đổi nơi mà LoadLibrary sẽ quay về</strong>, để khi LoadLibrary hoàn tất, chương trình tự nhiên "nhảy" vào code của malware.</p>
 
 <div class="box box-why">
-<span class="box-label">Tai sao khong goi truc tiep?</span>
-Neu malware goi ham truc tiep, call stack se cho thay: <span class="inline-code">malware.dll → malicious_function</span>. EDR co the thay dieu nay. Voi CFR, call stack chi hien thi: <span class="inline-code">ntdll → LoadLibraryExW → ... → TargetFunction</span>. Trong nhu mot luong binh thuong cua Windows.
+<span class="box-label">Tại sao không gọi trực tiếp?</span>
+Nếu malware gọi hàm trực tiếp, call stack sẽ cho thấy: <span class="inline-code">malware.dll → malicious_function</span>. EDR có thể thấy điều này. Với CFR, call stack chỉ hiển thị: <span class="inline-code">ntdll → LoadLibraryExW → ... → TargetFunction</span>. Trông như một luồng bình thường của Windows.
 </div>
 
-<h3>Nguyen ly — Return Address Hooking</h3>
-<p>Khi mot ham duoc goi, CPU luu dia chi quay ve (return address) len stack. Khi ham ket thuc (<span class="inline-code">RET</span>), CPU doc dia chi nay va nhay ve. Kazuar tim return address cua LoadLibrary tren stack, roi <strong>ghi de bang dia chi cua minh</strong>.</p>
+<h3>Nguyên lý — Return Address Hooking</h3>
+<p>Khi một hàm được gọi, CPU lưu địa chỉ quay về (return address) lên stack. Khi hàm kết thúc (<span class="inline-code">RET</span>), CPU đọc địa chỉ này và nhảy về. Kazuar tìm return address của LoadLibrary trên stack, rồi <strong>ghi đè bằng địa chỉ của mình</strong>.</p>
 
 <div class="flow">
-  <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><strong>TargetFunction()</strong> — Goi lan 1 de lay dia chi gan target (g_pNearTargetAddress)</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><strong>SearchTargetAddress()</strong> — Tim opcode 0x50 0x56 (PUSH RAX, PUSH RSI) de xac dinh diem hook chinh xac</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><strong>GetLoadLibraryReturnAddress()</strong> — Di bo tren stack (StackWalk64) de tim return address cua LoadLibraryExW</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><strong>SaveOriginalBytes()</strong> — Luu 13 bytes goc tai return address (de phuc hoi sau)</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">5</div><div class="flow-content"><strong>HookAtAddress()</strong> — Ghi 13 bytes moi: MOV R10, addr + CALL R10</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">6</div><div class="flow-content"><strong>LoadLibrary return</strong> → thay vi quay ve caller, nhay vao TargetFunction (lan 2)</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">7</div><div class="flow-content"><strong>UnhookAtAddress()</strong> — Phuc hoi 13 bytes goc, xoa dau vet</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">8</div><div class="flow-content"><strong>ExecuteStage1Payload()</strong> — Chay toan bo COM operations</div></div>
+  <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><strong>TargetFunction()</strong> — Gọi lần 1 để lấy địa chỉ gần target (g_pNearTargetAddress)</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><strong>SearchTargetAddress()</strong> — Tìm opcode 0x50 0x56 (PUSH RAX, PUSH RSI) để xác định điểm hook chính xác</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><strong>GetLoadLibraryReturnAddress()</strong> — Đi bộ trên stack (StackWalk64) để tìm return address của LoadLibraryExW</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><strong>SaveOriginalBytes()</strong> — Lưu 13 bytes gốc tại return address (để phục hồi sau)</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">5</div><div class="flow-content"><strong>HookAtAddress()</strong> — Ghi 13 bytes mới: MOV R10, addr + CALL R10</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">6</div><div class="flow-content"><strong>LoadLibrary return</strong> → thay vì quay về caller, nhảy vào TargetFunction (lần 2)</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">7</div><div class="flow-content"><strong>UnhookAtAddress()</strong> — Phục hồi 13 bytes gốc, xóa dấu vết</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">8</div><div class="flow-content"><strong>ExecuteStage1Payload()</strong> — Chạy toàn bộ COM operations</div></div>
 </div>
 
-<h3>13-byte Hook</h3>
-<pre><code><span class="hl-cm">// Hook ghi tai return address:</span>
-<span class="hl-num">49 BA</span> [8 bytes dia chi]    <span class="hl-cm">// MOV R10, &lt;target_address&gt;</span>
+<h3>13-byte Hook — Chi tiết mã máy</h3>
+<pre><code><span class="hl-cm">// Hook ghi tại return address:</span>
+<span class="hl-num">49 BA</span> [8 bytes địa chỉ]    <span class="hl-cm">// MOV R10, &lt;target_address&gt;</span>
 <span class="hl-num">41 FF D2</span>                   <span class="hl-cm">// CALL R10</span>
-<span class="hl-cm">// Tong: 2 + 8 + 3 = 13 bytes</span></code></pre>
+<span class="hl-cm">// Tổng: 2 + 8 + 3 = 13 bytes</span></code></pre>
 
 <div class="translate">
 <div class="translate-code">
@@ -512,16 +511,16 @@ Neu malware goi ham truc tiep, call stack se cho thay: <span class="inline-code"
 }
 </div>
 <div class="translate-explain">
-  <div class="line"><strong>VirtualProtect:</strong> Thay doi quyen bo nho thanh RWX (doc + ghi + thuc thi). Mac dinh code memory chi doc + thuc thi, khong ghi duoc</div>
-  <div class="line"><strong>0xBA49:</strong> Ma may cua lenh <code>MOV R10, imm64</code>. Thanh ghi R10 duoc dung vi it bi anh huong</div>
-  <div class="line"><strong>g_pTargetAddress:</strong> Dia chi cua TargetFunction — noi malware muon nhay den</div>
-  <div class="line"><strong>0x41 FF D2:</strong> Ma may cua <code>CALL R10</code> — goi ham tai dia chi trong R10</div>
-  <div class="line"><strong>Phuc hoi VirtualProtect:</strong> Tra lai quyen cu de khong de lai dau vet</div>
+  <div class="line"><strong>VirtualProtect:</strong> Thay đổi quyền bộ nhớ thành RWX (đọc + ghi + thực thi). Mặc định code memory chỉ đọc + thực thi, không ghi được</div>
+  <div class="line"><strong>0xBA49:</strong> Mã máy của lệnh <code>MOV R10, imm64</code>. Thanh ghi R10 được dùng vì ít bị ảnh hưởng</div>
+  <div class="line"><strong>g_pTargetAddress:</strong> Địa chỉ của TargetFunction — nơi malware muốn nhảy đến</div>
+  <div class="line"><strong>0x41 FF D2:</strong> Mã máy của <code>CALL R10</code> — gọi hàm tại địa chỉ trong R10</div>
+  <div class="line"><strong>Phục hồi VirtualProtect:</strong> Trả lại quyền cũ để không để lại dấu vết</div>
 </div>
 </div>
 
 <div class="box box-blog">
-<span class="box-label">Blog goc</span>
+<span class="box-label">Blog gốc</span>
 "The loader finds the LoadLibraryExW caller's return address by walking the stack. It saves the original bytes there, patches in a call to Qtupnngh, and when the DLL load returns it re-enters Qtupnngh a second time." — POC: github.com/TheEnergyStory/LoadLibraryControlFlowRedirection
 </div>
 
@@ -532,32 +531,32 @@ Neu malware goi ham truc tiep, call stack se cho thay: <span class="inline-code"
 <section class="module" id="m5">
 <div class="container">
 <span class="module-num">Module 5</span>
-<h2>WMI Registry — Ghi registry tu xa</h2>
+<h2>WMI Registry — Ghi registry từ xa</h2>
 
-<p>Thay vi goi truc tiep <span class="inline-code">RegSetValueEx()</span> (de bi EDR hook), Kazuar dung <strong>WMI</strong> (Windows Management Instrumentation) de ghi registry. Lenh WMI duoc thuc thi boi process <span class="inline-code">wmiprvse.exe</span> — nen trong Event Log, hanh vi ghi registry duoc ghi nhan tu wmiprvse.exe, <strong>khong phai tu malware</strong>.</p>
+<p>Thay vì gọi trực tiếp <span class="inline-code">RegSetValueEx()</span> (dễ bị EDR hook), Kazuar dùng <strong>WMI</strong> (Windows Management Instrumentation) để ghi registry. Lệnh WMI được thực thi bởi process <span class="inline-code">wmiprvse.exe</span> — nên trong Event Log, hành vi ghi registry được ghi nhận từ wmiprvse.exe, <strong>không phải từ malware</strong>.</p>
 
 <div class="box box-analogy">
-<span class="box-label">Vi du</span>
-Giong nhu ban khong tu tay ky giay to (de lai dau van tay), ma nho mot nguoi trung gian (wmiprvse.exe) ky ho. Khi dieu tra, nguoi ta chi thay chu ky cua nguoi trung gian.
+<span class="box-label">Ví dụ</span>
+Giống như bạn không tự tay ký giấy tờ (để lại dấu vân tay), mà nhờ một người trung gian (wmiprvse.exe) ký hộ. Khi điều tra, người ta chỉ thấy chữ ký của người trung gian.
 </div>
 
-<h3>2 viec WMI lam trong Stage 1</h3>
+<h3>2 việc WMI làm trong Stage 1</h3>
 
 <div class="tabs">
 <div class="tab-buttons">
   <button class="tab-btn active" onclick="switchTab(this, 'wmi-copy-tab')">1. Copy ADODB.Stream Registration</button>
-  <button class="tab-btn" onclick="switchTab(this, 'wmi-reg-tab')">2. Dang ky 3 COM CLSIDs</button>
+  <button class="tab-btn" onclick="switchTab(this, 'wmi-reg-tab')">2. Đăng ký 3 COM CLSIDs</button>
 </div>
 <div class="tab-content active" id="wmi-copy-tab">
 
-<p>Truoc khi dung ADODB.Stream de ghi file (Module 7), can dam bao no duoc dang ky trong <strong>HKCU</strong> (user-level). Mac dinh ADODB.Stream chi dang ky trong HKCR (machine-level). Kazuar <strong>copy registration tu HKCR sang HKCU</strong> vi:</p>
-<ul style="margin: 10px 0 10px 24px;">
-  <li>HKCU duoc uu tien hon HKCR khi COM tim CLSID</li>
-  <li>Ghi vao HKCU khong can quyen Admin</li>
-  <li>EDR it giam sat HKCU hon HKLM</li>
+<p>Trước khi dùng ADODB.Stream để ghi file (Module 7), cần đảm bảo nó được đăng ký trong <strong>HKCU</strong> (user-level). Mặc định ADODB.Stream chỉ đăng ký trong HKCR (machine-level). Kazuar <strong>copy registration từ HKCR sang HKCU</strong> vì:</p>
+<ul>
+  <li>HKCU được ưu tiên hơn HKCR khi COM tìm CLSID</li>
+  <li>Ghi vào HKCU không cần quyền Admin</li>
+  <li>EDR ít giám sát HKCU hơn HKLM</li>
 </ul>
 
-<pre><code><span class="hl-cm">// Registry path duoc tao:</span>
+<pre><code><span class="hl-cm">// Registry path được tạo:</span>
 HKCU\Software\Classes\CLSID\{<span class="hl-str">00000566-0000-0010-8000-00AA006D2EA4</span>}
     (Default) = <span class="hl-str">"ADODB.Stream"</span>
     \InprocServer32
@@ -567,9 +566,9 @@ HKCU\Software\Classes\CLSID\{<span class="hl-str">00000566-0000-0010-8000-00AA00
 </div>
 <div class="tab-content" id="wmi-reg-tab">
 
-<p>Sau khi ghi file .NET assembly ra disk (Module 7-8), Kazuar dang ky 3 COM CLSIDs de Windows biet cach load file do nhu mot .NET COM object:</p>
+<p>Sau khi ghi file .NET assembly ra disk (Module 7-8), Kazuar đăng ký 3 COM CLSIDs để Windows biết cách load file đó như một .NET COM object:</p>
 
-<pre><code><span class="hl-cm">// Moi CLSID tao cau truc nhu Regasm.exe:</span>
+<pre><code><span class="hl-cm">// Mỗi CLSID tạo cấu trúc như Regasm.exe:</span>
 HKCU\Software\Classes\CLSID\{<span class="hl-str">D6BCEDD7-8E53-4769-9826-24954C975AAC</span>}
     \InprocServer32
         (Default)      = <span class="hl-str">"mscoree.dll"</span>        <span class="hl-cm">// .NET runtime</span>
@@ -577,12 +576,12 @@ HKCU\Software\Classes\CLSID\{<span class="hl-str">D6BCEDD7-8E53-4769-9826-24954C
         CodeBase       = <span class="hl-str">"C:\ProgramData\...\jtjdypzmb.yqg"</span>
         RuntimeVersion = <span class="hl-str">"v4.0.30319"</span>
 
-<span class="hl-cm">// 3 CLSIDs tu blog:</span>
+<span class="hl-cm">// 3 CLSIDs từ blog:</span>
 <span class="hl-str">{D6BCEDD7-8E53-4769-9826-24954C975AAC}</span>
 <span class="hl-str">{045CE7DB-2160-4067-BB86-0D54E20FA95D}</span>
 <span class="hl-str">{5806CA31-7A57-4125-AC69-4D597BD5FE38}</span></code></pre>
 
-<p><strong>mscoree.dll</strong> la .NET runtime loader. Khi CoCreateInstance duoc goi voi CLSID nay, Windows thay InprocServer32 = mscoree.dll → load CLR → doc CodeBase → chay .NET assembly.</p>
+<p><strong>mscoree.dll</strong> là .NET runtime loader. Khi CoCreateInstance được gọi với CLSID này, Windows thấy InprocServer32 = mscoree.dll → load CLR → đọc CodeBase → chạy .NET assembly.</p>
 
 </div>
 </div>
@@ -606,15 +605,15 @@ HKCU\Software\Classes\CLSID\{<span class="hl-str">D6BCEDD7-8E53-4769-9826-24954C
 }
 </div>
 <div class="translate-explain">
-  <div class="line"><strong>CLSID_WbemLocator:</strong> "Cua vao" cua WMI. Giong nhu reception desk — ban hoi no de duoc ket noi voi dich vu</div>
-  <div class="line"><strong>WbemContext 64-bit:</strong> Bat buoc WMI dung registry 64-bit. Tren Windows 64-bit, process 32-bit bi chuyen huong registry (WOW64). Flag nay ngan dieu do</div>
-  <div class="line"><strong>ROOT\DEFAULT:</strong> WMI namespace chua StdRegProv — class cho phep doc/ghi registry qua WMI</div>
+  <div class="line"><strong>CLSID_WbemLocator:</strong> "Cửa vào" của WMI. Giống như reception desk — bạn hỏi nó để được kết nối với dịch vụ</div>
+  <div class="line"><strong>WbemContext 64-bit:</strong> Bắt buộc WMI dùng registry 64-bit. Trên Windows 64-bit, process 32-bit bị chuyển hướng registry (WOW64). Flag này ngăn điều đó</div>
+  <div class="line"><strong>ROOT\DEFAULT:</strong> WMI namespace chứa StdRegProv — class cho phép đọc/ghi registry qua WMI</div>
 </div>
 </div>
 
 <div class="box box-blog">
-<span class="box-label">Blog goc</span>
-"The loader creates CLSID_WbemLocator and uses WMI StdRegProv to copy the ADODB.Stream registration from HKEY_CLASSES_ROOT into HKCU. The WMI calls run in wmiprvse.exe, not in the loader. To force the native 64-bit registry view, it uses a CLSID_WbemContext with __ProviderArchitecture and __RequiredArchitecture set to 64."
+<span class="box-label">Blog gốc</span>
+"The loader creates CLSID_WbemLocator and uses WMI StdRegProv to copy the ADODB.Stream registration from HKEY_CLASSES_ROOT into HKCU. The WMI calls run in wmiprvse.exe, not in the loader."
 </div>
 
 </div>
@@ -624,29 +623,29 @@ HKCU\Software\Classes\CLSID\{<span class="hl-str">D6BCEDD7-8E53-4769-9826-24954C
 <section class="module" id="m6">
 <div class="container">
 <span class="module-num">Module 6</span>
-<h2>Shell COM Folder — Tao folder bang tay nguoi khac</h2>
+<h2>Shell COM Folder — Tạo folder bằng tay người khác</h2>
 
-<p>Kazuar can tao folder <span class="inline-code">C:\ProgramData\WindowsSupport\Packages\Drivers\</span> de chua .NET assembly. Nhung thay vi goi <span class="inline-code">CreateDirectory()</span>, no dung <strong>IShellWindows COM</strong> de nho <span class="inline-code">explorer.exe</span> tao ho.</p>
+<p>Kazuar cần tạo folder <span class="inline-code">C:\ProgramData\WindowsSupport\Packages\Drivers\</span> để chứa .NET assembly. Nhưng thay vì gọi <span class="inline-code">CreateDirectory()</span>, nó dùng <strong>IShellWindows COM</strong> để nhờ <span class="inline-code">explorer.exe</span> tạo hộ.</p>
 
 <div class="box box-why">
-<span class="box-label">Tai sao dung Shell COM?</span>
-Khi EDR thay folder moi duoc tao, no ghi nhan process nao tao. Neu malware goi CreateDirectory, EDR thay "hpbprndi.exe tao folder" — dang nghi! Nhung voi Shell COM, hanh vi nay duoc thuc hien boi explorer.exe — tron hoan toan.
+<span class="box-label">Tại sao dùng Shell COM?</span>
+Khi EDR thấy folder mới được tạo, nó ghi nhận process nào tạo. Nếu malware gọi CreateDirectory, EDR thấy "hpbprndi.exe tạo folder" — đáng nghi! Nhưng với Shell COM, hành vi này được thực hiện bởi explorer.exe — trốn hoàn toàn.
 </div>
 
-<h3>Chuoi COM call</h3>
+<h3>Chuỗi COM call</h3>
 <div class="flow">
-  <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><strong>CoCreateInstance(CLSID_ShellWindows)</strong> — Ket noi den doi tuong Shell cua Windows</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><strong>IShellWindows::Item(0)</strong> — Lay cua so Explorer dau tien dang mo</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><strong>.Document</strong> — Lay document cua cua so do</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><strong>.Application</strong> — Lay top-level Shell Application object</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">5</div><div class="flow-content"><strong>NameSpace("C:\ProgramData")</strong> — Mo folder cha</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">6</div><div class="flow-content"><strong>NewFolder("WindowsSupport")</strong> — Tao folder con — boi explorer.exe!</div></div>
+  <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><strong>CoCreateInstance(CLSID_ShellWindows)</strong> — Kết nối đến đối tượng Shell của Windows</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><strong>IShellWindows::Item(0)</strong> — Lấy cửa sổ Explorer đầu tiên đang mở</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><strong>.Document</strong> — Lấy document của cửa sổ đó</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><strong>.Application</strong> — Lấy top-level Shell Application object</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">5</div><div class="flow-content"><strong>NameSpace("C:\ProgramData")</strong> — Mở folder cha</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">6</div><div class="flow-content"><strong>NewFolder("WindowsSupport")</strong> — Tạo folder con — bởi explorer.exe!</div></div>
 </div>
 
-<p>Pattern nay dung <strong>IDispatch late-binding</strong> — goi ham bang ten (string) thay vi bang vtable truc tiep. Day la cach COM scripting (VBScript, JScript) hoat dong.</p>
+<p>Pattern này dùng <strong>IDispatch late-binding</strong> — gọi hàm bằng tên (string) thay vì bằng vtable trực tiếp. Đây là cách COM scripting (VBScript, JScript) hoạt động.</p>
 
 <div class="box box-blog">
-<span class="box-label">Blog goc</span>
+<span class="box-label">Blog gốc</span>
 "It instantiates CLSID_ShellWindows, calls Item(0) to attach to an open Explorer window, walks Document then Application to the top-level Shell object, calls NameSpace on C:\, and calls NewFolder. The activity appears to come from explorer.exe." — POC: github.com/TheEnergyStory/ShellWindowComFolderCreate
 </div>
 
@@ -657,19 +656,19 @@ Khi EDR thay folder moi duoc tao, no ghi nhan process nao tao. Neu malware goi C
 <section class="module" id="m7">
 <div class="container">
 <span class="module-num">Module 7</span>
-<h2>ADODB.Stream — Ghi file "vo hinh"</h2>
+<h2>ADODB.Stream — Ghi file "vô hình"</h2>
 
-<p>Sau khi decrypt .NET assembly trong memory va tao folder, Kazuar can ghi file ra disk. Thay vi dung <span class="inline-code">CreateFile</span> + <span class="inline-code">WriteFile</span> (bi EDR hook nang), no dung <strong>ADODB.Stream</strong> — mot COM object cua ADO (ActiveX Data Objects) — de ghi file.</p>
+<p>Sau khi decrypt .NET assembly trong memory và tạo folder, Kazuar cần ghi file ra disk. Thay vì dùng <span class="inline-code">CreateFile</span> + <span class="inline-code">WriteFile</span> (bị EDR hook nặng), nó dùng <strong>ADODB.Stream</strong> — một COM object của ADO (ActiveX Data Objects) — để ghi file.</p>
 
 <div class="box box-analogy">
-<span class="box-label">Vi du</span>
-EDR giong nhu camera an ninh o cua chinh (CreateFile/WriteFile). Nhung ADODB.Stream la cua hau — no van ghi file ra disk, nhung di qua mot con duong khac ma camera khong chieu den.
+<span class="box-label">Ví dụ</span>
+EDR giống như camera an ninh ở cửa chính (CreateFile/WriteFile). Nhưng ADODB.Stream là cửa hậu — nó vẫn ghi file ra disk, nhưng đi qua một con đường khác mà camera không chiếu đến.
 </div>
 
 <h3>Flow ghi file</h3>
 <div class="translate">
 <div class="translate-code">
-<span class="hl-cm">// 1. Tao ADODB.Stream</span>
+<span class="hl-cm">// 1. Tạo ADODB.Stream</span>
 <span class="hl-fn">CoCreateInstance</span>(&amp;clsidStream, ...);
 
 <span class="hl-cm">// 2. Set Type = Binary</span>
@@ -693,19 +692,19 @@ pStream.<span class="hl-fn">SaveToFile</span>(
 pStream.<span class="hl-fn">Close</span>();
 </div>
 <div class="translate-explain">
-  <div class="line"><strong>CoCreateInstance:</strong> Tao doi tuong ADODB.Stream. CLSID {00000566-...} da duoc copy vao HKCU o buoc truoc (Module 5)</div>
-  <div class="line"><strong>Type = Binary:</strong> Chung ta ghi bytes tho, khong phai text</div>
-  <div class="line"><strong>Mode = ReadWrite:</strong> Can quyen ghi</div>
-  <div class="line"><strong>Open:</strong> Mo stream de san sang nhan data</div>
-  <div class="line"><strong>Write:</strong> Du lieu duoc truyen qua SAFEARRAY — mot kieu mang an toan cua COM, dung de truyen binary data giua cac COM component</div>
-  <div class="line"><strong>SaveToFile:</strong> Ghi stream ra file thuc tren disk. Flag 2 = ghi de neu file da ton tai</div>
-  <div class="line"><strong>Close:</strong> Don dep</div>
+  <div class="line"><strong>CoCreateInstance:</strong> Tạo đối tượng ADODB.Stream. CLSID {00000566-...} đã được copy vào HKCU ở bước trước (Module 5)</div>
+  <div class="line"><strong>Type = Binary:</strong> Chúng ta ghi bytes thô, không phải text</div>
+  <div class="line"><strong>Mode = ReadWrite:</strong> Cần quyền ghi</div>
+  <div class="line"><strong>Open:</strong> Mở stream để sẵn sàng nhận data</div>
+  <div class="line"><strong>Write:</strong> Dữ liệu được truyền qua SAFEARRAY — một kiểu mảng an toàn của COM, dùng để truyền binary data giữa các COM component</div>
+  <div class="line"><strong>SaveToFile:</strong> Ghi stream ra file thực trên disk. Flag 2 = ghi đè nếu file đã tồn tại</div>
+  <div class="line"><strong>Close:</strong> Dọn dẹp</div>
 </div>
 </div>
 
 <div class="box box-warn">
-<span class="box-label">Diem then chot</span>
-Viec dung ADODB.Stream chi hoat dong vi buoc truoc da copy registration vao HKCU (Module 5). Neu khong, CoCreateInstance se that bai vi ADODB.Stream khong duoc dang ky cho user nay.
+<span class="box-label">Điểm then chốt</span>
+Việc dùng ADODB.Stream chỉ hoạt động vì bước trước đã copy registration vào HKCU (Module 5). Nếu không, CoCreateInstance sẽ thất bại vì ADODB.Stream không được đăng ký cho user này.
 </div>
 
 </div>
@@ -715,21 +714,21 @@ Viec dung ADODB.Stream chi hoat dong vi buoc truoc da copy registration vao HKCU
 <section class="module" id="m8">
 <div class="container">
 <span class="module-num">Module 8</span>
-<h2>Decrypt Payload — Giai ma Stage 2</h2>
+<h2>Decrypt Payload — Giải mã Stage 2</h2>
 
-<p>File <span class="inline-code">jtjdypzmb.yqg</span> (chua .NET assembly cua Stage 2) duoc ma hoa tren server cua attacker truoc khi gui xuong may nan nhan. Stage 1 phai giai ma no trong memory truoc khi ghi ra disk.</p>
+<p>File <span class="inline-code">jtjdypzmb.yqg</span> (chứa .NET assembly của Stage 2) được mã hóa trên server của attacker trước khi gửi xuống máy nạn nhân. Stage 1 phải giải mã nó trong memory trước khi ghi ra disk.</p>
 
-<h3>Thuat toan</h3>
+<h3>Thuật toán</h3>
 <div class="process-map">
   <div class="process-card">
     <div class="icon">🔑</div>
     <h5>Seed</h5>
-    <p>"2337973361" — mot chuoi so co dinh, hardcoded trong malware</p>
+    <p>"2337973361" — một chuỗi số cố định, hardcoded trong malware</p>
   </div>
   <div class="process-card">
     <div class="icon">🔐</div>
     <h5>Key = SHA-256(seed)</h5>
-    <p>32 bytes — dung cho AES-256</p>
+    <p>32 bytes — dùng cho AES-256</p>
   </div>
   <div class="process-card">
     <div class="icon">📌</div>
@@ -739,13 +738,13 @@ Viec dung ADODB.Stream chi hoat dong vi buoc truoc da copy registration vao HKCU
   <div class="process-card">
     <div class="icon">🔓</div>
     <h5>AES-256-CBC Decrypt</h5>
-    <p>Giai ma → plaintext (.NET assembly)</p>
+    <p>Giải mã → plaintext (.NET assembly)</p>
   </div>
 </div>
 
 <div class="box box-why">
-<span class="box-label">Tai sao dung seed thay vi key truc tiep?</span>
-Seed ngan hon key (10 ky tu vs 32 bytes), de an giau hon trong code. Va tu 1 seed co the tao ca key lan IV, giam so luong bi mat can luu.
+<span class="box-label">Tại sao dùng seed thay vì key trực tiếp?</span>
+Seed ngắn hơn key (10 ký tự vs 32 bytes), dễ ẩn giấu hơn trong code. Và từ 1 seed có thể tạo cả key lẫn IV, giảm số lượng bí mật cần lưu.
 </div>
 
 <h3>Key Derivation trong code</h3>
@@ -770,16 +769,16 @@ Seed ngan hon key (10 ky tu vs 32 bytes), de an giau hon trong code. Va tu 1 see
 }
 </div>
 <div class="translate-explain">
-  <div class="line"><strong>Seed co dinh:</strong> "2337973361" — tat ca sample cua chien dich nay dung cung seed</div>
-  <div class="line"><strong>BCrypt* APIs:</strong> Windows CNG (Cryptography Next Generation) — API mat ma co san cua Windows, khong can thu vien ngoai</div>
-  <div class="line"><strong>SHA-256 → 32 bytes:</strong> Hash seed thanh 32 bytes (256 bit) — dung lam AES key</div>
-  <div class="line"><strong>MD5 → 16 bytes:</strong> Hash seed thanh 16 bytes (128 bit) — dung lam IV. MD5 yeu nhung chi can IV, khong can bao mat</div>
+  <div class="line"><strong>Seed cố định:</strong> "2337973361" — tất cả sample của chiến dịch này dùng cùng seed</div>
+  <div class="line"><strong>BCrypt* APIs:</strong> Windows CNG (Cryptography Next Generation) — API mật mã có sẵn của Windows, không cần thư viện ngoài</div>
+  <div class="line"><strong>SHA-256 → 32 bytes:</strong> Hash seed thành 32 bytes (256 bit) — dùng làm AES key</div>
+  <div class="line"><strong>MD5 → 16 bytes:</strong> Hash seed thành 16 bytes (128 bit) — dùng làm IV. MD5 yếu nhưng chỉ cần IV, không cần bảo mật</div>
 </div>
 </div>
 
 <div class="box box-blog">
-<span class="box-label">Blog goc</span>
-"AES-CBC, ISO10126 padding, IV from MD5 of the seed, key from SHA-256 of the seed, then raw inflate." Blog cung cung cap IDAPython script de decrypt string (phu luc).
+<span class="box-label">Blog gốc</span>
+"AES-CBC, ISO10126 padding, IV from MD5 of the seed, key from SHA-256 of the seed, then raw inflate." Blog cũng cung cấp IDAPython script để decrypt string (phụ lục).
 </div>
 
 </div>
@@ -789,54 +788,49 @@ Seed ngan hon key (10 ky tu vs 32 bytes), de an giau hon trong code. Va tu 1 see
 <section class="module" id="m9">
 <div class="container">
 <span class="module-num">Module 9</span>
-<h2>COM Activation — Khoi dong Stage 2</h2>
+<h2>COM Activation — Khởi động Stage 2</h2>
 
-<p>Day la buoc cuoi cung cua Stage 1. Sau khi da: decrypt .NET assembly → ghi ra disk → dang ky 3 COM CLSIDs, Kazuar goi <span class="inline-code">CoCreateInstance()</span> cho moi CLSID de <strong>kich hoat .NET code</strong>.</p>
+<p>Đây là bước cuối cùng của Stage 1. Sau khi đã: decrypt .NET assembly → ghi ra disk → đăng ký 3 COM CLSIDs, Kazuar gọi <span class="inline-code">CoCreateInstance()</span> cho mỗi CLSID để <strong>kích hoạt .NET code</strong>.</p>
 
-<h3>Chuoi kich hoat</h3>
+<h3>Chuỗi kích hoạt</h3>
 <div class="flow">
-  <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><strong>CoCreateInstance(CLSID)</strong> — Windows tim CLSID trong registry</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><strong>CoCreateInstance(CLSID)</strong> — Windows tìm CLSID trong registry</div></div><div class="flow-line"></div>
   <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><strong>InprocServer32 = mscoree.dll</strong> — Windows load .NET runtime</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><strong>CodeBase = jtjdypzmb.yqg</strong> — CLR load .NET assembly tu file nay</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><strong>dllhost.exe</strong> — .NET code chay trong COM surrogate process</div></div><div class="flow-line"></div>
-  <div class="flow-step"><div class="flow-num">5</div><div class="flow-content"><strong>EeseOleAscaUtcent()</strong> — Method cua .NET class duoc goi voi encrypted payload bytes + seed</div></div>
+  <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><strong>CodeBase = jtjdypzmb.yqg</strong> — CLR load .NET assembly từ file này</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><strong>dllhost.exe</strong> — .NET code chạy trong COM surrogate process</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">5</div><div class="flow-content"><strong>EeseOleAscaUtcent()</strong> — Method của .NET class được gọi với encrypted payload bytes + seed</div></div>
 </div>
 
 <div class="box box-why">
-<span class="box-label">Tai sao chay trong dllhost.exe?</span>
-COM surrogate (dllhost.exe) la process rieng biet. Kazuar Stage 2 (.NET code) chay trong dllhost.exe, <strong>khong phai trong hpbprndi.exe</strong>. Neu Stage 2 crash, hpbprndi.exe van song. Va EDR thay hoat dong tu dllhost.exe — mot process Windows binh thuong.
+<span class="box-label">Tại sao chạy trong dllhost.exe?</span>
+COM surrogate (dllhost.exe) là process riêng biệt. Kazuar Stage 2 (.NET code) chạy trong dllhost.exe, <strong>không phải trong hpbprndi.exe</strong>. Nếu Stage 2 crash, hpbprndi.exe vẫn sống. Và EDR thấy hoạt động từ dllhost.exe — một process Windows bình thường.
 </div>
 
-<h3>Mapping cac process</h3>
+<h3>Mapping các process</h3>
 <div class="process-map">
   <div class="process-card">
     <div class="icon">🖨️</div>
     <h5>hpbprndi.exe</h5>
-    <p>Process chinh. Nhin binh thuong, co chu ky HP</p>
+    <p>Process chính. Nhìn bình thường, có chữ ký HP</p>
   </div>
   <div class="process-card">
     <div class="icon">⚙️</div>
     <h5>wmiprvse.exe</h5>
-    <p>Ghi registry. Windows service binh thuong</p>
+    <p>Ghi registry. Windows service bình thường</p>
   </div>
   <div class="process-card">
     <div class="icon">📁</div>
     <h5>explorer.exe</h5>
-    <p>Tao folder. Desktop shell binh thuong</p>
+    <p>Tạo folder. Desktop shell bình thường</p>
   </div>
   <div class="process-card">
     <div class="icon">🎯</div>
     <h5>dllhost.exe</h5>
-    <p>Chay Kazuar Stage 2. COM surrogate binh thuong</p>
+    <p>Chạy Kazuar Stage 2. COM surrogate bình thường</p>
   </div>
 </div>
 
-<p>Khong co process nao tren la bat thuong! Tat ca deu la process Windows hop phap. Day la ly do COM Abuse cuc ky kho phat hien — moi hanh vi doc hai deu duoc thuc hien boi mot process "sach".</p>
-
-<div class="box box-blog">
-<span class="box-label">Blog goc</span>
-"Activation goes through mscoree.dll and the CLR. The assembly's IbadessasGrvionana class exposes EeseOleAscaUtcent(...), which takes the output directory, the encrypted bytes, the seed, and three flags that salt the key with domain, machine and user name."
-</div>
+<p>Không có process nào trên là bất thường! Tất cả đều là process Windows hợp pháp. Đây là lý do COM Abuse cực kỳ khó phát hiện — mọi hành vi độc hại đều được thực hiện bởi một process "sạch".</p>
 
 </div>
 </section>
@@ -845,14 +839,14 @@ COM surrogate (dllhost.exe) la process rieng biet. Kazuar Stage 2 (.NET code) ch
 <section class="module" id="m10">
 <div class="container">
 <span class="module-num">Module 10</span>
-<h2>Full Flow — Ghep tat ca lai</h2>
+<h2>Full Flow — Ghép tất cả lại</h2>
 
-<p>Bay gio ban da hieu tung manh ghep, hay nhin toan bo flow tu dau den cuoi. Day la chinh xac nhung gi ham <span class="inline-code">DllMain()</span> va <span class="inline-code">ExecuteStage1Payload()</span> lam trong simulation:</p>
+<p>Bây giờ bạn đã hiểu từng mảnh ghép, hãy nhìn toàn bộ flow từ đầu đến cuối. Đây là chính xác những gì hàm <span class="inline-code">DllMain()</span> và <span class="inline-code">ExecuteStage1Payload()</span> làm trong simulation:</p>
 
 <pre><code><span class="hl-cm">// === DllMain (khi hpbprndi.exe load DLL) ===</span>
 
 <span class="hl-cm">// EVASION PHASE</span>
-<span class="hl-fn">SuspendOtherThreads</span>();       <span class="hl-cm">// Fxmbrfqx — dong bang</span>
+<span class="hl-fn">SuspendOtherThreads</span>();       <span class="hl-cm">// Fxmbrfqx — đóng băng</span>
 <span class="hl-fn">SetupPatchlessBypass</span>(...);   <span class="hl-cm">// HW breakpoints cho ETW + AMSI</span>
 <span class="hl-fn">HookAtAddress</span>(...);          <span class="hl-cm">// Qtupnngh — hook LoadLibrary return</span>
     <span class="hl-cm">// LoadLibrary returns → TargetFunction → ...</span>
@@ -862,111 +856,354 @@ COM surrogate (dllhost.exe) la process rieng biet. Kazuar Stage 2 (.NET code) ch
 <span class="hl-cm">// PAYLOAD PHASE</span>
 <span class="hl-fn">DecryptPayloadFile</span>(...);         <span class="hl-cm">// AES-256-CBC decrypt .NET assembly</span>
 <span class="hl-fn">CopyADODBStreamRegistration</span>();   <span class="hl-cm">// WMI: HKCR → HKCU (wmiprvse.exe)</span>
-<span class="hl-fn">CreateFolderViaCOM</span>(...);         <span class="hl-cm">// Shell: tao folder (explorer.exe)</span>
+<span class="hl-fn">CreateFolderViaCOM</span>(...);         <span class="hl-cm">// Shell: tạo folder (explorer.exe)</span>
 <span class="hl-fn">WriteFileViaADODB</span>(...);          <span class="hl-cm">// ADODB: ghi .yqg ra disk</span>
 <span class="hl-fn">RegisterCOMClass</span>(...);           <span class="hl-cm">// WMI: 3 CLSIDs (wmiprvse.exe)</span>
 <span class="hl-fn">ActivateCOMClasses</span>();            <span class="hl-cm">// CoCreateInstance → dllhost.exe</span>
 
 <span class="hl-cm">// CLEANUP</span>
-<span class="hl-fn">ResumeOtherThreads</span>();        <span class="hl-cm">// Mo dong bang, nhu khong co gi xay ra</span></code></pre>
+<span class="hl-fn">ResumeOtherThreads</span>();        <span class="hl-cm">// Mở đóng băng, như không có gì xảy ra</span></code></pre>
 
 <h3>Process Attribution Map</h3>
 <table style="width:100%; border-collapse: collapse; margin: 20px 0;">
 <tr style="background: var(--code-bg); color: var(--code-text);">
-  <th style="padding: 10px; text-align: left;">Hanh vi</th>
-  <th style="padding: 10px; text-align: left;">Process thuc hien</th>
-  <th style="padding: 10px; text-align: left;">EDR thay</th>
+  <th style="padding: 10px; text-align: left;">Hành vi</th>
+  <th style="padding: 10px; text-align: left;">Process thực hiện</th>
+  <th style="padding: 10px; text-align: left;">EDR thấy</th>
 </tr>
 <tr style="border-bottom: 1px solid var(--border);">
-  <td style="padding: 10px;">Load DLL</td><td style="padding: 10px;">hpbprndi.exe</td><td style="padding: 10px;">HP printer app load MFC DLL — binh thuong</td>
+  <td style="padding: 10px;">Load DLL</td><td style="padding: 10px;">hpbprndi.exe</td><td style="padding: 10px;">HP printer app load MFC DLL — bình thường</td>
 </tr>
 <tr style="border-bottom: 1px solid var(--border);">
-  <td style="padding: 10px;">Ghi registry</td><td style="padding: 10px;">wmiprvse.exe</td><td style="padding: 10px;">WMI provider lam viec — binh thuong</td>
+  <td style="padding: 10px;">Ghi registry</td><td style="padding: 10px;">wmiprvse.exe</td><td style="padding: 10px;">WMI provider làm việc — bình thường</td>
 </tr>
 <tr style="border-bottom: 1px solid var(--border);">
-  <td style="padding: 10px;">Tao folder</td><td style="padding: 10px;">explorer.exe</td><td style="padding: 10px;">Desktop shell tao folder — binh thuong</td>
+  <td style="padding: 10px;">Tạo folder</td><td style="padding: 10px;">explorer.exe</td><td style="padding: 10px;">Desktop shell tạo folder — bình thường</td>
 </tr>
 <tr style="border-bottom: 1px solid var(--border);">
-  <td style="padding: 10px;">Ghi file</td><td style="padding: 10px;">(ADODB trong process)</td><td style="padding: 10px;">Khong di qua CreateFile hook</td>
+  <td style="padding: 10px;">Ghi file</td><td style="padding: 10px;">(ADODB trong process)</td><td style="padding: 10px;">Không đi qua CreateFile hook</td>
 </tr>
 <tr>
-  <td style="padding: 10px;">Chay Stage 2</td><td style="padding: 10px;">dllhost.exe</td><td style="padding: 10px;">COM surrogate — binh thuong</td>
-</tr>
-</table>
-
-<h3>Simulation vs Kazuar that</h3>
-<table style="width:100%; border-collapse: collapse; margin: 20px 0;">
-<tr style="background: var(--code-bg); color: var(--code-text);">
-  <th style="padding: 10px; text-align: left;">Khia canh</th>
-  <th style="padding: 10px; text-align: left;">Kazuar that</th>
-  <th style="padding: 10px; text-align: left;">Simulation</th>
-</tr>
-<tr style="border-bottom: 1px solid var(--border);">
-  <td style="padding: 10px;">Obfuscation</td><td style="padding: 10px;">Fake API calls, junk code, XOR strings</td><td style="padding: 10px;">Khong co — code sach de hoc</td>
-</tr>
-<tr style="border-bottom: 1px solid var(--border);">
-  <td style="padding: 10px;">Control flow</td><td style="padding: 10px;">Callback APIs (EnumWindows...)</td><td style="padding: 10px;">Goi truc tiep</td>
-</tr>
-<tr style="border-bottom: 1px solid var(--border);">
-  <td style="padding: 10px;">Export functions</td><td style="padding: 10px;">Fxmbrfqx, Qtupnngh, Iotnj, Waoqmz</td><td style="padding: 10px;">DllMain goi truc tiep</td>
-</tr>
-<tr style="border-bottom: 1px solid var(--border);">
-  <td style="padding: 10px;">Payload</td><td style="padding: 10px;">.NET assembly that</td><td style="padding: 10px;">Placeholder hoac test file</td>
-</tr>
-<tr>
-  <td style="padding: 10px;">Stage 2 execution</td><td style="padding: 10px;">CLR load va chay</td><td style="padding: 10px;">Dung lai sau CoCreateInstance</td>
+  <td style="padding: 10px;">Chạy Stage 2</td><td style="padding: 10px;">dllhost.exe</td><td style="padding: 10px;">COM surrogate — bình thường</td>
 </tr>
 </table>
 
 <div class="quiz" data-quiz="q10">
-<h4>Kiem tra tong hop</h4>
-<p>Trong toan bo Stage 1, process nao thuc hien nhieu hanh vi doc hai nhat MA khong phai la process cua malware?</p>
-<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">explorer.exe — tao folder</div>
-<div class="quiz-opt" data-correct="true" onclick="checkQuiz(this)">wmiprvse.exe — ghi registry 2 lan (copy ADODB.Stream + dang ky 3 CLSIDs)</div>
-<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">dllhost.exe — chay Stage 2</div>
+<h4>Kiểm tra tổng hợp</h4>
+<p>Trong toàn bộ Stage 1, process nào thực hiện nhiều hành vi độc hại nhất MÀ không phải là process của malware?</p>
+<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">explorer.exe — tạo folder</div>
+<div class="quiz-opt" data-correct="true" onclick="checkQuiz(this)">wmiprvse.exe — ghi registry 2 lần (copy ADODB.Stream + đăng ký 3 CLSIDs)</div>
+<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">dllhost.exe — chạy Stage 2</div>
 <div class="quiz-feedback"></div>
-</div>
-
-<div class="box box-blog">
-<span class="box-label">Nguon tham khao</span>
-<strong>Blog goc:</strong> "COMmand &amp; Evade: Turla's Kazuar v3 Loader" — Dominik Reichel (r136a1.dev, 2026-01-14)<br>
-<strong>POC #1:</strong> github.com/TheEnergyStory/PatchlessEtwAndAmsiBypass (BSD-3-Clause)<br>
-<strong>POC #2:</strong> github.com/TheEnergyStory/LoadLibraryControlFlowRedirection (BSD-3-Clause)<br>
-<strong>POC #3:</strong> github.com/TheEnergyStory/ShellWindowComFolderCreate (BSD-3-Clause)<br>
-<strong>Simulation:</strong> kazuar_sim/ folder trong project nay
 </div>
 
 </div>
 </section>
 
+<!-- =============== MODULE 11: POC FILES =============== -->
+<section class="module" id="m11">
+<div class="container">
+<span class="module-num">Module 11</span>
+<h2>POC Files — Code gốc từ tác giả</h2>
+
+<p>Dominik Reichel (tác giả blog) đã công bố 3 Proof-of-Concept (POC) trên GitHub dưới tên <strong>TheEnergyStory</strong>. Đây là code chứng minh từng kỹ thuật riêng lẻ, giấy phép BSD-3-Clause (tự do sử dụng). Simulation DLL của chúng ta tích hợp cả 3 POC này vào một file duy nhất.</p>
+
+<h3>Cấu trúc folder POC</h3>
+<div class="file-tree">
+<span class="folder">poc/</span>
+├── <span class="folder">PatchlessEtwAndAmsiBypass/</span>        <span class="desc">— POC #1</span>
+│   └── <span class="folder">Source/PatchlessEtwAndAmsiBypass/</span>
+│       ├── <span class="file">main.c</span>      <span class="desc">— Toàn bộ logic bypass</span>
+│       └── <span class="file">global.h</span>    <span class="desc">— Headers + typedef</span>
+├── <span class="folder">LoadLibraryControlFlowRedirection/</span>  <span class="desc">— POC #2</span>
+│   └── <span class="folder">Source/LoadLibraryControlFlowRedirection/</span>
+│       ├── <span class="file">core.c</span>      <span class="desc">— Stack walk + hook logic</span>
+│       ├── <span class="file">main.c</span>      <span class="desc">— Entry point + demo</span>
+│       ├── <span class="file">logger.c</span>    <span class="desc">— Debug output</span>
+│       ├── <span class="file">target.asm</span>  <span class="desc">— Assembly cho near address</span>
+│       └── <span class="file">global.h</span>    <span class="desc">— Headers + globals</span>
+└── <span class="folder">ShellWindowComFolderCreate/</span>         <span class="desc">— POC #3</span>
+    └── <span class="folder">Source/ShellWindowComFolderCreate/</span>
+        ├── <span class="file">main.c</span>      <span class="desc">— Shell COM folder creation</span>
+        ├── <span class="file">trace.c</span>     <span class="desc">— COM call tracing</span>
+        └── <span class="file">global.h</span>    <span class="desc">— Headers</span>
+</div>
+
+<h3>POC #1 — PatchlessEtwAndAmsiBypass</h3>
+<p>Đây là POC đơn giản nhất — nó là một <strong>chương trình EXE chạy command-line</strong> (không phải DLL). Bạn truyền flag <span class="inline-code">-etw</span> hoặc <span class="inline-code">-amsi</span> để chọn bypass nào.</p>
+
+<div class="box box-why">
+<span class="box-label">POC khác simulation ở đâu?</span>
+<strong>POC:</strong> Là EXE độc lập, có menu tùy chọn, in rất nhiều debug output (printf mỗi bước), dùng để demo/test trên command line.<br>
+<strong>Simulation:</strong> Là DLL (không có main()), được nhúng vào DllMain, bỏ hết printf, chỉ giữ DebugLog, và được điều khiển bởi <span class="inline-code">#ifdef</span> từ config.h.
+</div>
+
+<div class="translate">
+<div class="translate-code">
+<span class="hl-cm">// POC main.c — Flow chính:</span>
+
+<span class="hl-cm">// 1. Đăng ký VEH handler</span>
+<span class="hl-fn">AddVectoredExceptionHandler</span>(<span class="hl-num">1</span>, Handler);
+
+<span class="hl-cm">// 2. Lấy thread context</span>
+<span class="hl-fn">GetThreadContext</span>(<span class="hl-fn">GetCurrentThread</span>(), &amp;ctx);
+
+<span class="hl-cm">// 3. Set breakpoints</span>
+ctx.Dr0 = <span class="hl-fn">GetProcAddress</span>(hNtDll, <span class="hl-str">"NtTraceControl"</span>);
+ctx.Dr7 |= <span class="hl-num">0x1</span>;
+ctx.Dr1 = <span class="hl-fn">GetProcAddress</span>(hAmsi, <span class="hl-str">"AmsiScanBuffer"</span>);
+ctx.Dr7 |= <span class="hl-num">0x4</span>;
+
+<span class="hl-cm">// 4. Áp dụng bằng NtContinue</span>
+<span class="hl-fn">NtContinue</span>(&amp;ctx, FALSE);
+
+<span class="hl-cm">// 5. Test: gọi AMSI scan EICAR string</span>
+<span class="hl-fn">AmsiScanBuffer</span>(ctx, eicar, ...);
+<span class="hl-cm">// → Handler bắt được, trả về CLEAN</span>
+</div>
+<div class="translate-explain">
+  <div class="line"><strong>Bước 1:</strong> Handler ở POC là hàm <code>Handler()</code> — xử lý cả ETW lẫn AMSI exception tùy địa chỉ</div>
+  <div class="line"><strong>Bước 2:</strong> GetThreadContext lấy trạng thái hiện tại — quan trọng để không mất Dr2/Dr3 đang dùng</div>
+  <div class="line"><strong>Bước 3:</strong> GetProcAddress tìm địa chỉ thật của hàm cần bypass trong memory. Mỗi lần Windows khởi động, địa chỉ có thể khác (ASLR)</div>
+  <div class="line"><strong>Bước 4:</strong> NtContinue "nạp" CONTEXT mới vào CPU — từ giây phút này, breakpoints hoạt động</div>
+  <div class="line"><strong>Bước 5:</strong> POC tự test bằng EICAR string (chuỗi test malware chuẩn). Nếu AMSI bị bypass, kết quả sẽ là CLEAN thay vì DETECTED</div>
+</div>
+</div>
+
+<h3>POC #2 — LoadLibraryControlFlowRedirection</h3>
+<p>POC phức tạp nhất — gồm 4 file. File <span class="inline-code">core.c</span> chứa toàn bộ logic hook, <span class="inline-code">target.asm</span> chứa assembly code cho near address.</p>
+
+<div class="translate">
+<div class="translate-code">
+<span class="hl-cm">// POC core.c — Các hàm chính:</span>
+
+<span class="hl-cm">// 1. Đi bộ trên stack tìm LoadLibrary</span>
+<span class="hl-fn">GetLoadLibraryReturnAddress</span>()
+  → <span class="hl-fn">StackWalk64</span>() lặp qua mỗi frame
+  → So sánh symbol name với "LoadLibrary*"
+  → Trả về <span class="hl-fn">stackframe.AddrReturn.Offset</span>
+
+<span class="hl-cm">// 2. Tìm điểm hook chính xác</span>
+<span class="hl-fn">SearchTargetAddress</span>(lpStartAddress)
+  → Đọc 32 bytes từ g_pNearTargetAddress
+  → Tìm pattern 0x50 0x56 (PUSH RAX, PUSH RSI)
+  → Đây là đầu hàm thật cần hook đến
+
+<span class="hl-cm">// 3. Lưu bytes gốc + Hook</span>
+<span class="hl-fn">SaveOriginalBytes</span>(addr, <span class="hl-num">13</span>)
+<span class="hl-fn">HookAtAddress</span>(addr, target)
+  → Ghi: MOV R10, target_addr; CALL R10
+
+<span class="hl-cm">// 4. Sau khi hook chạy: phục hồi</span>
+<span class="hl-fn">UnhookAtAddress</span>(saved, addr, <span class="hl-num">13</span>)
+</div>
+<div class="translate-explain">
+  <div class="line"><strong>StackWalk64:</strong> API của dbghelp.dll — "đi bộ" qua từng frame trên stack. Mỗi frame là một hàm đang chờ return. POC tìm frame nào thuộc LoadLibrary</div>
+  <div class="line"><strong>Near address:</strong> target.asm export một hàm đơn giản. Khi gọi, địa chỉ return của nó nằm gần đầu hàm thật — dùng làm điểm bắt đầu tìm kiếm</div>
+  <div class="line"><strong>0x50 0x56:</strong> PUSH RAX + PUSH RSI — đây là pattern phổ biến ở đầu nhiều hàm Windows. POC dùng nó để xác định chính xác byte nào cần hook</div>
+  <div class="line"><strong>Save + Hook + Unhook:</strong> Quy trình 3 bước: lưu bản gốc → ghi đè mã máy → phục hồi. Sau khi unhook, không còn dấu vết nào trong memory</div>
+</div>
+</div>
+
+<h3>POC #3 — ShellWindowComFolderCreate</h3>
+<p>POC này là EXE nhận 2 tham số: <span class="inline-code">NamespacePath</span> (folder cha) và <span class="inline-code">NewFolderName</span> (tên folder tạo). Nó dùng thuần IDispatch late-binding — tất cả method call đều qua <span class="inline-code">GetIDsOfNames</span> + <span class="inline-code">Invoke</span>.</p>
+
+<div class="translate">
+<div class="translate-code">
+<span class="hl-cm">// POC main.c — 6 bước COM call:</span>
+
+<span class="hl-cm">// 1.</span> <span class="hl-fn">CoCreateInstance</span>(CLSID_ShellWindows)
+<span class="hl-cm">// 2.</span> <span class="hl-fn">Invoke</span>(pSW, <span class="hl-str">"Item"</span>, 0)      <span class="hl-cm">→ vExp</span>
+<span class="hl-cm">// 3.</span> <span class="hl-fn">Invoke</span>(vExp, <span class="hl-str">"Document"</span>)    <span class="hl-cm">→ vDoc</span>
+<span class="hl-cm">// 4.</span> <span class="hl-fn">Invoke</span>(vDoc, <span class="hl-str">"Application"</span>) <span class="hl-cm">→ vApp</span>
+<span class="hl-cm">// 5.</span> <span class="hl-fn">Invoke</span>(vApp, <span class="hl-str">"NameSpace"</span>, path)
+<span class="hl-cm">// 6.</span> <span class="hl-fn">Invoke</span>(vFolder, <span class="hl-str">"NewFolder"</span>, name)
+</div>
+<div class="translate-explain">
+  <div class="line"><strong>CLSID_ShellWindows:</strong> Kết nối đến Shell của Windows — đại diện cho tất cả cửa sổ Explorer đang mở</div>
+  <div class="line"><strong>Item(0):</strong> Lấy cửa sổ Explorer đầu tiên. Số 0 = index. Nếu không có cửa sổ nào mở → thất bại</div>
+  <div class="line"><strong>Document → Application:</strong> "Leo" từ cửa sổ cụ thể lên Shell Application object — đây là object có method NameSpace() và NewFolder()</div>
+  <div class="line"><strong>NameSpace(path):</strong> Mở folder cha (ví dụ C:\ProgramData)</div>
+  <div class="line"><strong>NewFolder(name):</strong> Tạo subfolder. Hành vi này xuất hiện từ explorer.exe vì Shell chạy trong explorer</div>
+  <div class="line"><strong>IDispatch pattern:</strong> Mỗi bước đều dùng GetIDsOfNames (tìm ID từ tên method) + Invoke (gọi method bằng ID). Đây là cách VBScript gọi COM — không cần biết vtable layout</div>
+</div>
+</div>
+
+<div class="box box-warn">
+<span class="box-label">Điểm cần nhớ cho mentor</span>
+Cả 3 POC đều là code <strong>độc lập</strong> (EXE riêng biệt). Simulation của chúng ta <strong>tích hợp</strong> cả 3 vào một DLL duy nhất (hpbprndiLOC.dll), với logic điều khiển bằng <span class="inline-code">#ifdef</span> trong config.h. Mỗi kỹ thuật có thể bật/tắt riêng qua builder script.
+</div>
+
+</div>
+</section>
+
+<!-- =============== MODULE 12: PYTHON BUILDER =============== -->
+<section class="module" id="m12">
+<div class="container">
+<span class="module-num">Module 12</span>
+<h2>Python Builder — build.py</h2>
+
+<p>File <span class="inline-code">build.py</span> là script Python để <strong>tự động compile DLL</strong> với các tính năng evasion có thể bật/tắt. Nó tạo file <span class="inline-code">config.h</span> với các <span class="inline-code">#define</span> phù hợp, rồi gọi Visual Studio compiler (cl.exe) để build DLL.</p>
+
+<h3>Kiến trúc: Core vs Evasion</h3>
+<p>Builder tách tính năng thành 2 nhóm rõ ràng:</p>
+
+<div class="process-map">
+  <div class="process-card" style="border-color: var(--success); border-width: 2px;">
+    <div class="icon">🔒</div>
+    <h5>Core Features (luôn bật)</h5>
+    <p>WMI Registry, ADODB.Stream, COM Activation, Decrypt Payload — đây là flow chính của Stage 1, không thể tắt</p>
+  </div>
+  <div class="process-card" style="border-color: var(--warning); border-width: 2px;">
+    <div class="icon">🛡️</div>
+    <h5>Evasion Features (bật/tắt)</h5>
+    <p>ETW bypass, AMSI bypass, Thread Suspend, COM Folder, CFR — đây là kỹ thuật tránh phát hiện, có thể tắt để test</p>
+  </div>
+</div>
+
+<div class="box box-why">
+<span class="box-label">Tại sao phải tách?</span>
+<strong>Core:</strong> Nếu tắt WMI registry hay ADODB.Stream thì Stage 1 không hoàn chỉnh — flow bị gãy.<br>
+<strong>Evasion:</strong> Có thể tắt để test core flow trong môi trường lab mà không bị antivirus chặn, hoặc bật từng cái để nghiên cứu riêng.
+</div>
+
+<h3>Cách dùng</h3>
+<pre><code><span class="hl-cm"># Build với toàn bộ evasion</span>
+python build.py <span class="hl-str">--all</span>
+
+<span class="hl-cm"># Build chỉ với ETW + CFR</span>
+python build.py <span class="hl-str">--etw --cfr</span>
+
+<span class="hl-cm"># Build core-only (không evasion)</span>
+python build.py
+
+<span class="hl-cm"># Xem danh sách tính năng</span>
+python build.py <span class="hl-str">--list</span>
+
+<span class="hl-cm"># Chỉ tạo config.h, không compile</span>
+python build.py <span class="hl-str">--no-compile</span></code></pre>
+
+<h3>Flow của builder</h3>
+<div class="flow">
+  <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><strong>Parse arguments</strong> — Đọc flags từ command line (--etw, --amsi, --all, ...)</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><strong>generate_config()</strong> — Tạo file <span class="inline-code">src/config.h</span> với #define cho core (luôn có) + evasion (tùy chọn)</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><strong>find_vcvars()</strong> — Tìm Visual Studio bằng vswhere.exe để lấy đường dẫn vcvarsall.bat</div></div><div class="flow-line"></div>
+  <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><strong>compile_dll()</strong> — Gọi vcvarsall.bat x64, ml64.exe (nếu cần ASM), cl.exe /LD để build DLL</div></div>
+</div>
+
+<h3>generate_config() — Tạo config.h</h3>
+<div class="translate">
+<div class="translate-code">
+<span class="hl-kw">def</span> <span class="hl-fn">generate_config</span>(enabled_evasion):
+    lines = [<span class="hl-str">"#pragma once"</span>, <span class="hl-str">""</span>,
+             <span class="hl-str">"// Core (always enabled)"</span>]
+
+    <span class="hl-cm"># Core: luôn có #define</span>
+    <span class="hl-kw">for</span> key, (define, desc) <span class="hl-kw">in</span> CORE_FEATURES.items():
+        lines.append(<span class="hl-str">f"#define {define}"</span>)
+
+    <span class="hl-cm"># Evasion: có hoặc bị comment</span>
+    <span class="hl-kw">for</span> key, (define, desc) <span class="hl-kw">in</span> EVASION_FEATURES.items():
+        <span class="hl-kw">if</span> key <span class="hl-kw">in</span> enabled_evasion:
+            lines.append(<span class="hl-str">f"#define {define}"</span>)
+        <span class="hl-kw">else</span>:
+            lines.append(<span class="hl-str">f"// #define {define}"</span>)
+
+    <span class="hl-cm"># Ghi ra file</span>
+    <span class="hl-kw">with</span> <span class="hl-fn">open</span>(config_path, <span class="hl-str">"w"</span>) <span class="hl-kw">as</span> f:
+        f.write(<span class="hl-str">"\n"</span>.join(lines))
+</div>
+<div class="translate-explain">
+  <div class="line"><strong>Core luôn có #define:</strong> VD: <code>#define ENABLE_WMI_REGISTRY</code> — code C sẽ luôn compile phần WMI</div>
+  <div class="line"><strong>Evasion tùy chọn:</strong> Nếu bật: <code>#define ENABLE_ETW_BYPASS</code>. Nếu tắt: <code>// #define ENABLE_ETW_BYPASS</code> (comment out)</div>
+  <div class="line"><strong>Cơ chế #ifdef:</strong> Trong code C, mỗi tính năng được bọc bởi <code>#ifdef ENABLE_XXX ... #endif</code>. Nếu không có #define, compiler bỏ qua toàn bộ block đó</div>
+  <div class="line"><strong>Kết quả:</strong> DLL output chỉ chứa code cho tính năng được bật — nhẹ hơn, dễ kiểm soát hơn</div>
+</div>
+</div>
+
+<h3>compile_dll() — Gọi compiler</h3>
+<div class="translate">
+<div class="translate-code">
+<span class="hl-kw">def</span> <span class="hl-fn">compile_dll</span>(enabled_evasion):
+    <span class="hl-cm"># Tìm Visual Studio</span>
+    vcvars = <span class="hl-fn">find_vcvars</span>()
+
+    <span class="hl-cm"># Nếu cần CFR → compile assembly</span>
+    <span class="hl-kw">if</span> <span class="hl-str">"cfr"</span> <span class="hl-kw">in</span> enabled_evasion:
+        ml_cmd = <span class="hl-str">"ml64.exe /c target.asm"</span>
+
+    <span class="hl-cm"># Build command</span>
+    cl_args = [<span class="hl-str">"cl.exe"</span>, <span class="hl-str">"/O2"</span>, <span class="hl-str">"/LD"</span>,
+               <span class="hl-cm"># Tất cả .c files</span>
+               <span class="hl-str">"dllmain.c"</span>, <span class="hl-str">"logger.c"</span>, ...]
+
+    <span class="hl-cm"># Libs tùy thuộc tính năng</span>
+    link_libs = [<span class="hl-str">"ole32.lib"</span>, <span class="hl-str">"oleaut32.lib"</span>,
+                 <span class="hl-str">"wbemuuid.lib"</span>, <span class="hl-str">"bcrypt.lib"</span>]
+    <span class="hl-kw">if</span> <span class="hl-str">"cfr"</span>:  link_libs += [<span class="hl-str">"dbghelp.lib"</span>]
+    <span class="hl-kw">if</span> <span class="hl-str">"amsi"</span>: link_libs += [<span class="hl-str">"amsi.lib"</span>]
+
+    <span class="hl-cm"># Chạy: vcvarsall.bat && ml64 && cl.exe</span>
+    <span class="hl-fn">subprocess.run</span>(full_cmd, shell=True)
+</div>
+<div class="translate-explain">
+  <div class="line"><strong>find_vcvars():</strong> Dùng vswhere.exe (tool của Microsoft) để tìm Visual Studio. vcvarsall.bat thiết lập PATH cho cl.exe, link.exe, ml64.exe</div>
+  <div class="line"><strong>ml64.exe:</strong> Microsoft Macro Assembler — compile file target.asm thành target.obj. Chỉ cần khi CFR được bật (vì CFR dùng assembly)</div>
+  <div class="line"><strong>/LD flag:</strong> Bảo cl.exe build DLL thay vì EXE. Output là hpbprndiLOC.dll</div>
+  <div class="line"><strong>Libs động:</strong> wbemuuid.lib (WMI) và bcrypt.lib (AES) luôn link. dbghelp.lib (stack walk) chỉ khi CFR bật. amsi.lib chỉ khi AMSI bypass bật</div>
+  <div class="line"><strong>shell=True:</strong> Cần thiết vì vcvarsall.bat là batch file, phải chạy qua cmd.exe</div>
+</div>
+</div>
+
+<h3>Kết quả build</h3>
+<pre><code><span class="hl-cm"># Core-only (không evasion): ~156 KB</span>
+python build.py
+<span class="hl-str">[+] build/hpbprndiLOC.dll (155,648 bytes)</span>
+
+<span class="hl-cm"># Full evasion: ~165 KB</span>
+python build.py --all
+<span class="hl-str">[+] build/hpbprndiLOC.dll (164,864 bytes)</span></code></pre>
+
+<div class="box box-blog">
+<span class="box-label">Mapping với Kazuar thật</span>
+Kazuar thật không có builder script — DLL đã được compile sẵn với tất cả tính năng bật. Builder script là công cụ của chúng ta để: (1) hiểu từng tính năng riêng lẻ bằng cách bật/tắt, (2) test trong lab mà không kích hoạt antivirus khi chỉ cần core flow, (3) trình bày cho mentor thấy mình hiểu rõ từng phần.
+</div>
+
+<div class="quiz" data-quiz="q12">
+<h4>Kiểm tra hiểu biết</h4>
+<p>Nếu bạn chạy <span class="inline-code">python build.py --etw --cfr</span>, config.h sẽ có gì?</p>
+<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">Chỉ có #define ENABLE_ETW_BYPASS và ENABLE_CONTROL_FLOW_REDIRECT</div>
+<div class="quiz-opt" data-correct="true" onclick="checkQuiz(this)">4 core #defines (WMI, ADODB, COM activate, decrypt) + 2 evasion #defines (ETW, CFR). Các evasion khác bị comment out</div>
+<div class="quiz-opt" data-correct="false" onclick="checkQuiz(this)">Tất cả #defines đều có, nhưng ETW và CFR được highlight</div>
+<div class="quiz-feedback"></div>
+</div>
+
+</div>
+</section>
+
+<!-- =============== FOOTER =============== -->
 <footer>
 <div class="container">
   <p>Kazuar v3 Loader — Stage 1 Deep Dive Course</p>
-  <p>Blog goc: <a href="https://r136a1.dev/2026/01/14/command-and-evade-turlas-kazuar-v3-loader/">r136a1.dev</a> | POC: <a href="https://github.com/TheEnergyStory">TheEnergyStory</a></p>
+  <p>Blog gốc: <a href="https://r136a1.dev/2026/01/14/command-and-evade-turlas-kazuar-v3-loader/">r136a1.dev</a> | POC: <a href="https://github.com/TheEnergyStory">TheEnergyStory</a> (BSD-3-Clause)</p>
+  <p style="margin-top: 8px;">Simulation code: kazuar_sim/ | Builder: build.py</p>
 </div>
 </footer>
 
 <script>
-// Quiz
 function checkQuiz(el) {
   const quiz = el.closest('.quiz');
   if (quiz.classList.contains('answered')) return;
   quiz.classList.add('answered');
-
   const correct = el.dataset.correct === 'true';
   el.classList.add(correct ? 'correct' : 'wrong');
-
-  if (!correct) {
-    quiz.querySelector('[data-correct="true"]').classList.add('correct');
-  }
-
+  if (!correct) quiz.querySelector('[data-correct="true"]').classList.add('correct');
   const fb = quiz.querySelector('.quiz-feedback');
   fb.style.display = 'block';
   fb.style.background = correct ? '#e8f8ef' : '#fde8e8';
-  fb.textContent = correct ? 'Chinh xac!' : 'Chua dung. Dap an dung da duoc highlight.';
+  fb.textContent = correct ? 'Chính xác!' : 'Chưa đúng. Đáp án đúng đã được highlight.';
 }
 
-// Tabs
 function switchTab(btn, tabId) {
   const container = btn.closest('.tabs');
   container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -975,14 +1212,11 @@ function switchTab(btn, tabId) {
   document.getElementById(tabId).classList.add('active');
 }
 
-// Nav highlight
 const sections = document.querySelectorAll('.module, .hero');
 const navLinks = document.querySelectorAll('nav a');
 window.addEventListener('scroll', () => {
   let current = '';
-  sections.forEach(s => {
-    if (window.scrollY >= s.offsetTop - 100) current = s.id;
-  });
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) current = s.id; });
   navLinks.forEach(a => {
     a.classList.remove('active');
     if (a.getAttribute('href') === '#' + current) a.classList.add('active');
