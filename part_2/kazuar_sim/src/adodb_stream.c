@@ -27,43 +27,88 @@ BOOL WriteFileViaADODB(LPCWSTR wszFilePath, const BYTE* pData, DWORD cbData) {
     HRESULT hr;
     IDispatch* pStream = NULL;
 
+    DebugLog("[ADODB] --- WriteFileViaADODB ---");
+    CHAR pathMsg[512];
+    _snprintf_s(pathMsg, sizeof(pathMsg), _TRUNCATE,
+        "[ADODB]   Target path: %ls", wszFilePath);
+    DebugLog(pathMsg);
+    _snprintf_s(pathMsg, sizeof(pathMsg), _TRUNCATE,
+        "[ADODB]   Data size: %u bytes", cbData);
+    DebugLog(pathMsg);
+
+    DebugLog("[ADODB]   CLSIDFromString({00000566-...}) -> ADODB.Stream");
     CLSID clsid;
     CLSIDFromString(L"{00000566-0000-0010-8000-00AA006D2EA4}", &clsid);
+
+    DebugLog("[ADODB]   CoCreateInstance(ADODB.Stream, INPROC_SERVER)...");
     hr = CoCreateInstance(&clsid, NULL, CLSCTX_INPROC_SERVER, &IID_IDispatch, (LPVOID*)&pStream);
-    if (FAILED(hr)) { DebugLog("[-] ADODB CoCreateInstance failed"); return FALSE; }
+    if (FAILED(hr)) {
+        CHAR msg[128];
+        _snprintf_s(msg, sizeof(msg), _TRUNCATE,
+            "[ADODB]   FAILED: CoCreateInstance (0x%08X)", hr);
+        DebugLog(msg);
+        return FALSE;
+    }
+    DebugLog("[ADODB]   ADODB.Stream object created OK");
 
-    DispatchPutI4(pStream, L"Type", 1);  // adTypeBinary
-    DispatchPutI4(pStream, L"Mode", 3);  // adModeReadWrite
+    DebugLog("[ADODB]   Set Type = 1 (adTypeBinary)");
+    DispatchPutI4(pStream, L"Type", 1);
+    DebugLog("[ADODB]   Set Mode = 3 (adModeReadWrite)");
+    DispatchPutI4(pStream, L"Mode", 3);
 
+    DebugLog("[ADODB]   Calling Open()...");
     hr = DispatchCall(pStream, L"Open", NULL, 0);
-    if (FAILED(hr)) { DebugLog("[-] ADODB Open failed"); goto cleanup; }
+    if (FAILED(hr)) {
+        CHAR msg[128];
+        _snprintf_s(msg, sizeof(msg), _TRUNCATE,
+            "[ADODB]   FAILED: Open() (0x%08X)", hr);
+        DebugLog(msg);
+        goto cleanup;
+    }
+    DebugLog("[ADODB]   Stream opened OK");
 
-    // Write binary data
+    DebugLog("[ADODB]   Creating SAFEARRAY for binary data...");
     SAFEARRAYBOUND bound = { cbData, 0 };
     SAFEARRAY* psa = SafeArrayCreate(VT_UI1, 1, &bound);
     BYTE* pBuf = NULL;
     SafeArrayAccessData(psa, (void**)&pBuf);
     memcpy(pBuf, pData, cbData);
     SafeArrayUnaccessData(psa);
+    DebugLog("[ADODB]   SAFEARRAY ready, calling Write()...");
 
     VARIANT vData; vData.vt = VT_ARRAY | VT_UI1; vData.parray = psa;
     hr = DispatchCall(pStream, L"Write", &vData, 1);
     SafeArrayDestroy(psa);
-    if (FAILED(hr)) { DebugLog("[-] ADODB Write failed"); goto cleanup; }
+    if (FAILED(hr)) {
+        CHAR msg[128];
+        _snprintf_s(msg, sizeof(msg), _TRUNCATE,
+            "[ADODB]   FAILED: Write() (0x%08X)", hr);
+        DebugLog(msg);
+        goto cleanup;
+    }
+    DebugLog("[ADODB]   Write() OK — data in stream buffer");
 
-    // SaveToFile
+    DebugLog("[ADODB]   Calling SaveToFile(adSaveCreateOverWrite)...");
     VARIANT args[2];
     args[1].vt = VT_BSTR; args[1].bstrVal = SysAllocString(wszFilePath);
     args[0].vt = VT_I4;   args[0].lVal = 2;
     hr = DispatchCall(pStream, L"SaveToFile", args, 2);
     SysFreeString(args[1].bstrVal);
-    if (FAILED(hr)) { DebugLog("[-] ADODB SaveToFile failed"); goto cleanup; }
+    if (FAILED(hr)) {
+        CHAR msg[128];
+        _snprintf_s(msg, sizeof(msg), _TRUNCATE,
+            "[ADODB]   FAILED: SaveToFile() (0x%08X)", hr);
+        DebugLog(msg);
+        goto cleanup;
+    }
+    DebugLog("[ADODB]   SaveToFile() OK — file written to disk");
 
     DispatchCall(pStream, L"Close", NULL, 0);
-    DebugLog("[ADODB] File written");
+    DebugLog("[ADODB]   Stream closed");
 
 cleanup:
     if (pStream) pStream->lpVtbl->Release(pStream);
+    DebugLog("[ADODB] --- WriteFileViaADODB DONE ---");
     return SUCCEEDED(hr);
 }
 

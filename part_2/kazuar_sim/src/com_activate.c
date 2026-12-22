@@ -10,29 +10,48 @@ static const WCHAR* g_wszKazuarCLSIDs[] = {
 };
 
 BOOL ActivateCOMClasses(void) {
+    DebugLog("[COM-Activate] --- ActivateCOMClasses ---");
+    DebugLog("[COM-Activate]   Activating 3 CLSIDs via CoCreateInstance(CLSCTX_LOCAL_SERVER)");
+    DebugLog("[COM-Activate]   This triggers dllhost.exe to load the .NET assembly");
     BOOL bSuccess = FALSE;
 
     for (int i = 0; i < 3; i++) {
+        CHAR msg[256];
+        _snprintf_s(msg, sizeof(msg), _TRUNCATE,
+            "[COM-Activate]   [%d/3] CLSIDFromString(%ls)...", i + 1, g_wszKazuarCLSIDs[i]);
+        DebugLog(msg);
+
         CLSID clsid;
         HRESULT hr = CLSIDFromString(g_wszKazuarCLSIDs[i], &clsid);
-        if (FAILED(hr)) continue;
+        if (FAILED(hr)) {
+            _snprintf_s(msg, sizeof(msg), _TRUNCATE,
+                "[COM-Activate]   [%d/3] FAILED: CLSIDFromString (0x%08X)", i + 1, hr);
+            DebugLog(msg);
+            continue;
+        }
+
+        _snprintf_s(msg, sizeof(msg), _TRUNCATE,
+            "[COM-Activate]   [%d/3] CoCreateInstance(LOCAL_SERVER)...", i + 1);
+        DebugLog(msg);
 
         IUnknown* pUnk = NULL;
         hr = CoCreateInstance(&clsid, NULL, CLSCTX_LOCAL_SERVER, &IID_IUnknown, (LPVOID*)&pUnk);
 
-        CHAR msg[256];
         if (SUCCEEDED(hr)) {
-            _snprintf_s(msg, sizeof(msg), _TRUNCATE, "[COM-Activate] CLSID %d activated", i);
+            _snprintf_s(msg, sizeof(msg), _TRUNCATE,
+                "[COM-Activate]   [%d/3] SUCCESS: activated (dllhost.exe loaded assembly)", i + 1);
             DebugLog(msg);
             if (pUnk) pUnk->lpVtbl->Release(pUnk);
             bSuccess = TRUE;
         } else {
-            _snprintf_s(msg, sizeof(msg), _TRUNCATE, "[COM-Activate] CLSID %d failed (0x%08X)", i, hr);
+            _snprintf_s(msg, sizeof(msg), _TRUNCATE,
+                "[COM-Activate]   [%d/3] FAILED: 0x%08X (expected if no real .NET assembly)", i + 1, hr);
             DebugLog(msg);
         }
     }
 
-    DebugLog("[COM-Activate] Stage 1 -> Stage 2 handoff (simulation stops here)");
+    DebugLog("[COM-Activate]   Stage 1 -> Stage 2 handoff point (simulation stops here)");
+    DebugLog("[COM-Activate] --- ActivateCOMClasses DONE ---");
     return bSuccess;
 }
 
