@@ -144,7 +144,7 @@ toc_items = [
     "   4.3. DLL Proxying — Duy trì chức năng gốc",
     "5. Phương pháp tìm EXE phù hợp",
     "6. Hai EXE có chữ ký hợp lệ",
-    "   6.1. OneDriveStandaloneUpdater.exe (Microsoft)",
+    "   6.1. WerFault.exe (Windows Error Reporting)",
     "   6.2. MpCmdRun.exe (Microsoft Defender)",
     "7. So sánh với các kỹ thuật liên quan",
     "8. Tài liệu tham khảo",
@@ -494,42 +494,45 @@ doc.add_page_break()
 # ============================================================
 doc.add_heading('6. Hai EXE có chữ ký hợp lệ', level=1)
 
-doc.add_heading('6.1. OneDriveStandaloneUpdater.exe (Microsoft)', level=2)
+doc.add_heading('6.1. WerFault.exe (Windows Error Reporting)', level=2)
 
 info1 = [
-    ["Tên file", "OneDriveStandaloneUpdater.exe"],
+    ["Tên file", "WerFault.exe"],
     ["Publisher", "Microsoft Corporation"],
-    ["Chữ ký", "Microsoft Code Signing PCA 2011 (valid)"],
-    ["Vị trí mặc định", "%LOCALAPPDATA%\\Microsoft\\OneDrive\\"],
-    ["DLL bị sideload", "winhttp.dll"],
-    ["Lý do bị ảnh hưởng", "Load winhttp.dll không dùng full path → tìm trong thư mục chứa EXE trước"],
+    ["Chữ ký", "Microsoft Windows (valid, OS component)"],
+    ["Vị trí mặc định", "C:\\Windows\\System32\\WerFault.exe"],
+    ["DLL bị sideload", "faultrep.dll, wer.dll"],
+    ["Lý do bị ảnh hưởng", "Khi copy ra thư mục khác, load faultrep.dll/wer.dll theo search order"],
 ]
 add_simple_table(["Thuộc tính", "Giá trị"], info1)
 
 doc.add_paragraph()
 add_para('Phân tích:', bold=True)
 add_para(
-    'OneDriveStandaloneUpdater.exe là công cụ cập nhật OneDrive, chạy định kỳ. '
-    'Khi khởi động, nó cần gọi các API HTTP để kiểm tra bản cập nhật mới, và '
-    'import winhttp.dll (Windows HTTP Services). Vì EXE gọi LoadLibrary("winhttp.dll") '
-    'không có đường dẫn đầy đủ, Windows tìm theo search order → thư mục chứa EXE được '
-    'kiểm tra trước System32.'
+    'WerFault.exe là chương trình Windows Error Reporting — hiển thị dialog khi '
+    'một ứng dụng bị crash và gửi crash report về Microsoft. '
+    'File này có mặt trên mọi phiên bản Windows, được Microsoft ký số và tin tưởng '
+    'bởi hầu hết các giải pháp bảo mật. '
+    'Khi chạy, WerFault.exe load các DLL hỗ trợ như faultrep.dll và wer.dll. '
+    'Trong System32, các DLL thật luôn có sẵn. Nhưng khi copy WerFault.exe ra '
+    'thư mục khác (ví dụ %TEMP%), nó tìm DLL theo search order → '
+    'thư mục chứa EXE được kiểm tra trước → có thể bị sideload.'
 )
 
 add_para('Kịch bản khai thác:', bold=True)
 exploit1 = [
-    'Copy OneDriveStandaloneUpdater.exe ra thư mục writable',
-    'Đặt winhttp.dll (giả) vào cùng thư mục',
-    'DLL giả proxy các hàm WinHTTP sang DLL thật trong System32',
+    'Copy WerFault.exe từ System32 ra thư mục writable (%TEMP%, %APPDATA%...)',
+    'Đặt faultrep.dll (giả) vào cùng thư mục',
+    'DLL giả proxy các export gốc sang faultrep.dll thật trong System32',
     'DllMain của DLL giả thực thi payload',
-    'Process hiển thị là "OneDriveStandaloneUpdater.exe" — Microsoft signed',
+    'Process hiển thị là "WerFault.exe" — Windows component, Microsoft signed',
 ]
 for i, step in enumerate(exploit1, 1):
     add_bullet(f'{step}')
 
 add_note(
-    'Kỹ thuật này đã được ghi nhận trong nhiều chiến dịch APT thực tế, '
-    'đặc biệt bởi các nhóm như Mustang Panda và APT41.'
+    'WerFault.exe được nhiều nhóm APT sử dụng (Lazarus, ScarCruft) vì nó là '
+    'OS component đáng tin cậy, AV/EDR thường whitelist process này.'
 )
 
 doc.add_paragraph()
@@ -574,7 +577,7 @@ add_note(
 )
 
 add_diagram_placeholder(
-    'So sánh 2 EXE — bảng song song: OneDrive (winhttp.dll) vs MpCmdRun (mpclient.dll)'
+    'So sánh 2 EXE — bảng song song: WerFault (faultrep.dll) vs MpCmdRun (mpclient.dll)'
 )
 
 doc.add_page_break()
