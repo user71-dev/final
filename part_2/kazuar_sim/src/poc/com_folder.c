@@ -22,32 +22,51 @@ BOOL CreateFolderViaCOM(LPCWSTR wszNamespace, LPCWSTR wszFolderName) {
     VARIANT vExp, vDoc, vApp, vFolder;
     VariantInit(&vExp); VariantInit(&vDoc); VariantInit(&vApp); VariantInit(&vFolder);
 
+    CHAR msg[256];
+    _snprintf_s(msg, sizeof(msg), _TRUNCATE,
+        "[COM-Folder]   Creating \"%ls\" in \"%ls\"", wszFolderName, wszNamespace);
+    DebugLog(msg);
+
     CoInitialize(NULL);
 
-    // Step 1: ShellWindows
+    DebugLog("[COM-Folder]     CoCreateInstance(ShellWindows, LOCAL_SERVER)...");
     hr = CoCreateInstance(&CLSID_ShellWindows, NULL, CLSCTX_LOCAL_SERVER, &IID_IShellWindows, (LPVOID*)&pSW);
-    if (FAILED(hr)) goto cleanup;
+    if (FAILED(hr)) {
+        _snprintf_s(msg, sizeof(msg), _TRUNCATE,
+            "[COM-Folder]     FAILED: ShellWindows (0x%08X)", hr);
+        DebugLog(msg);
+        goto cleanup;
+    }
+    DebugLog("[COM-Folder]     ShellWindows OK -> got explorer.exe shell");
 
-    // Step 2: Item(0)
+    DebugLog("[COM-Folder]     Item(0) -> Document -> Application -> NameSpace...");
     VARIANT vIdx; vIdx.vt = VT_I4; vIdx.lVal = 0;
     hr = DispatchGet((IDispatch*)pSW, L"Item", &vIdx, 1, &vExp);
-    if (FAILED(hr) || vExp.vt != VT_DISPATCH) goto cleanup;
+    if (FAILED(hr) || vExp.vt != VT_DISPATCH) {
+        DebugLog("[COM-Folder]     FAILED: Item(0)");
+        goto cleanup;
+    }
 
-    // Step 3: Document
     hr = DispatchGet(vExp.pdispVal, L"Document", NULL, 0, &vDoc);
-    if (FAILED(hr) || vDoc.vt != VT_DISPATCH) goto cleanup;
+    if (FAILED(hr) || vDoc.vt != VT_DISPATCH) {
+        DebugLog("[COM-Folder]     FAILED: Document");
+        goto cleanup;
+    }
 
-    // Step 4: Application
     hr = DispatchGet(vDoc.pdispVal, L"Application", NULL, 0, &vApp);
-    if (FAILED(hr) || vApp.vt != VT_DISPATCH) goto cleanup;
+    if (FAILED(hr) || vApp.vt != VT_DISPATCH) {
+        DebugLog("[COM-Folder]     FAILED: Application");
+        goto cleanup;
+    }
 
-    // Step 5: NameSpace
     VARIANT vPath; vPath.vt = VT_BSTR; vPath.bstrVal = SysAllocString(wszNamespace);
     hr = DispatchGet(vApp.pdispVal, L"NameSpace", &vPath, 1, &vFolder);
     SysFreeString(vPath.bstrVal);
-    if (FAILED(hr) || vFolder.vt != VT_DISPATCH) goto cleanup;
+    if (FAILED(hr) || vFolder.vt != VT_DISPATCH) {
+        DebugLog("[COM-Folder]     FAILED: NameSpace");
+        goto cleanup;
+    }
 
-    // Step 6: NewFolder
     VARIANT vName; vName.vt = VT_BSTR; vName.bstrVal = SysAllocString(wszFolderName);
     DISPID dispid;
     OLECHAR* szMember = L"NewFolder";
@@ -63,8 +82,13 @@ cleanup:
     if (pSW) pSW->lpVtbl->Release(pSW);
     CoUninitialize();
 
-    if (SUCCEEDED(hr)) { DebugLog("[COM] Folder created"); return TRUE; }
-    DebugLog("[COM] Folder creation failed");
+    if (SUCCEEDED(hr)) {
+        DebugLog("[COM-Folder]     Folder created OK (via explorer.exe)");
+        return TRUE;
+    }
+    _snprintf_s(msg, sizeof(msg), _TRUNCATE,
+        "[COM-Folder]     Folder creation FAILED (0x%08X)", hr);
+    DebugLog(msg);
     return FALSE;
 }
 

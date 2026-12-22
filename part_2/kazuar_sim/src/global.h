@@ -8,9 +8,12 @@
 #pragma comment(lib, "ole32.lib")
 #pragma comment(lib, "oleaut32.lib")
 
-// Logging
+// Logging (file + OutputDebugString)
+extern HINSTANCE g_hDllInstance;
 VOID DebugLog(LPCSTR lpMessage);
 VOID DebugLogEx(LPCSTR lpMessage, BOOL bPrintError);
+VOID DebugLogW(LPCWSTR lpMessage);
+VOID CloseLogFile(void);
 
 // Control Flow Redirection
 #ifdef ENABLE_CONTROL_FLOW_REDIRECT
