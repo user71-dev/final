@@ -122,8 +122,10 @@ def compile_dll(enabled_evasion):
     if "amsi" in enabled_evasion:
         link_libs.append("amsi.lib")
 
+    def_file = os.path.join(SRC_DIR, "exports.def")
     cl_args.append("/link")
     cl_args.append("/DLL")
+    cl_args.append(f'/DEF:{q(def_file)}')
     cl_args.extend(link_libs)
 
     parts = [f'call "{vcvars}" x64 >nul']
@@ -168,7 +170,7 @@ def print_manual_compile(enabled_evasion):
             "wbemuuid.lib", "bcrypt.lib"]
     if "cfr" in enabled_evasion: libs.append("dbghelp.lib")
     if "amsi" in enabled_evasion: libs.append("amsi.lib")
-    print(f'  /link /DLL {" ".join(libs)}')
+    print(f'  /link /DLL /DEF:"src\\exports.def" {" ".join(libs)}')
 
 
 def main():
