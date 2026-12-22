@@ -60,14 +60,17 @@ UINT_PTR GetLoadLibraryReturnAddress() {
     sf.AddrFrame.Offset = context.Rsp;    sf.AddrFrame.Mode = AddrModeFlat;
     sf.AddrStack.Offset = context.Rsp;    sf.AddrStack.Mode = AddrModeFlat;
 
-    BOOL fLoadLibrary = FALSE;
     int frameIdx = 0;
+    const int MAX_FRAMES = 64;
+    UINT_PTR prevPC = 0;
 
-    while (TRUE) {
+    while (frameIdx < MAX_FRAMES) {
         BOOL ok = StackWalk64(IMAGE_FILE_MACHINE_AMD64, hProcess, hThread, &sf, &context,
                               NULL, (void*)funcs.pSymFunctionTableAccess64,
                               (void*)funcs.pSymGetModuleBase64, NULL);
-        if (sf.AddrPC.Offset == 0) break;
+        if (!ok || sf.AddrPC.Offset == 0) break;
+        if (sf.AddrPC.Offset == prevPC) break;
+        prevPC = sf.AddrPC.Offset;
 
         CHAR buf[sizeof(SYMBOL_INFO) + 256];
         PSYMBOL_INFO pSym = (PSYMBOL_INFO)buf;
@@ -80,17 +83,15 @@ UINT_PTR GetLoadLibraryReturnAddress() {
 
         CHAR frameMsg[256];
         _snprintf_s(frameMsg, sizeof(frameMsg), _TRUNCATE,
-            "[CFR]   Frame[%d]: %s (PC=0x%llX, Ret=0x%llX)",
-            frameIdx, name,
-            (unsigned long long)sf.AddrPC.Offset,
-            (unsigned long long)sf.AddrReturn.Offset);
+            "[CFR]   Frame[%d]: %s (Ret=0x%llX)",
+            frameIdx, name, (unsigned long long)sf.AddrReturn.Offset);
         DebugLog(frameMsg);
         frameIdx++;
 
-        if (!strncmp(szLoadLibrary, name, sizeof(szLoadLibrary)))
-            fLoadLibrary = TRUE;
-        if (!ok) { if (fLoadLibrary) break; }
-        if (result) break;
+        if (sf.AddrReturn.Offset == 0) {
+            DebugLog("[CFR]   (bottom of stack)");
+            break;
+        }
 
         for (int i = 0; i < 4; i++) {
             if (strcmp(name, szLoadLibraries[i]) == 0) {
@@ -103,7 +104,11 @@ UINT_PTR GetLoadLibraryReturnAddress() {
                 break;
             }
         }
+        if (result) break;
     }
+
+    if (frameIdx >= MAX_FRAMES)
+        DebugLog("[CFR]   Stack walk hit max frame limit (64)");
 
     SymCleanup(hProcess);
     if (!result) DebugLog("[CFR]   LoadLibrary frame NOT found in call stack");
