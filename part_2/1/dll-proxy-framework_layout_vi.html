@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta http-equiv="Content-Security-Policy" data-max-luka-csp="1" content="default-src 'none'; img-src data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; script-src 'sha256-ZHIjBusH9LEJ6p8ceDMjP0a2MgW2Z5Z8JCGJDG9H9RA='; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none';">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="kaiversus-translate-cybersec-layout">
+<title>DLL Proxy Loading: Chiếm quyền điều khiển các DLL hợp pháp để thực thi mã — Bản dịch tiếng Việt</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..800;1,14..32,400..700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap');
+
+:root {
+    --font-sans: 'Inter', 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+    --font-serif: 'Source Serif 4', 'Noto Serif', Georgia, 'Times New Roman', serif;
+    --font-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    --font-body: var(--font-sans);
+    --font-heading: var(--font-sans);
+    --page-width: 840px;
+    --page-pad-x: 48px;
+
+    --doc-canvas: #eef2f6;
+    --doc-paper: #ffffff;
+    --doc-surface: #f8fafc;
+    --doc-ink: #1e293b;
+    --doc-heading: #0f172a;
+    --doc-muted: #475569;
+    --doc-primary: #6d28d9;
+    --doc-accent: #7c3aed;
+    --doc-border: #cbd5e1;
+    --doc-th-bg: #f1f5f9;
+    --callout-warn-bg: #fffbeb;
+    --callout-tip-bg: #ecfdf5;
+    --callout-danger-bg: #fef2f2;
+
+    --code-inline-bg: #eef2f7;
+    --code-inline-fg: #0c4a6e;
+    --code-bg: #f8fafc;
+    --code-fg: #1e293b;
+    --code-border: #dbe2ea;
+    --tok-kw: #7c3aed;
+    --tok-type: #0f766e;
+    --tok-fn: #0369a1;
+    --tok-str: #15803d;
+    --tok-num: #c2410c;
+    --tok-reg: #be185d;
+    --tok-pp: #9333ea;
+    --tok-cmt: #64748b;
+
+    --hero-a: #111827;
+    --hero-b: #3b0764;
+    --hero-c: #581c87;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 18px; }
+
+body {
+    margin: 0;
+    padding: 28px 16px;
+    background-color: var(--doc-canvas);
+    color: var(--doc-ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+}
+
+.pdf-page {
+    width: 100%;
+    max-width: var(--page-width);
+    height: auto;
+    margin: 0 auto 28px;
+    padding: 38px var(--page-pad-x) 46px;
+    background-color: var(--doc-paper);
+    border: 1px solid var(--doc-border);
+    border-radius: 6px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    color: var(--doc-heading);
+    line-height: 1.28;
+    margin-top: 1.2em;
+    margin-bottom: 0.5em;
+    break-after: avoid;
+    page-break-after: avoid;
+}
+.pdf-page > :first-child { margin-top: 0; }
+p { margin: 0 0 0.85em; }
+.doc-justify p { text-align: justify; }
+
+.running-header {
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    color: var(--doc-muted);
+    border-bottom: 1px solid var(--doc-border);
+    padding-bottom: 8px;
+    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-style: italic;
+}
+.running-header > :last-child, .page-footer > :last-child { flex-shrink: 0; white-space: nowrap; }
+
+/* Hero / article header */
+.article-hero {
+    margin: 0 0 32px;
+    padding: 28px 30px 24px;
+    color: #f8fafc;
+    background:
+        radial-gradient(circle at 92% 8%, rgba(255,255,255,0.16), transparent 34%),
+        linear-gradient(132deg, var(--hero-a) 0%, var(--hero-b) 58%, var(--hero-c) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+.article-hero .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #a5f3fc;
+    margin-bottom: 8px;
+}
+.article-hero h1 {
+    color: #ffffff;
+    font-size: 1.78rem;
+    line-height: 1.22;
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+.article-hero .hero-subtitle {
+    color: #cbd5e1;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    margin: 0 0 18px;
+    max-width: 66ch;
+}
+.article-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    padding-top: 14px;
+}
+.meta-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.meta-item.is-wide { grid-column: 1 / -1; }
+.meta-label {
+    font-size: 0.64rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    font-weight: 700;
+}
+.meta-value { font-size: 0.78rem; line-height: 1.42; color: #f1f5f9; overflow-wrap: anywhere; }
+.meta-value a { color: #7dd3fc; text-decoration-color: rgba(125, 211, 252, 0.55); }
+
+/* Article body */
+.article-body > h2 {
+    position: relative;
+    font-size: 1.36rem;
+    margin-top: 2.35rem;
+    padding-bottom: 0.42rem;
+    border-bottom: 1.5px solid var(--doc-border);
+}
+.article-body > h2::after {
+    content: "";
+    display: block;
+    width: 58px;
+    height: 4px;
+    margin-top: 7px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--doc-primary), var(--doc-accent));
+}
+.article-body > h3 {
+    font-size: 1.14rem;
+    margin-top: 1.85rem;
+    color: var(--doc-primary);
+}
+.article-body > h4 {
+    font-size: 0.98rem;
+    margin-top: 1.55rem;
+    letter-spacing: 0.015em;
+    color: var(--doc-heading);
+}
+.article-body p { margin: 0 0 0.92em; }
+.article-body p.ref-entry {
+    padding-left: 2.25em;
+    text-indent: -2.25em;
+    margin-bottom: 0.55em;
+    font-size: 0.94rem;
+    line-height: 1.55;
+}
+.article-body a {
+    color: var(--doc-primary);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: rgba(37, 99, 235, 0.35);
+    text-underline-offset: 2px;
+}
+.article-body a:hover { text-decoration-color: currentColor; }
+.article-body strong { color: var(--doc-heading); font-weight: 700; }
+.article-body hr { border: none; border-top: 1px solid var(--doc-border); margin: 1.6rem 0; }
+.article-body ul, .article-body ol { margin: 0.55rem 0 1rem; padding-left: 1.55rem; }
+.article-body li { margin: 0.34rem 0; padding-left: 0.15rem; }
+.article-body li > ul, .article-body li > ol { margin-top: 0.3rem; margin-bottom: 0.35rem; }
+
+/* Callouts (translated blockquotes) */
+.callout {
+    position: relative;
+    border: 1px solid var(--doc-border);
+    border-left: 4px solid var(--doc-primary);
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.055), var(--doc-surface) 38%);
+    border-radius: 7px;
+    padding: 14px 18px 12px;
+    margin: 1.15rem 0 1.3rem;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+.callout::before {
+    content: "GHI CHÚ";
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.62rem;
+    letter-spacing: 0.11em;
+    font-weight: 700;
+    color: var(--doc-primary);
+    margin-bottom: 4px;
+}
+.callout p { margin: 0; font-size: 0.94rem; line-height: 1.58; }
+.callout p + p { margin-top: 0.5rem; }
+
+/* Figures & images: never force width: 100% on an img */
+img, svg {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+    border-radius: 4px;
+}
+figure {
+    margin: 1.35rem auto 1.5rem;
+    text-align: center;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    max-width: 100%;
+}
+figure img {
+    border: 1px solid var(--doc-border);
+    background: #ffffff;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.10);
+}
+figcaption {
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    color: var(--doc-muted);
+    line-height: 1.48;
+    margin: 0.55rem auto 0;
+    max-width: 72ch;
+    text-align: center;
+}
+.article-body { counter-reset: figure-counter; }
+figure { counter-increment: figure-counter; }
+figcaption::before {
+    content: "Hình " counter(figure-counter) ". ";
+    font-weight: 700;
+    color: var(--doc-primary);
+}
+.fig-labels { display: block; font-style: italic; margin-top: 0.25rem; }
+
+/* Tables */
+.table-wrapper { width: 100%; overflow-x: auto; margin: 1rem 0; -webkit-overflow-scrolling: touch; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    margin: 1rem 0;
+    font-variant-numeric: tabular-nums;
+}
+.table-wrapper > table { margin: 0; }
+tr { break-inside: avoid; page-break-inside: avoid; }
+th, td { border: 1px solid var(--doc-border); padding: 7px 10px; text-align: left; vertical-align: top; }
+th { background-color: var(--doc-th-bg); font-weight: 600; color: var(--doc-heading); }
+.table-note { font-size: 0.85rem; color: var(--doc-muted); margin-top: 0.35rem; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ws-nowrap { white-space: nowrap; }
+
+/* Inline code & code blocks */
+code {
+    font-family: var(--font-mono);
+    font-size: 0.87em;
+    background: var(--code-inline-bg);
+    color: var(--code-inline-fg);
+    padding: 1px 4px;
+    border-radius: 3px;
+}
+pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border: 1px solid var(--code-border);
+    border-radius: 7px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-size: 0.84rem;
+    line-height: 1.48;
+    tab-size: 4;
+    white-space: pre;
+    margin: 0.95rem 0 1.15rem;
+    text-align: left;
+}
+pre[data-lang]::before {
+    content: attr(data-lang);
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #8b949e;
+    border-bottom: 1px solid rgba(139, 148, 158, 0.24);
+    padding-bottom: 6px;
+    margin: -1px 0 10px;
+}
+pre code { background: transparent; color: inherit; padding: 0; font-size: 1em; }
+pre.code-dark {
+    --code-bg: #161b22;
+    --code-fg: #e6edf3;
+    --code-border: #30363d;
+    --tok-kw: #ff7b72;
+    --tok-type: #4ec9b0;
+    --tok-fn: #79c0ff;
+    --tok-str: #a5d6ff;
+    --tok-num: #f0883e;
+    --tok-reg: #ffa657;
+    --tok-pp: #d2a8ff;
+    --tok-cmt: #8b949e;
+}
+.tok-kw   { color: var(--tok-kw); font-weight: 600; }
+.tok-type { color: var(--tok-type); }
+.tok-fn   { color: var(--tok-fn); }
+.tok-str  { color: var(--tok-str); }
+.tok-num  { color: var(--tok-num); }
+.tok-reg  { color: var(--tok-reg); font-weight: 500; }
+.tok-pp   { color: var(--tok-pp); font-weight: 500; }
+.tok-cmt  { color: var(--tok-cmt); font-style: italic; }
+
+.footnotes {
+    margin-top: 20px;
+    padding-top: 10px;
+    border-top: 1px solid var(--doc-border);
+    font-size: 0.84rem;
+    color: var(--doc-muted);
+    line-height: 1.45;
+}
+
+@media screen and (max-width: 720px) {
+    body { padding: 14px 8px; }
+    .pdf-page { padding: 24px 20px 30px; }
+    .article-hero { padding: 22px 20px 20px; }
+    .article-hero h1 { font-size: 1.46rem; }
+    .article-meta { grid-template-columns: 1fr; }
+    pre { font-size: 0.78rem; }
+}
+
+@media print {
+    @page { size: A4; margin: 12mm 14mm; }
+    @page landscape { size: A4 landscape; margin: 10mm 12mm; }
+    html { font-size: 10.5pt; }
+    body { background: #ffffff !important; padding: 0 !important; }
+    .pdf-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+    }
+    .article-hero {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        margin-bottom: 8mm;
+        padding: 19px 22px 17px;
+    }
+    .article-hero h1 { font-size: 1.55rem; }
+    .article-body > h2 { margin-top: 1.75rem; }
+    pre {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        overflow: visible !important;
+        font-size: 8.1pt;
+        line-height: 1.42;
+    }
+    pre[data-lang]::before { color: #9aa4b2; }
+    figure img { max-height: 78vh; }
+    a { overflow-wrap: anywhere; }
+}
+</style>
+<style data-reader-shell="1">
+/* kaiversus-translate-cybersec Reader Shell: Sidebar ToC + Light/Sepia/Dark + 10-Pastel Highlights & Notes + Lightbox */
+:root {
+    --rsfv-sidebar-w: 272px;
+    --rsfv-notes-w: 310px;
+    --rsfv-bg: #ffffff;
+    --rsfv-surface: #f8fafc;
+    --rsfv-text: #1e293b;
+    --rsfv-muted: #526071;
+    --rsfv-accent: #0f5f8c;
+    --rsfv-border: #dbe2ea;
+    --rsfv-active-bg: rgba(15, 95, 140, 0.11);
+    --rsfv-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+
+    /* 10 Pastel Highlight Colors (Light mode) */
+    --hl-yellow: #fef08a;     --hl-yellow-b: #eab308;
+    --hl-peach: #fed7aa;      --hl-peach-b: #f97316;
+    --hl-rose: #fbcfe8;       --hl-rose-b: #ec4899;
+    --hl-coral: #fecaca;      --hl-coral-b: #ef4444;
+    --hl-lavender: #e9d5ff;   --hl-lavender-b: #a855f7;
+    --hl-periwinkle: #c7d2fe; --hl-periwinkle-b: #6366f1;
+    --hl-sky: #bae6fd;        --hl-sky-b: #0ea5e9;
+    --hl-mint: #a7f3d0;       --hl-mint-b: #10b981;
+    --hl-lime: #d9f99d;       --hl-lime-b: #84cc16;
+    --hl-sand: #e7e5e4;       --hl-sand-b: #78716c;
+}
+
+/* Unified Sepia & Dark theme variables for BOTH 1-column and Preserve-Layout (.pdf-page) modes */
+body[data-theme="sepia"] {
+    --rsfv-bg: #f6f1e3;
+    --rsfv-surface: #ede5d0;
+    --rsfv-text: #2e261e;
+    --rsfv-muted: #615344;
+    --rsfv-accent: #8c4a1c;
+    --rsfv-border: #d9ceb4;
+    --rsfv-active-bg: rgba(140, 74, 28, 0.12);
+    --bg: #f6f1e3;
+    --surface: #ede5d0;
+    --text: #2e261e;
+    --muted: #615344;
+    --accent: #8c4a1c;
+    --border: #d9ceb4;
+    --doc-canvas: #e9e0ca;
+    --doc-paper: #f7f2e5;
+    --doc-surface: #eee6d3;
+    --doc-ink: #2e261e;
+    --doc-heading: #1f1812;
+    --doc-muted: #615344;
+    --doc-primary: #8c4a1c;
+    --doc-accent: #8c4a1c;
+    --doc-border: #d5c8aa;
+    --doc-th-bg: #eae0c9;
+    --callout-warn-bg: #f4ead1;
+    --callout-tip-bg: #e7eedd;
+    --callout-danger-bg: #f4e2de;
+    --code-bg: #ebe2cb;
+    --code-fg: #2b2118;
+    --code-border: #d4c6a6;
+    --code-inline-bg: #ebe2cb;
+    --code-inline-fg: #7c2d12;
+    --tok-kw: #6d28d9;
+    --tok-type: #115e59;
+    --tok-fn: #075985;
+    --tok-str: #166534;
+    --tok-num: #9a3412;
+    --tok-reg: #9d174d;
+    --tok-pp: #7e22ce;
+    --tok-cmt: #786754;
+}
+
+body[data-theme="dark"] {
+    --rsfv-bg: #161b22;
+    --rsfv-surface: #1e2530;
+    --rsfv-text: #d4dce8;
+    --rsfv-muted: #93a0b2;
+    --rsfv-accent: #58b4ff;
+    --rsfv-border: #303845;
+    --rsfv-active-bg: rgba(88, 180, 255, 0.14);
+    --rsfv-shadow: 0 6px 22px rgba(0, 0, 0, 0.50);
+    --bg: #11161d;
+    --surface: #1a212b;
+    --text: #d4dce8;
+    --muted: #93a0b2;
+    --accent: #58b4ff;
+    --border: #303845;
+    --doc-canvas: #0d1117;
+    --doc-paper: #161b22;
+    --doc-surface: #1d2430;
+    --doc-ink: #d4dce8;
+    --doc-heading: #f0f6fc;
+    --doc-muted: #93a0b2;
+    --doc-primary: #58b4ff;
+    --doc-accent: #58b4ff;
+    --doc-border: #303845;
+    --doc-th-bg: #212936;
+    --callout-warn-bg: #2a2112;
+    --callout-tip-bg: #0f2922;
+    --callout-danger-bg: #2d1619;
+    --code-bg: #0f141a;
+    --code-fg: #e6edf3;
+    --code-border: #30363d;
+    --code-inline-bg: #212936;
+    --code-inline-fg: #79c0ff;
+    --tok-kw: #ff7b72;
+    --tok-type: #4ec9b0;
+    --tok-fn: #79c0ff;
+    --tok-str: #a5d6ff;
+    --tok-num: #f0883e;
+    --tok-reg: #ffa657;
+    --tok-pp: #d2a8ff;
+    --tok-cmt: #8b949e;
+
+    /* 10 Pastel Highlight Colors (Dark mode — translucent & legible) */
+    --hl-yellow: rgba(250, 204, 21, 0.28);     --hl-yellow-b: #facc15;
+    --hl-peach: rgba(251, 146, 60, 0.28);      --hl-peach-b: #fb923c;
+    --hl-rose: rgba(244, 114, 182, 0.28);      --hl-rose-b: #f472b6;
+    --hl-coral: rgba(248, 113, 113, 0.28);     --hl-coral-b: #f87171;
+    --hl-lavender: rgba(192, 132, 252, 0.28);  --hl-lavender-b: #c084fc;
+    --hl-periwinkle: rgba(129, 140, 248, 0.28);--hl-periwinkle-b: #818cf8;
+    --hl-sky: rgba(56, 189, 248, 0.28);        --hl-sky-b: #38bdf8;
+    --hl-mint: rgba(52, 211, 153, 0.26);       --hl-mint-b: #34d399;
+    --hl-lime: rgba(163, 230, 53, 0.25);       --hl-lime-b: #a3e635;
+    --hl-sand: rgba(168, 162, 158, 0.30);      --hl-sand-b: #a8a29e;
+}
+
+/* Defensive Dark/Sepia overrides so preserve-layout pages with custom borders/backgrounds switch cleanly */
+body[data-theme="dark"] { background-color: var(--doc-canvas) !important; color: var(--doc-ink) !important; }
+body[data-theme="dark"] .pdf-page { background-color: var(--doc-paper) !important; border-color: var(--doc-border) !important; color: var(--doc-ink) !important; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45) !important; }
+body[data-theme="dark"] h1, body[data-theme="dark"] h2, body[data-theme="dark"] h3, body[data-theme="dark"] h4, body[data-theme="dark"] h5, body[data-theme="dark"] h6 { color: var(--doc-heading) !important; }
+body[data-theme="dark"] a { color: var(--doc-accent) !important; }
+body[data-theme="dark"] th { background-color: var(--doc-th-bg) !important; color: var(--doc-heading) !important; border-color: var(--doc-border) !important; }
+body[data-theme="dark"] td { border-color: var(--doc-border) !important; }
+body[data-theme="dark"] .callout, body[data-theme="dark"] .callout-box, body[data-theme="dark"] blockquote { background-color: var(--doc-surface) !important; border-color: var(--doc-border) !important; border-left-color: var(--doc-primary) !important; color: var(--doc-ink) !important; }
+body[data-theme="dark"] .callout.is-warning, body[data-theme="dark"] .callout-box.is-warning { background-color: var(--callout-warn-bg) !important; border-left-color: #f59e0b !important; }
+body[data-theme="dark"] .callout.is-tip { background-color: var(--callout-tip-bg) !important; border-left-color: #10b981 !important; }
+body[data-theme="dark"] .callout.is-danger { background-color: var(--callout-danger-bg) !important; border-left-color: #ef4444 !important; }
+body[data-theme="dark"] .running-header, body[data-theme="dark"] .footnotes, body[data-theme="dark"] figcaption, body[data-theme="dark"] .table-note { color: var(--doc-muted) !important; border-color: var(--doc-border) !important; }
+body[data-theme="dark"] pre { background-color: var(--code-bg) !important; color: var(--code-fg) !important; border-color: var(--code-border) !important; }
+body[data-theme="dark"] code { background-color: var(--code-inline-bg) !important; color: var(--code-inline-fg) !important; }
+body[data-theme="dark"] pre code { background-color: transparent !important; color: inherit !important; }
+body[data-theme="dark"] figure img, body[data-theme="dark"] .pdf-page img { filter: brightness(0.94) contrast(1.03); border-color: var(--doc-border) !important; }
+
+body[data-theme="sepia"] { background-color: var(--doc-canvas) !important; color: var(--doc-ink) !important; }
+body[data-theme="sepia"] .pdf-page { background-color: var(--doc-paper) !important; border-color: var(--doc-border) !important; color: var(--doc-ink) !important; }
+body[data-theme="sepia"] th { background-color: var(--doc-th-bg) !important; color: var(--doc-heading) !important; border-color: var(--doc-border) !important; }
+body[data-theme="sepia"] td { border-color: var(--doc-border) !important; }
+body[data-theme="sepia"] .callout, body[data-theme="sepia"] .callout-box { background-color: var(--doc-surface) !important; border-color: var(--doc-border) !important; }
+
+body:not(.rsfv-layout-mode) { max-width: 740px; }
+body.rsfv-layout-mode .rsfv-width-ctrl { display: none !important; }
+
+body { transition: padding-left 0.2s ease, padding-right 0.2s ease, background-color 0.2s ease, color 0.2s ease; }
+@media screen and (min-width: 1160px) {
+    body.rsfv-sidebar-open { padding-left: calc(var(--rsfv-sidebar-w) + 20px) !important; }
+}
+@media screen and (min-width: 1420px) {
+    body.rsfv-notes-open { padding-right: calc(var(--rsfv-notes-w) + 20px) !important; }
+}
+
+/* Sticky Left Sidebar Table of Contents */
+.rsfv-sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; width: var(--rsfv-sidebar-w); z-index: 900;
+    background: var(--rsfv-bg); color: var(--rsfv-text); border-right: 1px solid var(--rsfv-border);
+    box-shadow: var(--rsfv-shadow); display: flex; flex-direction: column;
+    font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif; font-size: 14px; line-height: 1.4;
+    transform: translateX(-102%); transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+body.rsfv-sidebar-open .rsfv-sidebar { transform: translateX(0); }
+
+.rsfv-panel-hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 11px 12px; border-bottom: 1px solid var(--rsfv-border); background: var(--rsfv-surface); flex-shrink: 0;
+}
+.rsfv-panel-title { font-weight: 700; font-size: 13.5px; color: var(--rsfv-accent); letter-spacing: 0.01em; }
+.rsfv-sidebar-list { list-style: none; margin: 0; padding: 10px 8px 24px; overflow-y: auto; flex: 1; }
+.rsfv-sidebar-list li { margin: 2px 0; }
+.rsfv-sidebar-list a {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    padding: 6px 10px; border-radius: 6px; text-decoration: none; color: var(--rsfv-text) !important;
+    border-left: 3px solid transparent; transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+.rsfv-sidebar-list a:hover { background: var(--rsfv-surface); }
+.rsfv-sidebar-list a.active { background: var(--rsfv-active-bg); border-left-color: var(--rsfv-accent); color: var(--rsfv-accent) !important; font-weight: 600; }
+.rsfv-toc-text { overflow-wrap: anywhere; }
+.rsfv-toc-pg { flex-shrink: 0; font-size: 11px; color: var(--rsfv-muted); font-variant-numeric: tabular-nums; }
+.rsfv-toc-h1 a { font-weight: 700; font-size: 13.5px; }
+.rsfv-toc-h2 a { padding-left: 14px; font-size: 13px; }
+.rsfv-toc-h3 a { padding-left: 24px; font-size: 12.5px; color: var(--rsfv-muted) !important; }
+
+/* Right Notes & Highlights Panel */
+.rsfv-notes-panel {
+    position: fixed; top: 0; right: 0; bottom: 0; width: var(--rsfv-notes-w); z-index: 905;
+    background: var(--rsfv-bg); color: var(--rsfv-text); border-left: 1px solid var(--rsfv-border);
+    box-shadow: var(--rsfv-shadow); display: flex; flex-direction: column;
+    font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif; font-size: 13.5px; line-height: 1.45;
+    transform: translateX(102%); transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+body.rsfv-notes-open .rsfv-notes-panel { transform: translateX(0); }
+
+.rsfv-notes-actions { display: flex; align-items: center; gap: 4px; }
+.rsfv-notes-body { overflow-y: auto; padding: 10px 10px 28px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.rsfv-notes-empty { color: var(--rsfv-muted); font-size: 13px; text-align: center; padding: 24px 12px; line-height: 1.55; }
+
+.rsfv-note-card {
+    background: var(--rsfv-surface); border: 1px solid var(--rsfv-border); border-left: 4px solid var(--hl-yellow-b);
+    border-radius: 8px; padding: 9px 10px; transition: box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.rsfv-note-card.is-focused { box-shadow: 0 0 0 2px var(--rsfv-accent); }
+.rsfv-note-card[data-hl-color="yellow"]     { border-left-color: var(--hl-yellow-b); }
+.rsfv-note-card[data-hl-color="peach"]      { border-left-color: var(--hl-peach-b); }
+.rsfv-note-card[data-hl-color="rose"]       { border-left-color: var(--hl-rose-b); }
+.rsfv-note-card[data-hl-color="coral"]      { border-left-color: var(--hl-coral-b); }
+.rsfv-note-card[data-hl-color="lavender"]   { border-left-color: var(--hl-lavender-b); }
+.rsfv-note-card[data-hl-color="periwinkle"] { border-left-color: var(--hl-periwinkle-b); }
+.rsfv-note-card[data-hl-color="sky"]        { border-left-color: var(--hl-sky-b); }
+.rsfv-note-card[data-hl-color="mint"]       { border-left-color: var(--hl-mint-b); }
+.rsfv-note-card[data-hl-color="lime"]       { border-left-color: var(--hl-lime-b); }
+.rsfv-note-card[data-hl-color="sand"]       { border-left-color: var(--hl-sand-b); }
+
+.rsfv-note-quote {
+    font-size: 12.5px; color: var(--rsfv-muted); font-style: italic; margin: 0 0 6px;
+    padding: 4px 7px; border-radius: 4px; background: var(--rsfv-bg); border: 1px solid var(--rsfv-border);
+    cursor: pointer; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.rsfv-note-quote:hover { color: var(--rsfv-accent); border-color: var(--rsfv-accent); }
+.rsfv-note-ta {
+    width: 100%; min-height: 54px; resize: vertical; padding: 6px 8px; border-radius: 5px;
+    border: 1px solid var(--rsfv-border); background: var(--rsfv-bg); color: var(--rsfv-text);
+    font-family: inherit; font-size: 13px; line-height: 1.45; box-sizing: border-box;
+}
+.rsfv-note-ta:focus { outline: none; border-color: var(--rsfv-accent); }
+.rsfv-note-meta {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px; font-size: 11.5px; color: var(--rsfv-muted);
+}
+.rsfv-note-btns { display: inline-flex; align-items: center; gap: 4px; }
+.rsfv-mini-btn {
+    cursor: pointer; background: var(--rsfv-bg); color: var(--rsfv-text); border: 1px solid var(--rsfv-border);
+    border-radius: 5px; padding: 2px 7px; font-family: inherit; font-size: 11.5px;
+}
+.rsfv-mini-btn:hover { border-color: var(--rsfv-accent); color: var(--rsfv-accent); }
+.rsfv-mini-btn.is-danger:hover { border-color: #ef4444; color: #ef4444; }
+
+.rsfv-backup-box {
+    border-top: 1px solid var(--rsfv-border); padding: 8px 10px; background: var(--rsfv-surface); display: none; flex-direction: column; gap: 6px;
+}
+.rsfv-backup-box.open { display: flex; }
+.rsfv-backup-ta {
+    width: 100%; height: 76px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11.5px;
+    padding: 6px; border-radius: 5px; border: 1px solid var(--rsfv-border); background: var(--rsfv-bg); color: var(--rsfv-text);
+}
+
+/* Highlighted Text Marks (10 Pastel Colors + Note Indicator + Jump Pulse) */
+mark.rsfv-hl {
+    color: inherit; padding: 0 2px; border-radius: 3px; cursor: pointer;
+    box-decoration-break: clone; -webkit-box-decoration-break: clone;
+    transition: box-shadow 0.2s ease, background-color 0.2s ease;
+}
+mark.rsfv-hl[data-hl-color="yellow"]     { background-color: var(--hl-yellow); }
+mark.rsfv-hl[data-hl-color="peach"]      { background-color: var(--hl-peach); }
+mark.rsfv-hl[data-hl-color="rose"]       { background-color: var(--hl-rose); }
+mark.rsfv-hl[data-hl-color="coral"]      { background-color: var(--hl-coral); }
+mark.rsfv-hl[data-hl-color="lavender"]   { background-color: var(--hl-lavender); }
+mark.rsfv-hl[data-hl-color="periwinkle"] { background-color: var(--hl-periwinkle); }
+mark.rsfv-hl[data-hl-color="sky"]        { background-color: var(--hl-sky); }
+mark.rsfv-hl[data-hl-color="mint"]       { background-color: var(--hl-mint); }
+mark.rsfv-hl[data-hl-color="lime"]       { background-color: var(--hl-lime); }
+mark.rsfv-hl[data-hl-color="sand"]       { background-color: var(--hl-sand); }
+mark.rsfv-hl.rsfv-has-note { border-bottom: 2px dotted var(--rsfv-accent); }
+mark.rsfv-hl.rsfv-hl-pulse { box-shadow: 0 0 0 3px var(--rsfv-accent); }
+
+/* Floating Selection & Highlight Edit Popover (10 Pastel Swatches + Note Action) */
+.rsfv-hl-pop {
+    position: fixed; z-index: 960; display: none; flex-direction: column; gap: 7px;
+    padding: 8px 10px; border-radius: 10px; background: var(--rsfv-bg); color: var(--rsfv-text);
+    border: 1px solid var(--rsfv-border); box-shadow: var(--rsfv-shadow);
+    font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif; font-size: 12.5px; max-width: 312px;
+}
+.rsfv-hl-pop.open { display: flex; }
+.rsfv-swatches { display: flex; flex-wrap: nowrap; align-items: center; gap: 5px; }
+.rsfv-swatch {
+    width: 21px; height: 21px; border-radius: 50%; border: 2px solid rgba(15, 23, 42, 0.22);
+    cursor: pointer; padding: 0; flex-shrink: 0; transition: transform 0.12s ease, border-color 0.12s ease;
+}
+body[data-theme="dark"] .rsfv-swatch { border-color: rgba(255, 255, 255, 0.35); }
+.rsfv-swatch:hover { transform: scale(1.16); border-color: var(--rsfv-accent); }
+.rsfv-swatch.active { box-shadow: 0 0 0 2px var(--rsfv-accent); transform: scale(1.12); }
+.rsfv-swatch[data-color="yellow"]     { background: #fef08a; }
+.rsfv-swatch[data-color="peach"]      { background: #fed7aa; }
+.rsfv-swatch[data-color="rose"]       { background: #fbcfe8; }
+.rsfv-swatch[data-color="coral"]      { background: #fecaca; }
+.rsfv-swatch[data-color="lavender"]   { background: #e9d5ff; }
+.rsfv-swatch[data-color="periwinkle"] { background: #c7d2fe; }
+.rsfv-swatch[data-color="sky"]        { background: #bae6fd; }
+.rsfv-swatch[data-color="mint"]       { background: #a7f3d0; }
+.rsfv-swatch[data-color="lime"]       { background: #d9f99d; }
+.rsfv-swatch[data-color="sand"]       { background: #e7e5e4; }
+.rsfv-pop-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+
+.rsfv-backdrop { position: fixed; inset: 0; z-index: 880; background: rgba(15, 23, 42, 0.42); display: none; }
+@media screen and (max-width: 1159px) { body.rsfv-sidebar-open .rsfv-backdrop { display: block; } }
+@media screen and (max-width: 1419px) { body.rsfv-notes-open .rsfv-backdrop { display: block; } }
+
+/* Floating Compact Top Bar */
+.rsfv-toolbar {
+    position: sticky; top: 10px; z-index: 850; max-width: var(--page-width, 780px);
+    margin: 0 auto 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    padding: 8px 12px; background: var(--rsfv-bg); color: var(--rsfv-text);
+    border: 1px solid var(--rsfv-border); border-radius: 10px; box-shadow: var(--rsfv-shadow);
+    font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif; font-size: 13px;
+}
+.rsfv-toolbar-spacer { flex: 1; min-width: 8px; }
+.rsfv-btn {
+    cursor: pointer; background: var(--rsfv-surface); color: var(--rsfv-text);
+    border: 1px solid var(--rsfv-border); border-radius: 6px; padding: 4px 10px;
+    font-family: inherit; font-size: 13px; line-height: 1.35;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.rsfv-btn:hover { border-color: var(--rsfv-accent); }
+.rsfv-btn.active { background: var(--rsfv-accent); color: #ffffff; border-color: var(--rsfv-accent); font-weight: 600; }
+.rsfv-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.rsfv-theme-group, .rsfv-width-ctrl { display: inline-flex; align-items: center; gap: 4px; }
+.rsfv-width-val { min-width: 54px; text-align: center; font-variant-numeric: tabular-nums; color: var(--rsfv-muted); }
+
+/* Image natural sizing guard + Click-to-zoom Lightbox */
+figure img, .pdf-page img, article img { width: auto; max-width: 100%; height: auto; object-fit: contain; cursor: zoom-in; }
+.rsfv-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(0, 0, 0, 0.90); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
+.rsfv-lightbox.open { display: flex; }
+.rsfv-lightbox img { width: auto; max-width: 95vw; max-height: 82vh; margin: 0 auto 12px; border-radius: 4px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55); object-fit: contain; filter: none !important; cursor: zoom-out; }
+.rsfv-lightbox-cap { color: #f1f5f9; max-width: 860px; text-align: center; font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif; font-size: 14px; line-height: 1.5; overflow-y: auto; max-height: 14vh; }
+
+/* Print Safety */
+@media print {
+    body, body.rsfv-sidebar-open, body.rsfv-notes-open { padding-left: 0 !important; padding-right: 0 !important; max-width: 100% !important; background: #ffffff !important; color: #000000 !important; }
+    body[data-theme="dark"] .pdf-page, body[data-theme="sepia"] .pdf-page { background: #ffffff !important; color: #000000 !important; box-shadow: none !important; border: none !important; }
+    body[data-theme="dark"] figure img, body[data-theme="dark"] .pdf-page img { filter: none !important; }
+    mark.rsfv-hl { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .rsfv-sidebar, .rsfv-notes-panel, .rsfv-backdrop, .rsfv-toolbar, .rsfv-hl-pop, .rsfv-lightbox { display: none !important; }
+}
+</style>
+</head>
+<body>
+<aside id="rsfv-sidebar" class="rsfv-sidebar" data-reader-shell="sidebar" aria-label="Mục lục tài liệu">
+    <div class="rsfv-panel-hdr">
+        <span class="rsfv-panel-title">Mục lục</span>
+        <button type="button" class="rsfv-btn" id="rsfv-sidebar-close" title="Thu gọn mục lục">◀</button>
+    </div>
+    <ul id="rsfv-sidebar-list" class="rsfv-sidebar-list"></ul>
+</aside>
+<aside id="rsfv-notes-panel" class="rsfv-notes-panel" data-reader-shell="notes" aria-label="Highlight và Ghi chú">
+    <div class="rsfv-panel-hdr">
+        <span class="rsfv-panel-title">Ghi chú &amp; Highlight</span>
+        <div class="rsfv-notes-actions">
+            <button type="button" class="rsfv-mini-btn" id="rsfv-notes-backup-btn" title="Sao lưu / Nhập ghi chú dạng JSON">JSON</button>
+            <button type="button" class="rsfv-btn" id="rsfv-notes-close" title="Đóng bảng ghi chú">▶</button>
+        </div>
+    </div>
+    <div id="rsfv-notes-body" class="rsfv-notes-body"></div>
+    <div id="rsfv-backup-box" class="rsfv-backup-box">
+        <textarea id="rsfv-backup-ta" class="rsfv-backup-ta" placeholder="Dán JSON ghi chú để khôi phục hoặc sao chép bản sao lưu ở đây..."></textarea>
+        <div class="rsfv-pop-row">
+            <button type="button" class="rsfv-mini-btn" id="rsfv-backup-copy">Sao chép</button>
+            <button type="button" class="rsfv-mini-btn" id="rsfv-backup-import">Nhập JSON</button>
+        </div>
+    </div>
+</aside>
+<div id="rsfv-backdrop" class="rsfv-backdrop" aria-hidden="true"></div>
+<div id="rsfv-hl-pop" class="rsfv-hl-pop" role="dialog" aria-label="Chọn màu highlight hoặc thêm ghi chú">
+    <div class="rsfv-swatches" id="rsfv-swatches">
+        <button type="button" class="rsfv-swatch" data-color="yellow" title="Vàng chanh"></button>
+        <button type="button" class="rsfv-swatch" data-color="peach" title="Cam đào"></button>
+        <button type="button" class="rsfv-swatch" data-color="rose" title="Hồng phấn"></button>
+        <button type="button" class="rsfv-swatch" data-color="coral" title="San hô nhạt"></button>
+        <button type="button" class="rsfv-swatch" data-color="lavender" title="Tím oải hương"></button>
+        <button type="button" class="rsfv-swatch" data-color="periwinkle" title="Xanh tím"></button>
+        <button type="button" class="rsfv-swatch" data-color="sky" title="Xanh da trời"></button>
+        <button type="button" class="rsfv-swatch" data-color="mint" title="Xanh bạc hà"></button>
+        <button type="button" class="rsfv-swatch" data-color="lime" title="Xanh cốm"></button>
+        <button type="button" class="rsfv-swatch" data-color="sand" title="Be cát"></button>
+    </div>
+    <div class="rsfv-pop-row">
+        <button type="button" class="rsfv-mini-btn" id="rsfv-pop-note">+ Ghi chú</button>
+        <button type="button" class="rsfv-mini-btn" id="rsfv-pop-jump" style="display:none;">Xem trong bảng</button>
+        <button type="button" class="rsfv-mini-btn is-danger" id="rsfv-pop-del" style="display:none;">Xóa</button>
+    </div>
+</div>
+<div class="rsfv-toolbar" data-reader-shell="toolbar" role="toolbar" aria-label="Tùy chọn hiển thị">
+    <button type="button" class="rsfv-btn" id="rsfv-sidebar-toggle" title="Bật/tắt mục lục">☰ Mục lục</button>
+    <div class="rsfv-width-ctrl" role="group" aria-label="Điều chỉnh độ rộng trang">
+        <button type="button" class="rsfv-btn" id="rsfv-width-dec" data-width-delta="-10" title="Thu gọn độ rộng (-10px)">−</button>
+        <button type="button" class="rsfv-btn rsfv-width-val" id="rsfv-width-reset" title="Đặt lại độ rộng mặc định">740px</button>
+        <button type="button" class="rsfv-btn" id="rsfv-width-inc" data-width-delta="10" title="Mở rộng độ rộng (+10px)">+</button>
+    </div>
+    <span class="rsfv-toolbar-spacer"></span>
+    <div class="rsfv-theme-group" role="group" aria-label="Chọn giao diện sáng tối">
+        <button type="button" class="rsfv-btn active" data-set-theme="light">Sáng</button>
+        <button type="button" class="rsfv-btn" data-set-theme="sepia">Dịu mắt</button>
+        <button type="button" class="rsfv-btn" data-set-theme="dark">Tối</button>
+    </div>
+    <button type="button" class="rsfv-btn" id="rsfv-notes-toggle" title="Mở bảng Highlight & Ghi chú">✎ Ghi chú (0)</button>
+    <button type="button" class="rsfv-btn" id="rsfv-print-btn">In / PDF</button>
+</div>
+<section id="pdf-page-1" class="pdf-page" data-page="1">
+    <div class="running-header"><span>Bản dịch Cybersecurity &amp; Malware Development</span><span>patchi.fyi</span></div>
+    <header class="article-hero">
+        <div class="eyebrow">MALWARE DEVELOPMENT · DLL PROXY FRAMEWORK · PE FORMAT</div>
+        <h1 id="dll-proxy-loading-chiếm-quyền-điều-khiển-các-dll-hợp-pháp-để-thực-thi-mã">DLL Proxy Loading: Chiếm quyền điều khiển các DLL hợp pháp để thực thi mã</h1>
+        <p class="hero-subtitle">Dịch đầy đủ nội dung, giữ nguyên mã nguồn, lệnh, tên API và thuật ngữ kỹ thuật.</p>
+        <div class="article-meta">
+            <div class="meta-item"><span class="meta-label">Tác giả gốc</span><span class="meta-value">patchi.fyi (bài viết trên blog patchi.fyi)</span></div>
+            <div class="meta-item"><span class="meta-label">Ngày đăng</span><span class="meta-value">19/05/2026</span></div>
+            <div class="meta-item is-wide"><span class="meta-label">Nguồn</span><span class="meta-value"><a href="https://patchi.fyi/blog/dll-proxy-framework" target="_blank" rel="noopener">https://patchi.fyi/blog/dll-proxy-framework</a></span></div>
+        </div>
+    </header>
+    <article class="article-body">
+<p>Bài viết này trình bày về <code>DLLProxyFramework</code>, một công cụ Python nhận một DLL mục tiêu, phân tích bảng export PE của nó rồi sinh ra một dự án Visual Studio hoặc MinGW hoàn chỉnh để biên dịch thành DLL proxy. Proxy sao chép mọi export của DLL gốc, chuyển tiếp các lời gọi qua các trampoline hợp ngữ, đồng thời thực thi một payload tùy ý trong một luồng riêng. Kỹ thuật này được gọi là DLL sideloading (hoặc DLL proxying) và thường được dùng cho persistence (duy trì hiện diện), defense evasion (né tránh phòng thủ) và game hacking.</p>
+<h2 id="dll-sideloading-đạt-được-điều-gì">DLL Sideloading đạt được điều gì?</h2>
+<p>Khi một tiến trình Windows nạp một DLL, trình nạp sẽ tìm kiếm theo một trình tự thư mục được định nghĩa rõ ràng <a href="#tài-liệu-tham-khảo">1</a>. Nếu kẻ tấn công đặt được một DLL có đúng tên ở vị trí sớm hơn trong thứ tự tìm kiếm đó, tiến trình sẽ nạp DLL của kẻ tấn công thay vì DLL hợp pháp. Đây là DLL search order hijacking <a href="#tài-liệu-tham-khảo">2</a>.</p>
+<p>Vấn đề với việc thay thế DLL một cách ngây thơ là tiến trình chủ (host process) mong đợi DLL xuất khẩu những hàm cụ thể. Nếu thiếu các export đó, tiến trình sẽ crash hoặc không khởi động được. Một DLL proxy giải quyết vấn đề này bằng cách chuyển tiếp mọi export tới DLL thật, đồng thời chạy mã của kẻ tấn công. Tiến trình chủ gọi <code>GetFileVersionInfoA</code>, trampoline của proxy nhảy tới <code>GetFileVersionInfoA</code> thật trong DLL gốc, và lời gọi hoàn tất bình thường. Trong lúc đó, một luồng payload chạy ở nền.</p>
+<p>Dưới góc nhìn của người phòng thủ khi xem log tiến trình, tệp thực thi đang chạy là một tệp nhị phân hợp pháp và đã được ký. DLL proxy chỉ là một thư viện mà tiến trình vốn dĩ sẽ nạp. Đây chính là điều làm sideloading hấp dẫn với cả hoạt động red team lẫn game cheating: payload thực thi bên trong một tiến trình đáng tin cậy. Để xem một hướng tiếp cận khác nhằm đưa mã vào tiến trình đích (kernel APC injection từ ring 0), hãy xem bài viết <a href="/blog/peregrine-kernel-apc-injection">Peregrine kernel APC injection</a>.</p>
+<h2 id="pipeline-bốn-giai-đoạn">Pipeline bốn giai đoạn</h2>
+<p>Framework được cấu trúc thành bốn module chạy tuần tự: phân tích PE, sinh mã, nhúng tài nguyên và tạo đầu ra build. Điểm vào trong <code>generate.py</code> điều phối chúng:</p>
+<pre class="code-dark" data-lang="Python"><code><span class="tok-cmt"># Từ: generate.py</span>
+<span class="tok-kw">from</span> analyzer <span class="tok-kw">import</span> <span class="tok-type">PEAnalyzer</span>
+<span class="tok-kw">from</span> generator <span class="tok-kw">import</span> <span class="tok-type">CodeGenerator</span>
+<span class="tok-kw">from</span> embedder <span class="tok-kw">import</span> <span class="tok-type">ResourceEmbedder</span>
+
+<span class="tok-cmt"># ...</span>
+analyzer = <span class="tok-fn">PEAnalyzer</span>()
+export_table = analyzer.<span class="tok-fn">analyze</span>(dll_path)
+
+generator = <span class="tok-fn">CodeGenerator</span>()
+files = generator.<span class="tok-fn">generate</span>(
+    export_table,
+    embed_enabled=args.embed,
+    payload_enabled=args.payload,
+    block_enabled=args.block,
+    compiler=args.compiler,
+    original_dll_filename=original_dll_filename,
+    original_dll_path=original_dll_path,
+)</code></pre>
+<p>Một lệnh duy nhất tạo ra tất cả tệp cần thiết để biên dịch:</p>
+<pre class="code-dark" data-lang="PowerShell"><code>python generate.py <span class="tok-type">C</span>:\<span class="tok-type">Windows</span>\<span class="tok-type">System32</span>\version.dll -<span class="tok-pp">-payload</span> -<span class="tok-pp">-embed</span> -<span class="tok-pp">-block</span></code></pre>
+<p>Đầu ra là một thư mục dự án tự chứa, gồm mã nguồn C, các trampoline hợp ngữ, tệp định nghĩa module (module definition), script build và tùy chọn có DLL gốc được nhúng dưới dạng tài nguyên PE.</p>
+<h2 id="phân-tích-bảng-export-của-pe-bằng-pefile">Phân tích bảng Export của PE bằng pefile</h2>
+<p>Lớp <code>PEAnalyzer</code> dùng thư viện <code>pefile</code> để trích xuất thư mục export từ DLL mục tiêu. Mỗi export trở thành một dataclass <code>ExportEntry</code>, lưu ordinal, tên (nếu có), đích chuyển tiếp (nếu có) và một định danh đã được chuẩn hóa an toàn để dùng trong mã C và hợp ngữ:</p>
+<pre class="code-dark" data-lang="Python"><code><span class="tok-cmt"># Từ: analyzer/pe_analyzer.py</span>
+@dataclass
+<span class="tok-kw">class</span> <span class="tok-type">ExportEntry</span>:
+    ordinal: <span class="tok-type">int</span>
+    name: <span class="tok-type">str</span> | <span class="tok-type">None</span>
+    safe_name: <span class="tok-type">str</span>
+    forwarder: <span class="tok-type">str</span> | <span class="tok-type">None</span> = <span class="tok-type">None</span>
+    forwarder_dll: <span class="tok-type">str</span> | <span class="tok-type">None</span> = <span class="tok-type">None</span>
+    forwarder_func: <span class="tok-type">str</span> | <span class="tok-type">None</span> = <span class="tok-type">None</span>
+
+    @property
+    <span class="tok-kw">def</span> <span class="tok-fn">is_named</span>(self) -&gt; <span class="tok-type">bool</span>:
+        <span class="tok-kw">return</span> self.name <span class="tok-kw">is</span> <span class="tok-kw">not</span> <span class="tok-type">None</span>
+
+    @property
+    <span class="tok-kw">def</span> <span class="tok-fn">is_forwarded</span>(self) -&gt; <span class="tok-type">bool</span>:
+        <span class="tok-kw">return</span> self.forwarder <span class="tok-kw">is</span> <span class="tok-kw">not</span> <span class="tok-type">None</span>
+
+    @property
+    <span class="tok-kw">def</span> <span class="tok-fn">is_ordinal_only</span>(self) -&gt; <span class="tok-type">bool</span>:
+        <span class="tok-kw">return</span> self.name <span class="tok-kw">is</span> <span class="tok-type">None</span></code></pre>
+<p>Bộ phân tích xử lý bốn loại export xuất hiện trong các DLL thật của Windows:</p>
+<ol><li><strong>Export có tên:</strong> trường hợp phổ biến. Export có tên chuỗi như <code>GetFileVersionInfoA</code>.</li><li><strong>Export chỉ theo ordinal:</strong> không có tên, chỉ có số. Được phân giải qua <code>GetProcAddress(hModule, MAKEINTRESOURCE(ordinal))</code> <a href="#tài-liệu-tham-khảo">3</a>.</li><li><strong>Export được chuyển tiếp (forwarded):</strong> bảng export PE trỏ tới một DLL khác thay vì chứa mã. Ví dụ, <code>kernel32.dll</code> chuyển tiếp nhiều export tới <code>ntdll.dll</code> <a href="#tài-liệu-tham-khảo">4</a>.</li><li><strong>Tên bị name mangling của C++:</strong> các export như <code>?Initialize@CFactory@@QEAAJXZ</code> chứa những ký tự không hợp lệ trong định danh C.</li></ol>
+<p>Việc chuẩn hóa tên xử lý tất cả các loại trên bằng cách thay thế ký tự đặc biệt bằng lựa chọn an toàn:</p>
+<pre class="code-dark" data-lang="Python"><code><span class="tok-cmt"># Từ: analyzer/pe_analyzer.py</span>
+<span class="tok-type">_REPLACEMENTS</span> = {
+    <span class="tok-str">'?'</span>: <span class="tok-str">'_Q'</span>, <span class="tok-str">'@'</span>: <span class="tok-str">'_A'</span>, <span class="tok-str">'$'</span>: <span class="tok-str">'_D'</span>, <span class="tok-str">'&lt;'</span>: <span class="tok-str">'_L'</span>, <span class="tok-str">'&gt;'</span>: <span class="tok-str">'_G'</span>,
+    <span class="tok-str">','</span>: <span class="tok-str">'_C'</span>, <span class="tok-str">' '</span>: <span class="tok-str">'_S'</span>, <span class="tok-str">'-'</span>: <span class="tok-str">'_H'</span>, <span class="tok-str">':'</span>: <span class="tok-str">'_K'</span>, <span class="tok-str">'~'</span>: <span class="tok-str">'_T'</span>,
+    <span class="tok-str">'('</span>: <span class="tok-str">'_OP'</span>, <span class="tok-str">')'</span>: <span class="tok-str">'_CP'</span>, <span class="tok-str">'['</span>: <span class="tok-str">'_OB'</span>, <span class="tok-str">']'</span>: <span class="tok-str">'_CB'</span>,
+    <span class="tok-str">'{'</span>: <span class="tok-str">'_OC'</span>, <span class="tok-str">'}'</span>: <span class="tok-str">'_CC'</span>, <span class="tok-str">'='</span>: <span class="tok-str">'_EQ'</span>, <span class="tok-str">'+'</span>: <span class="tok-str">'_P'</span>,
+    <span class="tok-str">'&amp;'</span>: <span class="tok-str">'_R'</span>, <span class="tok-str">'*'</span>: <span class="tok-str">'_X'</span>, <span class="tok-str">'!'</span>: <span class="tok-str">'_N'</span>, <span class="tok-str">'#'</span>: <span class="tok-str">'_SH'</span>,
+}
+
+<span class="tok-kw">def</span> <span class="tok-fn">sanitize_identifier</span>(name: <span class="tok-type">str</span>) -&gt; <span class="tok-type">str</span>:
+    result = name
+    <span class="tok-kw">for</span> old, new <span class="tok-kw">in</span> <span class="tok-type">_REPLACEMENTS</span>.<span class="tok-fn">items</span>():
+        result = result.<span class="tok-fn">replace</span>(old, new)
+    result = re.<span class="tok-fn">sub</span>(r<span class="tok-str">'[^a-zA-Z0-9_]'</span>, <span class="tok-str">'_'</span>, result)
+    <span class="tok-kw">if</span> result <span class="tok-kw">and</span> result[<span class="tok-num">0</span>].<span class="tok-fn">isdigit</span>():
+        result = <span class="tok-str">'_'</span> + result
+    <span class="tok-kw">return</span> result</code></pre>
+<p>Điều này tạo ra các định danh như <code>_QInitialize_ACFactory_A_AQEAAJXZ</code> cho tên C++ bị name mangling ở trên. Trông khá xấu, nhưng được đảm bảo hợp lệ trong cả mã nguồn C lẫn nhãn hợp ngữ.</p>
+<p>Tệp <code>.def</code> dùng cơ chế đặt dấu ngoặc kép cho tên gốc để trình liên kết ánh xạ chúng đúng cách ngay cả khi chúng chứa ký tự đặc biệt:</p>
+<pre class="code-dark" data-lang="Python"><code><span class="tok-cmt"># Từ: generator/template_engine.py</span>
+@staticmethod
+<span class="tok-kw">def</span> <span class="tok-fn">_quote_def</span>(name: <span class="tok-type">str</span>) -&gt; <span class="tok-type">str</span>:
+    <span class="tok-kw">if</span> <span class="tok-fn">any</span>(c <span class="tok-kw">in</span> name <span class="tok-kw">for</span> c <span class="tok-kw">in</span> <span class="tok-str">'?@$ &lt;&gt;{}()!#~+-=&amp;*,'</span>):
+        <span class="tok-kw">return</span> f<span class="tok-str">'"{name}"'</span>
+    <span class="tok-kw">return</span> name</code></pre>
+<h2 id="trampoline-hợp-ngữ-một-lệnh-jmp-cho-mỗi-export">Trampoline hợp ngữ: một lệnh jmp cho mỗi export</h2>
+<p>Cốt lõi của cơ chế proxy là trampoline. Với mỗi export, trình sinh mã tạo ra một thủ tục hợp ngữ chỉ làm đúng một việc: nhảy qua một con trỏ hàm. Con trỏ hàm được khởi tạo lúc nạp để trỏ tới hàm tương ứng trong DLL thật.</p>
+<p>Với x64 MASM (trình hợp ngữ của Visual Studio):</p>
+<pre class="code-dark" data-lang="Assembly"><code><span class="tok-cmt">; Từ: generator/templates/trampoline_msvc_x64.asm.j2</span>
+.data
+<span class="tok-kw">EXTERN</span> <span class="tok-fn">fp_GetFileVersionInfoA</span>:<span class="tok-type">QWORD</span>
+
+.code
+proxy_GetFileVersionInfoA <span class="tok-type">PROC</span>
+    <span class="tok-kw">jmp</span> <span class="tok-type">QWORD</span> <span class="tok-type">PTR</span> [fp_GetFileVersionInfoA]
+proxy_GetFileVersionInfoA <span class="tok-type">ENDP</span></code></pre>
+<p>Với x86, dùng cùng mẫu nhưng với con trỏ 32-bit và tiền tố <code>_</code> theo yêu cầu của quy ước gọi C trên Windows 32-bit:</p>
+<pre class="code-dark" data-lang="Assembly"><code><span class="tok-cmt">; Từ: generator/templates/trampoline_msvc_x86.asm.j2</span>
+.model flat
+.data
+<span class="tok-kw">EXTERN</span> <span class="tok-fn">_fp_GetFileVersionInfoA</span>:<span class="tok-type">DWORD</span>
+
+.code
+_proxy_GetFileVersionInfoA <span class="tok-type">PROC</span>
+    <span class="tok-kw">jmp</span> <span class="tok-type">DWORD</span> <span class="tok-type">PTR</span> [_fp_GetFileVersionInfoA]
+_proxy_GetFileVersionInfoA <span class="tok-type">ENDP</span></code></pre>
+<p>Biến thể GCC/MinGW dùng cú pháp GAS ở chế độ Intel:</p>
+<pre class="code-dark" data-lang="Assembly"><code><span class="tok-cmt">/* Từ: generator/templates/trampoline_gcc_x64.S.j2 */</span>
+.intel_syntax noprefix
+
+.text
+.global proxy_GetFileVersionInfoA
+<span class="tok-fn">proxy_GetFileVersionInfoA</span>:
+    <span class="tok-kw">jmp</span> <span class="tok-type">QWORD</span> <span class="tok-type">PTR</span> [<span class="tok-reg">rip</span> + fp_GetFileVersionInfoA]</code></pre>
+<p>Lệnh <code>jmp</code> qua toán hạng bộ nhớ là rất quan trọng. Nó không đẩy địa chỉ trả về lên stack, không sửa stack và không ghi đè thanh ghi nào. Các đối số của bên gọi, địa chỉ trả về và trạng thái thanh ghi được giữ nguyên. Dưới góc nhìn của bên gọi, trampoline là vô hình. Đây chính là cơ chế mà các mục trong bảng Import Address Table (IAT) dùng nội bộ <a href="#tài-liệu-tham-khảo">5</a>. Để hiểu sâu hơn về cách các framework hooking chặn đúng những kiểu nhảy này, hãy xem bài viết <a href="/blog/peregrine-minhook-api-interception">MinHook API interception</a>.</p>
+<p>Tệp <code>.def</code> (module definition) ánh xạ tên export gốc trở lại nhãn trampoline:</p>
+<pre class="code-dark" data-lang="Assembly"><code><span class="tok-cmt">; Từ: generator/templates/exports.def.j2</span>
+<span class="tok-kw">LIBRARY</span> <span class="tok-str">"version"</span>
+<span class="tok-type">EXPORTS</span>
+    GetFileVersionInfoA = proxy_GetFileVersionInfoA @<span class="tok-num">1</span>
+    GetFileVersionInfoSizeA = proxy_GetFileVersionInfoSizeA @<span class="tok-num">3</span></code></pre>
+<p>Với các export chỉ theo ordinal, từ khóa <code>NONAME</code> báo cho trình liên kết xuất khẩu theo ordinal mà không cần chuỗi tên:</p>
+<pre class="code-dark" data-lang="Assembly"><code>    proxy_ordinal_42 @<span class="tok-num">42</span> <span class="tok-type">NONAME</span></code></pre>
+<h2 id="phân-giải-con-trỏ-hàm-tại-dllprocessattach">Phân giải con trỏ hàm tại DLL_PROCESS_ATTACH</h2>
+<p>Khi tiến trình chủ nạp DLL proxy, <code>DllMain</code> nhận sự kiện <code>DLL_PROCESS_ATTACH</code>. Proxy nạp DLL gốc (từ tài nguyên nhúng hoặc từ đĩa) rồi phân giải mọi con trỏ hàm:</p>
+<pre class="code-dark" data-lang="C"><code><span class="tok-cmt">// Từ: generator/templates/proxy.c.j2</span>
+<span class="tok-cmt">/* --- Bảng con trỏ hàm --- */</span>
+<span class="tok-type">FARPROC</span> fp_GetFileVersionInfoA = <span class="tok-type">NULL</span>;
+<span class="tok-type">FARPROC</span> fp_GetFileVersionInfoSizeA = <span class="tok-type">NULL</span>;
+<span class="tok-cmt">// ... một con trỏ cho mỗi export</span>
+
+<span class="tok-cmt">/* --- Phân giải tất cả export từ DLL gốc --- */</span>
+<span class="tok-kw">void</span> <span class="tok-fn">resolve_exports</span>(<span class="tok-type">HMODULE</span> hOriginal) {
+    fp_GetFileVersionInfoA = <span class="tok-fn">GetProcAddress</span>(hOriginal, <span class="tok-str">"GetFileVersionInfoA"</span>);
+    fp_GetFileVersionInfoSizeA = <span class="tok-fn">GetProcAddress</span>(hOriginal, <span class="tok-str">"GetFileVersionInfoSizeA"</span>);
+    <span class="tok-cmt">// ...</span>
+}</code></pre>
+<p>Với các export chỉ theo ordinal, việc phân giải dùng trực tiếp số ordinal:</p>
+<pre class="code-dark" data-lang="C"><code><span class="tok-cmt">// Từ: generator/templates/proxy.c.j2</span>
+    fp_ordinal_42 = <span class="tok-fn">GetProcAddress</span>(hOriginal, (<span class="tok-type">LPCSTR</span>)<span class="tok-fn">MAKEINTRESOURCE</span>(<span class="tok-num">42</span>));</code></pre>
+<p><code>GetProcAddress</code> là API tiêu chuẩn của Windows để phân giải hàm được xuất khẩu theo tên hoặc ordinal <a href="#tài-liệu-tham-khảo">3</a>. Mọi con trỏ hàm ban đầu đều là <code>NULL</code> và được điền giá trị trước khi bất kỳ trampoline nào có thể được gọi. Vì <code>DllMain</code> với <code>DLL_PROCESS_ATTACH</code> chạy trong lúc loader lock đang được giữ <a href="#tài-liệu-tham-khảo">6</a>, không luồng nào khác trong tiến trình có thể gọi các export này cho đến khi quá trình khởi tạo hoàn tất.</p>
+<h2 id="nhúng-dll-gốc-dưới-dạng-tài-nguyên-pe">Nhúng DLL gốc dưới dạng tài nguyên PE</h2>
+<p>Ở chế độ không nhúng (non-embed), DLL gốc phải được đặt cạnh proxy với tên tệp đã đổi (ví dụ <code>original_version.dll</code>). Điều này có nghĩa bạn phải triển khai hai tệp. Cờ <code>--embed</code> loại bỏ yêu cầu đó bằng cách nhúng DLL gốc vào proxy dưới dạng tài nguyên PE nhị phân.</p>
+<p>Định nghĩa tài nguyên rất đơn giản:</p>
+<pre class="code-dark" data-lang="Windows Resource (.rc)"><code><span class="tok-cmt">// Từ: generator/templates/resource.rc.j2</span>
+<span class="tok-pp">#include</span> <span class="tok-str">"resource.h"</span>
+
+<span class="tok-type">IDR_ORIGINAL_DLL</span> <span class="tok-type">BINARY</span> <span class="tok-str">"original_version.dll"</span></code></pre>
+<pre class="code-dark" data-lang="C"><code><span class="tok-cmt">// Từ: generator/templates/resource.h.j2</span>
+<span class="tok-pp">#define</span> <span class="tok-type">IDR_ORIGINAL_DLL</span> <span class="tok-num">101</span></code></pre>
+<p>Lúc nạp, proxy trích xuất tài nguyên ra một thư mục tạm rồi nạp nó:</p>
+<pre class="code-dark" data-lang="C"><code><span class="tok-cmt">// Từ: generator/templates/proxy.c.j2</span>
+<span class="tok-kw">static</span> <span class="tok-type">BOOL</span> <span class="tok-fn">load_embedded_dll</span>(<span class="tok-kw">void</span>) {
+    <span class="tok-type">HRSRC</span> hRes = <span class="tok-fn">FindResourceA</span>(hSelf, <span class="tok-fn">MAKEINTRESOURCEA</span>(<span class="tok-type">IDR_ORIGINAL_DLL</span>), <span class="tok-str">"BINARY"</span>);
+    <span class="tok-kw">if</span> (!hRes) <span class="tok-kw">return</span> <span class="tok-type">FALSE</span>;
+
+    <span class="tok-type">HGLOBAL</span> hGlobal = <span class="tok-fn">LoadResource</span>(hSelf, hRes);
+    <span class="tok-kw">if</span> (!hGlobal) <span class="tok-kw">return</span> <span class="tok-type">FALSE</span>;
+
+    <span class="tok-type">LPVOID</span> pData = <span class="tok-fn">LockResource</span>(hGlobal);
+    <span class="tok-type">DWORD</span> dwSize = <span class="tok-fn">SizeofResource</span>(hSelf, hRes);
+    <span class="tok-kw">if</span> (!pData || dwSize == <span class="tok-num">0</span>) <span class="tok-kw">return</span> <span class="tok-type">FALSE</span>;
+
+    <span class="tok-kw">char</span> szTempDir[<span class="tok-type">MAX_PATH</span>];
+    <span class="tok-fn">GetTempPathA</span>(<span class="tok-type">MAX_PATH</span>, szTempDir);
+    <span class="tok-fn">lstrcatA</span>(szTempDir, <span class="tok-str">"proxy_fw\\"</span>);
+    <span class="tok-fn">CreateDirectoryA</span>(szTempDir, <span class="tok-type">NULL</span>);
+
+    <span class="tok-fn">lstrcpyA</span>(szTempPath, szTempDir);
+    <span class="tok-fn">lstrcatA</span>(szTempPath, <span class="tok-str">"original_version.dll"</span>);
+
+    <span class="tok-type">HANDLE</span> hFile = <span class="tok-fn">CreateFileA</span>(szTempPath, <span class="tok-type">GENERIC_WRITE</span>, <span class="tok-num">0</span>, <span class="tok-type">NULL</span>,
+                               <span class="tok-type">CREATE_ALWAYS</span>, <span class="tok-type">FILE_ATTRIBUTE_NORMAL</span>, <span class="tok-type">NULL</span>);
+    <span class="tok-kw">if</span> (hFile == <span class="tok-type">INVALID_HANDLE_VALUE</span>) <span class="tok-kw">return</span> <span class="tok-type">FALSE</span>;
+
+    <span class="tok-type">DWORD</span> dwWritten;
+    <span class="tok-fn">WriteFile</span>(hFile, pData, dwSize, &amp;dwWritten, <span class="tok-type">NULL</span>);
+    <span class="tok-fn">CloseHandle</span>(hFile);
+
+    <span class="tok-kw">if</span> (dwWritten != dwSize) <span class="tok-kw">return</span> <span class="tok-type">FALSE</span>;
+
+    hOriginalDll = <span class="tok-fn">LoadLibraryA</span>(szTempPath);
+    <span class="tok-kw">return</span> hOriginalDll != <span class="tok-type">NULL</span>;
+}</code></pre>
+<p>Chuỗi <code>FindResource</code> / <code>LoadResource</code> / <code>LockResource</code> là mẫu API Windows tiêu chuẩn để đọc tài nguyên nhúng <a href="#tài-liệu-tham-khảo">7</a>. DLL được trích xuất vào <code>%TEMP%\proxy_fw\</code> và được dọn dẹp trong trình xử lý <code>DLL_PROCESS_DETACH</code>. Điều này giảm việc triển khai xuống còn một tệp duy nhất: chỉ tệp DLL proxy, đặt cạnh tệp thực thi mục tiêu.</p>
+<h2 id="chế-độ-block-giữ-tiến-trình-sống">Chế độ Block: Giữ tiến trình sống</h2>
+<p>Một số tiến trình chủ thoát ngay sau khi nạp DLL. Ví dụ, một công cụ dòng lệnh in ra <code>--help</code> rồi thoát sẽ kết thúc trước khi luồng payload kịp làm xong việc. Cờ <code>--block</code> giải quyết vấn đề này bằng cách tiếp cận hai lớp.</p>
+<p><strong>Đường chính:</strong> luồng bọc payload (payload wrapper thread) tạm dừng luồng chính trước khi nó kịp gọi <code>ExitProcess</code>. Khi payload hoàn tất, chính nó gọi <code>ExitProcess(0)</code>:</p>
+<pre class="code-dark" data-lang="C"><code><span class="tok-cmt">// Từ: generator/templates/proxy.c.j2</span>
+<span class="tok-kw">static</span> <span class="tok-type">DWORD</span> <span class="tok-type">WINAPI</span> <span class="tok-fn">payload_wrapper</span>(<span class="tok-type">LPVOID</span> lpParam) {
+    <span class="tok-kw">if</span> (hMainThread) {
+        <span class="tok-fn">SuspendThread</span>(hMainThread);
+    }
+
+    <span class="tok-fn">payload_main</span>(lpParam);
+
+    <span class="tok-fn">SetEvent</span>(hPayloadDone);
+    <span class="tok-fn">ExitProcess</span>(<span class="tok-num">0</span>);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre>
+<p><strong>Đường dự phòng:</strong> nếu luồng chính thắng cuộc đua và gọi tới <code>atexit</code> trước khi wrapper kịp tạm dừng nó, một trình xử lý <code>atexit</code> đã đăng ký sẽ chặn cho đến khi payload báo hiệu hoàn tất:</p>
+<pre class="code-dark" data-lang="C"><code><span class="tok-cmt">// Từ: generator/templates/proxy.c.j2</span>
+<span class="tok-kw">static</span> <span class="tok-kw">void</span> <span class="tok-fn">wait_for_payload</span>(<span class="tok-kw">void</span>) {
+    <span class="tok-kw">if</span> (hPayloadDone) {
+        <span class="tok-fn">WaitForSingleObject</span>(hPayloadDone, <span class="tok-type">INFINITE</span>);
+    }
+}</code></pre>
+<p>Trình xử lý <code>atexit</code> được đăng ký trong <code>DLL_PROCESS_ATTACH</code>:</p>
+<pre class="code-dark" data-lang="C"><code><span class="tok-cmt">// Từ: generator/templates/proxy.c.j2</span>
+<span class="tok-kw">case</span> <span class="tok-type">DLL_PROCESS_ATTACH</span>:
+    hSelf = hinstDLL;
+    <span class="tok-fn">DisableThreadLibraryCalls</span>(hinstDLL);
+    <span class="tok-fn">init_proxy</span>();
+    <span class="tok-fn">atexit</span>(wait_for_payload);
+    <span class="tok-kw">break</span>;</code></pre>
+<p>Handle luồng chính được lấy qua <code>DuplicateHandle</code> với quyền truy cập <code>THREAD_SUSPEND_RESUME</code>, chứ không phải bằng cách mở từ bên ngoài. Điều này tránh mọi thao tác handle xuyên tiến trình. Cả hai đường đều không gây deadlock: việc tạm dừng xảy ra sau khi loader lock đã được nhả (wrapper chạy trong luồng riêng của nó, được tạo trong <code>DLL_PROCESS_ATTACH</code> nhưng không thực thi cho tới khi loader lock được nhả), và trình xử lý <code>atexit</code> chỉ chờ một event, không chờ bất kỳ lock nào.</p>
+<h2 id="khe-cắm-payload">Khe cắm Payload</h2>
+<p>Khi chỉ định <code>--payload</code>, trình sinh mã tạo ra một mẫu <code>payload.c</code>:</p>
+<pre class="code-dark" data-lang="C"><code><span class="tok-cmt">// Từ: generator/templates/payload.c.j2</span>
+<span class="tok-type">DWORD</span> <span class="tok-type">WINAPI</span> <span class="tok-fn">payload_main</span>(<span class="tok-type">LPVOID</span> lpParam) {
+    (<span class="tok-kw">void</span>)lpParam;
+
+    <span class="tok-cmt">/* --- YOUR CODE HERE --- */</span>
+    <span class="tok-fn">OutputDebugStringA</span>(<span class="tok-str">"[DLL Proxy] Payload thread started\n"</span>);
+
+    <span class="tok-fn">OutputDebugStringA</span>(<span class="tok-str">"[DLL Proxy] Payload thread finished\n"</span>);
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre>
+<p>Hàm này chạy trong một luồng riêng sau khi tất cả export đã được phân giải và việc chuyển tiếp đã hoạt động. Tiến trình chủ tiếp tục hoạt động bình thường trong lúc payload thực thi. Payload có thể làm bất cứ điều gì: nạp DLL theo kiểu reflective, kết nối tới máy chủ C2, hook các hàm của game, hoặc gọi mã được liên kết tĩnh.</p>
+<h2 id="liên-kết-tĩnh-một-payload-rust">Liên kết tĩnh một payload Rust</h2>
+<p>Kho mã có bao gồm ví dụ liên kết một thư viện tĩnh Rust vào proxy. Crate Rust được cấu hình là <code>staticlib</code>:</p>
+<pre class="code-dark" data-lang="TOML"><code><span class="tok-cmt"># Từ: test/rust_cheat/Cargo.toml</span>
+[package]
+name = <span class="tok-str">"rust_cheat"</span>
+version = <span class="tok-str">"0.1.0"</span>
+edition = <span class="tok-str">"2024"</span>
+
+[lib]
+crate-type = [<span class="tok-str">"staticlib"</span>]</code></pre>
+<p>Điểm vào dùng liên kết C:</p>
+<pre class="code-dark" data-lang="Rust"><code><span class="tok-cmt">// Từ: test/rust_cheat/src/lib.rs</span>
+<span class="tok-kw">use</span> std::fs;
+<span class="tok-kw">use</span> std::io::<span class="tok-type">Write</span>;
+
+#[<span class="tok-kw">unsafe</span>(no_mangle)]
+<span class="tok-kw">pub</span> <span class="tok-kw">extern</span> <span class="tok-str">"C"</span> <span class="tok-kw">fn</span> <span class="tok-fn">cheat_main</span>() {
+    <span class="tok-kw">let</span> pid = std::process::<span class="tok-fn">id</span>();
+    <span class="tok-kw">let</span> msg = format!(
+        <span class="tok-str">"Rust cheat running!\nPID: {}\nThis code is executing inside the hijacked process.\n"</span>,
+        pid
+    );
+
+    <span class="tok-kw">if</span> <span class="tok-kw">let</span> <span class="tok-fn">Ok</span>(<span class="tok-kw">mut</span> f) = fs::<span class="tok-type">File</span>::<span class="tok-fn">create</span>(<span class="tok-str">"rust_proof.txt"</span>) {
+        <span class="tok-kw">let</span> _ = f.<span class="tok-fn">write_all</span>(msg.<span class="tok-fn">as_bytes</span>());
+    }
+}</code></pre>
+<p>Tệp <code>payload.c</code> gọi hàm Rust qua khai báo <code>extern</code>, và tệp <code>.lib</code> của Rust được thêm vào lệnh liên kết. Kết quả là một tệp DLL duy nhất chứa bảng export của proxy, DLL gốc được nhúng và toàn bộ payload Rust, tất cả đều được liên kết tĩnh. Không cần ghi thêm tệp nào ra đĩa.</p>
+<h2 id="template-engine-jinja2-và-sinh-mã">Template Engine Jinja2 và sinh mã</h2>
+<p>Tất cả tệp mã nguồn được sinh ra từ các template Jinja2 trong <code>generator/templates/</code>. Lớp <code>TemplateEngine</code> nạp chúng và cung cấp hai bộ lọc tùy chỉnh: <code>sanitize</code> (để chuẩn hóa định danh) và <code>quote_def</code> (để đặt dấu ngoặc kép trong tệp .def):</p>
+<pre class="code-dark" data-lang="Python"><code><span class="tok-cmt"># Từ: generator/template_engine.py</span>
+<span class="tok-kw">class</span> <span class="tok-type">TemplateEngine</span>:
+    <span class="tok-kw">def</span> <span class="tok-fn">__init__</span>(self):
+        self.env = <span class="tok-fn">Environment</span>(
+            loader=<span class="tok-fn">FileSystemLoader</span>(<span class="tok-type">str</span>(<span class="tok-type">TEMPLATES_DIR</span>)),
+            trim_blocks=<span class="tok-type">True</span>,
+            lstrip_blocks=<span class="tok-type">True</span>,
+            keep_trailing_newline=<span class="tok-type">True</span>,
+        )
+        self.env.filters[<span class="tok-str">'sanitize'</span>] = sanitize_identifier
+        self.env.filters[<span class="tok-str">'quote_def'</span>] = self._quote_def</code></pre>
+<p>Lớp <code>CodeGenerator</code> quyết định template nào sẽ được render dựa trên các cờ:</p>
+<pre class="code-dark" data-lang="Python"><code><span class="tok-cmt"># Từ: generator/codegen.py</span>
+files[<span class="tok-str">'proxy.c'</span>] = self.engine.<span class="tok-fn">render</span>(<span class="tok-str">'proxy.c.j2'</span>, ctx)
+files[<span class="tok-str">'proxy.h'</span>] = self.engine.<span class="tok-fn">render</span>(<span class="tok-str">'proxy.h.j2'</span>, ctx)
+files[<span class="tok-str">'exports.def'</span>] = self.engine.<span class="tok-fn">render</span>(<span class="tok-str">'exports.def.j2'</span>, ctx)
+
+<span class="tok-kw">if</span> compiler <span class="tok-kw">in</span> (<span class="tok-str">'msvc'</span>, <span class="tok-str">'both'</span>):
+    <span class="tok-kw">if</span> export_table.is_64bit:
+        files[<span class="tok-str">'trampolines.asm'</span>] = self.engine.<span class="tok-fn">render</span>(<span class="tok-str">'trampoline_msvc_x64.asm.j2'</span>, ctx)
+    <span class="tok-kw">else</span>:
+        files[<span class="tok-str">'trampolines.asm'</span>] = self.engine.<span class="tok-fn">render</span>(<span class="tok-str">'trampoline_msvc_x86.asm.j2'</span>, ctx)
+    files[<span class="tok-str">'build_msvc.bat'</span>] = self.engine.<span class="tok-fn">render</span>(<span class="tok-str">'build_msvc.bat.j2'</span>, ctx)
+
+<span class="tok-kw">if</span> compiler <span class="tok-kw">in</span> (<span class="tok-str">'gcc'</span>, <span class="tok-str">'both'</span>):
+    <span class="tok-kw">if</span> export_table.is_64bit:
+        files[<span class="tok-str">'trampolines.S'</span>] = self.engine.<span class="tok-fn">render</span>(<span class="tok-str">'trampoline_gcc_x64.S.j2'</span>, ctx)
+    <span class="tok-kw">else</span>:
+        files[<span class="tok-str">'trampolines.S'</span>] = self.engine.<span class="tok-fn">render</span>(<span class="tok-str">'trampoline_gcc_x86.S.j2'</span>, ctx)
+    files[<span class="tok-str">'Makefile'</span>] = self.engine.<span class="tok-fn">render</span>(<span class="tok-str">'Makefile.j2'</span>, ctx)</code></pre>
+<p>Cách này tạo ra 10–12 tệp tùy theo tùy chọn: luôn có <code>proxy.c</code>, <code>proxy.h</code>, <code>exports.def</code>; các tệp trampoline và build theo từng trình biên dịch; tùy chọn có <code>payload.c</code>, <code>payload.h</code>, <code>resource.rc</code> và <code>resource.h</code>. Cách tiếp cận bằng template có nghĩa là để thêm hỗ trợ cho trình biên dịch hoặc kiến trúc mới, bạn chỉ cần thêm một tệp <code>.j2</code> mới và một nhánh <code>if</code> trong bộ sinh mã.</p>
+<h2 id="bộ-kiểm-thử-mười-tổ-hợp-trình-biên-dịch-chế-độ-và-metadata">Bộ kiểm thử: mười tổ hợp trình biên dịch, chế độ và metadata</h2>
+<p>Thư mục <code>test/</code> chứa một script batch thử tất cả tổ hợp chế độ trên <code>version.dll</code> cho cả MSVC và MinGW. Mỗi bài test sinh một proxy, build nó rồi chạy một tiến trình chủ thử nghiệm, nạp proxy và gọi <code>GetFileVersionInfoSizeA</code>:</p>
+<pre class="code-dark" data-lang="C"><code><span class="tok-cmt">// Từ: test/test_host.c</span>
+<span class="tok-kw">int</span> <span class="tok-fn">main</span>(<span class="tok-kw">void</span>) {
+    <span class="tok-fn">printf</span>(<span class="tok-str">"[host] Loading version.dll...\n"</span>);
+
+    <span class="tok-type">HMODULE</span> hVer = <span class="tok-fn">LoadLibraryA</span>(<span class="tok-str">"version.dll"</span>);
+    <span class="tok-kw">if</span> (!hVer) {
+        <span class="tok-fn">printf</span>(<span class="tok-str">"[host] FAIL: LoadLibrary returned NULL (error %lu)\n"</span>, <span class="tok-fn">GetLastError</span>());
+        <span class="tok-kw">return</span> <span class="tok-num">1</span>;
+    }
+
+    pfnGetFileVersionInfoSizeA pSize =
+        (pfnGetFileVersionInfoSizeA)<span class="tok-fn">GetProcAddress</span>(hVer, <span class="tok-str">"GetFileVersionInfoSizeA"</span>);
+    <span class="tok-kw">if</span> (pSize) {
+        <span class="tok-type">DWORD</span> dwHandle = <span class="tok-num">0</span>;
+        <span class="tok-type">DWORD</span> size = <span class="tok-fn">pSize</span>(<span class="tok-str">"C:\\Windows\\System32\\kernel32.dll"</span>, &amp;dwHandle);
+        <span class="tok-fn">printf</span>(<span class="tok-str">"[host] GetFileVersionInfoSizeA(kernel32.dll) = %lu\n"</span>, size);
+    }
+    <span class="tok-cmt">// ...</span>
+}</code></pre>
+<p>Với các bài test chế độ block, payload ghi ra một tệp <code>proof.txt</code>. Bài test kiểm tra sự tồn tại của tệp sau khi tiến trình chủ thoát:</p>
+<pre class="code-dark" data-lang="C"><code><span class="tok-cmt">// Từ: test/test_payload_block.c</span>
+<span class="tok-type">DWORD</span> <span class="tok-type">WINAPI</span> <span class="tok-fn">payload_main</span>(<span class="tok-type">LPVOID</span> lpParam) {
+    (<span class="tok-kw">void</span>)lpParam;
+    <span class="tok-type">FILE</span> *f = <span class="tok-fn">fopen</span>(<span class="tok-str">"proof.txt"</span>, <span class="tok-str">"w"</span>);
+    <span class="tok-kw">if</span> (f) { <span class="tok-fn">fprintf</span>(f, <span class="tok-str">"ok"</span>); <span class="tok-fn">fclose</span>(f); }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</code></pre>
+<p>Ma trận kiểm thử bao gồm 10 tổ hợp: 4 hoán vị chế độ (embed/không embed kết hợp block/không block) cho mỗi trình biên dịch trong 2 trình biên dịch (MSVC và GCC), cộng thêm 2 bài test MetaTwin kiểm tra việc sao chép thông tin phiên bản và chữ ký Authenticode. Các bài test MetaTwin được trình bày trong bài viết <a href="/blog/dll-proxy-metatwin-cloning">MetaTwin cloning</a>. Việc này xác minh rằng chuyển tiếp export, trích xuất tài nguyên, chặn tiến trình và sao chép metadata đều hoạt động đúng trên cả hai bộ công cụ.</p>
+<h2 id="hạn-chế-và-bề-mặt-bị-phát-hiện">Hạn chế và bề mặt bị phát hiện</h2>
+<p><strong>Dấu vết thư mục tạm.</strong> Ở chế độ embed, DLL gốc được trích xuất vào <code>%TEMP%\proxy_fw\</code>. Bất kỳ trình giám sát hệ thống tệp hoặc EDR nào theo dõi các thư mục tạm để phát hiện DLL bị ghi ra sẽ đánh dấu hành vi này. Việc dọn dẹp trong <code>DLL_PROCESS_DETACH</code> sẽ xóa tệp, nhưng nếu tiến trình crash, DLL đã trích xuất vẫn tồn tại. Bình luận từ tác giả: "Tôi cố ý để lại IOC này trong framework để làm khó các script kiddie. Bất kỳ ai có chút kiến thức đều có thể thay đổi hoặc xóa nó."</p>
+<p><strong>Sai lệch hash chữ ký.</strong> Framework hiện sao chép cả thông tin phiên bản lẫn chữ ký Authenticode từ DLL nguồn sang proxy thông qua <a href="/blog/dll-proxy-metatwin-cloning">MetaTwin cloning</a>. Thuộc tính tệp và tên người ký của proxy trông giống hệt bản gốc, nhưng chữ ký sẽ báo <code>HashMismatch</code> khi xác minh đầy đủ vì nội dung nhị phân đã khác <a href="#tài-liệu-tham-khảo">8</a>. Các công cụ gọi <code>WinVerifyTrust</code> với cờ thích hợp sẽ phát hiện sự sai lệch này. Những công cụ chỉ kiểm tra sự hiện diện của chữ ký hoặc hiển thị tên người ký thì sẽ không phát hiện.</p>
+<p><strong>Bảng con trỏ hàm tĩnh.</strong> Tất cả con trỏ hàm là biến <code>FARPROC</code> toàn cục được khởi tạo một lần lúc nạp. Cách này đúng và hiệu quả, nhưng một trình quét bộ nhớ tìm mẫu <code>jmp QWORD PTR [rip + ...]</code> trong các DLL không phải của hệ thống có thể nhận ra proxy. Các trampoline có cấu trúc giống hệt IAT thunk, điều này mang lại một chút ngụy trang tự nhiên.</p>
+<p><strong>Payload không nhận thức về loader lock.</strong> Luồng payload được tạo trong <code>DLL_PROCESS_ATTACH</code>, nhưng nó không thực thi cho đến khi loader lock được nhả. Điều này ổn trong trường hợp phổ biến, nhưng nếu bản thân payload cố gọi <code>LoadLibrary</code> từ bên trong <code>DllMain</code> của một phụ thuộc, nó có thể gây deadlock <a href="#tài-liệu-tham-khảo">6</a>. Framework ghi rõ rằng payload chạy sau khi loader lock được nhả, và điều này đúng với mô hình luồng wrapper.</p>
+<p><strong>Đường dẫn chỉ dùng ANSI.</strong> Việc trích xuất đường dẫn tạm và nạp DLL dùng các biến thể <code>*A</code> (ANSI) của API Windows. Cách này sẽ thất bại trên hệ thống mà đường dẫn tạm chứa ký tự nằm ngoài code page đang hoạt động. Dùng biến thể <code>*W</code> (wide) sẽ chắc chắn hơn.</p>
+<p>Bài viết được soạn với sự hỗ trợ của LLM từ mã nguồn <a href="https://github.com/PatchRequest/DLLProxyFramework" target="_blank" rel="noopener">DLLProxyFramework</a>, đã được xem xét và đối chiếu với phần triển khai thực tế.</p>
+<h2 id="tài-liệu-tham-khảo">Tài liệu tham khảo</h2>
+<p class="ref-entry">[1] Microsoft, "Dynamic-Link Library Search Order", <a href="https://learn.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-search-order" target="_blank" rel="noopener">learn.microsoft.com</a></p>
+<p class="ref-entry">[2] MITRE ATT&amp;CK, "T1574.001: Hijack Execution Flow: DLL Search Order Hijacking", <a href="https://attack.mitre.org/techniques/T1574/001/" target="_blank" rel="noopener">attack.mitre.org</a></p>
+<p class="ref-entry">[3] Microsoft, "GetProcAddress function", <a href="https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-getprocaddress" target="_blank" rel="noopener">learn.microsoft.com</a></p>
+<p class="ref-entry">[4] Microsoft, "PE Format: Export Directory Table", <a href="https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#export-directory-table" target="_blank" rel="noopener">learn.microsoft.com</a></p>
+<p class="ref-entry">[5] Microsoft, "PE Format: Import Address Table", <a href="https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#import-address-table" target="_blank" rel="noopener">learn.microsoft.com</a></p>
+<p class="ref-entry">[6] Microsoft, "DllMain entry point: Remarks", <a href="https://learn.microsoft.com/en-us/windows/win32/dlls/dllmain" target="_blank" rel="noopener">learn.microsoft.com</a></p>
+<p class="ref-entry">[7] Microsoft, "FindResource function", <a href="https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-findresourcea" target="_blank" rel="noopener">learn.microsoft.com</a></p>
+<p class="ref-entry">[8] Microsoft, "Authenticode", <a href="https://learn.microsoft.com/en-us/windows/win32/seccrypto/authenticode" target="_blank" rel="noopener">learn.microsoft.com</a></p>
+    </article>
+</section>
+<div id="rsfv-img-lightbox" class="rsfv-lightbox" data-reader-shell="lightbox" aria-hidden="true">
+    <img alt="">
+    <div class="rsfv-lightbox-cap"></div>
+</div>
+<script data-reader-shell="script">
+(function () {
+    var THEME_KEY = 'kaiversus-cybersec-theme';
+    var WIDTH_KEY = 'kaiversus-cybersec-width';
+    var SIDEBAR_KEY = 'kaiversus-cybersec-sidebar';
+    var COLOR_KEY = 'kaiversus-cybersec-hl-color';
+    var DOC_ID = (function () {
+        var raw = (location.pathname || '') + '|' + (document.title || '');
+        var h = 2166136261;
+        for (var i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return 'kaiversus-notes-' + (h >>> 0).toString(36);
+    })();
+
+    var isLayout = !!document.querySelector('.pdf-page');
+    if (isLayout) document.body.classList.add('rsfv-layout-mode');
+
+    /* --- 1. Theme Switcher (Light / Sepia / Dark) --- */
+    var themeBtns = document.querySelectorAll('.rsfv-toolbar [data-set-theme]');
+    function applyTheme(t, persist) {
+        if (t !== 'light' && t !== 'sepia' && t !== 'dark') t = 'light';
+        if (t === 'light') document.body.removeAttribute('data-theme');
+        else document.body.setAttribute('data-theme', t);
+        themeBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-set-theme') === t); });
+        if (persist) { try { localStorage.setItem(THEME_KEY, t); } catch (e) {} }
+    }
+    themeBtns.forEach(function (b) { b.addEventListener('click', function () { applyTheme(b.getAttribute('data-set-theme'), true); }); });
+    try { var savedTheme = localStorage.getItem(THEME_KEY); if (savedTheme) applyTheme(savedTheme, false); } catch (e) {}
+
+    /* --- 2. Width Control (1-column mode only) --- */
+    var decBtn = document.getElementById('rsfv-width-dec');
+    var incBtn = document.getElementById('rsfv-width-inc');
+    var valBtn = document.getElementById('rsfv-width-reset');
+    if (!isLayout && decBtn && incBtn && valBtn) {
+        var MIN_W = 480, MAX_W = 1400, STEP_W = 20, defaultW = 740, currentW = defaultW;
+        function applyWidth(w, persist) {
+            var clamped = Math.max(MIN_W, Math.min(MAX_W, Math.round(w)));
+            currentW = clamped;
+            if (clamped === defaultW) document.body.style.removeProperty('max-width');
+            else document.body.style.maxWidth = clamped + 'px';
+            valBtn.textContent = clamped + 'px';
+            decBtn.disabled = (clamped <= MIN_W);
+            incBtn.disabled = (clamped >= MAX_W);
+            if (persist) {
+                try {
+                    if (clamped === defaultW) localStorage.removeItem(WIDTH_KEY);
+                    else localStorage.setItem(WIDTH_KEY, String(clamped));
+                } catch (e) {}
+            }
+        }
+        try {
+            var savedW = parseInt(localStorage.getItem(WIDTH_KEY), 10);
+            if (!isNaN(savedW) && savedW >= MIN_W && savedW <= MAX_W) currentW = savedW;
+        } catch (e) {}
+        applyWidth(currentW, false);
+        decBtn.addEventListener('click', function () { applyWidth(currentW - STEP_W, true); });
+        incBtn.addEventListener('click', function () { applyWidth(currentW + STEP_W, true); });
+        valBtn.addEventListener('click', function () { applyWidth(defaultW, true); });
+    }
+
+    /* --- 3. Sticky Left Sidebar Table of Contents + Scrollspy --- */
+    var sidebar = document.getElementById('rsfv-sidebar');
+    var tocList = document.getElementById('rsfv-sidebar-list');
+    var toggleBtn = document.getElementById('rsfv-sidebar-toggle');
+    var closeBtn = document.getElementById('rsfv-sidebar-close');
+    var backdrop = document.getElementById('rsfv-backdrop');
+    var tocTargets = [], tocLinks = [];
+
+    function setSidebarOpen(open, persist) {
+        document.body.classList.toggle('rsfv-sidebar-open', !!open);
+        if (toggleBtn) toggleBtn.classList.toggle('active', !!open);
+        if (persist && window.innerWidth >= 1160) {
+            try { localStorage.setItem(SIDEBAR_KEY, open ? '1' : '0'); } catch (e) {}
+        }
+    }
+
+    if (sidebar && tocList) {
+        var selector = isLayout ? '.pdf-page h1, .pdf-page h2, .pdf-page h3' : 'article h1, article h2, article h3, main h1, main h2, main h3';
+        var rawHeads = Array.prototype.slice.call(document.querySelectorAll(selector));
+        if (!rawHeads.length) rawHeads = Array.prototype.slice.call(document.querySelectorAll('h1, h2, h3'));
+        var filtered = rawHeads.filter(function (h) {
+            if (h.closest('#rsfv-sidebar') || h.closest('#rsfv-notes-panel') || h.closest('.running-header')) return false;
+            return (h.textContent || '').trim().length > 0;
+        });
+
+        if (filtered.length > 0) {
+            filtered.forEach(function (h, i) {
+                if (!h.id) h.id = 'rsfv-sec-' + (i + 1);
+                var li = document.createElement('li');
+                li.className = 'rsfv-toc-' + h.tagName.toLowerCase();
+                var a = document.createElement('a');
+                a.href = '#' + h.id;
+                var spanTxt = document.createElement('span');
+                spanTxt.className = 'rsfv-toc-text';
+                spanTxt.textContent = h.textContent.trim();
+                a.appendChild(spanTxt);
+                var pgSec = h.closest('.pdf-page');
+                if (pgSec) {
+                    var pNum = pgSec.getAttribute('data-page') || (pgSec.id || '').replace('pdf-page-', '');
+                    if (pNum) {
+                        var spanPg = document.createElement('span');
+                        spanPg.className = 'rsfv-toc-pg';
+                        spanPg.textContent = 'tr.' + pNum;
+                        a.appendChild(spanPg);
+                    }
+                }
+                a.addEventListener('click', function () { if (window.innerWidth < 1160) setSidebarOpen(false, false); });
+                li.appendChild(a); tocList.appendChild(li);
+                tocTargets.push(h); tocLinks.push(a);
+            });
+        } else if (isLayout) {
+            Array.prototype.slice.call(document.querySelectorAll('.pdf-page')).forEach(function (sec, i) {
+                if (!sec.id) sec.id = 'pdf-page-' + (i + 1);
+                var pNum = sec.getAttribute('data-page') || String(i + 1);
+                var li = document.createElement('li'); li.className = 'rsfv-toc-h2';
+                var a = document.createElement('a'); a.href = '#' + sec.id; a.textContent = 'Trang ' + pNum;
+                a.addEventListener('click', function () { if (window.innerWidth < 1160) setSidebarOpen(false, false); });
+                li.appendChild(a); tocList.appendChild(li);
+                tocTargets.push(sec); tocLinks.push(a);
+            });
+        }
+
+        var defaultOpen = window.innerWidth >= 1160;
+        try {
+            var savedSb = localStorage.getItem(SIDEBAR_KEY);
+            if (window.innerWidth >= 1160 && (savedSb === '0' || savedSb === '1')) defaultOpen = (savedSb === '1');
+        } catch (e) {}
+        setSidebarOpen(defaultOpen, false);
+
+        if (toggleBtn) toggleBtn.addEventListener('click', function () { setSidebarOpen(!document.body.classList.contains('rsfv-sidebar-open'), true); });
+        if (closeBtn) closeBtn.addEventListener('click', function () { setSidebarOpen(false, true); });
+
+        var activeIdx = -1;
+        function updateActiveToc() {
+            if (!tocTargets.length) return;
+            var best = 0;
+            for (var i = 0; i < tocTargets.length; i++) {
+                if (tocTargets[i].getBoundingClientRect().top <= 120) best = i;
+                else break;
+            }
+            if (best !== activeIdx) {
+                if (activeIdx >= 0 && tocLinks[activeIdx]) tocLinks[activeIdx].classList.remove('active');
+                activeIdx = best;
+                if (tocLinks[activeIdx]) {
+                    tocLinks[activeIdx].classList.add('active');
+                    if (document.body.classList.contains('rsfv-sidebar-open') && tocLinks[activeIdx].scrollIntoView) {
+                        tocLinks[activeIdx].scrollIntoView({ block: 'nearest' });
+                    }
+                }
+            }
+        }
+        var scrollTimer = null;
+        window.addEventListener('scroll', function () {
+            if (scrollTimer) return;
+            scrollTimer = setTimeout(function () { scrollTimer = null; updateActiveToc(); }, 80);
+        }, { passive: true });
+        updateActiveToc();
+    }
+
+    /* --- 4. 10-Pastel Highlights & Anchored Notes System --- */
+    var notesPanel = document.getElementById('rsfv-notes-panel');
+    var notesBody = document.getElementById('rsfv-notes-body');
+    var notesToggle = document.getElementById('rsfv-notes-toggle');
+    var notesClose = document.getElementById('rsfv-notes-close');
+    var backupBtn = document.getElementById('rsfv-notes-backup-btn');
+    var backupBox = document.getElementById('rsfv-backup-box');
+    var backupTa = document.getElementById('rsfv-backup-ta');
+    var backupCopy = document.getElementById('rsfv-backup-copy');
+    var backupImport = document.getElementById('rsfv-backup-import');
+
+    var hlPop = document.getElementById('rsfv-hl-pop');
+    var popSwatches = hlPop ? hlPop.querySelectorAll('.rsfv-swatch') : [];
+    var popNoteBtn = document.getElementById('rsfv-pop-note');
+    var popJumpBtn = document.getElementById('rsfv-pop-jump');
+    var popDelBtn = document.getElementById('rsfv-pop-del');
+
+    var VALID_COLORS = ['yellow', 'peach', 'rose', 'coral', 'lavender', 'periwinkle', 'sky', 'mint', 'lime', 'sand'];
+    var activeColor = 'yellow';
+    try {
+        var sc = localStorage.getItem(COLOR_KEY);
+        if (sc && VALID_COLORS.indexOf(sc) >= 0) activeColor = sc;
+    } catch (e) {}
+
+    var items = []; /* [{id, scopeId, start, end, quote, color, note, page, ts}] */
+    var pendingRange = null;
+    var editingId = null;
+
+    function setNotesOpen(open) {
+        document.body.classList.toggle('rsfv-notes-open', !!open);
+        if (notesToggle) notesToggle.classList.toggle('active', !!open);
+    }
+
+    function isUiElement(node) {
+        var el = node && (node.nodeType === 1 ? node : node.parentElement);
+        return !!(el && el.closest('#rsfv-sidebar, #rsfv-notes-panel, .rsfv-toolbar, #rsfv-hl-pop, #rsfv-img-lightbox'));
+    }
+
+    function getScopeRoot(node) {
+        var el = node && (node.nodeType === 1 ? node : node.parentElement);
+        if (!el) return null;
+        var pg = el.closest('.pdf-page');
+        if (pg && pg.id) return { el: pg, id: pg.id, page: pg.getAttribute('data-page') || pg.id.replace('pdf-page-', '') };
+        var art = el.closest('article, main');
+        if (art) return { el: art, id: '__article__', page: '' };
+        return { el: document.body, id: '__body__', page: '' };
+    }
+
+    function resolveScopeEl(scopeId) {
+        if (scopeId === '__article__') return document.querySelector('article, main') || document.body;
+        if (scopeId === '__body__') return document.body;
+        return document.getElementById(scopeId);
+    }
+
+    function textNodesIn(root) {
+        var out = [];
+        var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+            acceptNode: function (n) {
+                if (!n.nodeValue || !n.nodeValue.length) return NodeFilter.FILTER_REJECT;
+                var p = n.parentElement;
+                if (!p || p.closest('#rsfv-sidebar, #rsfv-notes-panel, .rsfv-toolbar, #rsfv-hl-pop, #rsfv-img-lightbox, script, style, textarea')) return NodeFilter.FILTER_REJECT;
+                return NodeFilter.FILTER_ACCEPT;
+            }
+        });
+        var cur;
+        while ((cur = w.nextNode())) out.push(cur);
+        return out;
+    }
+
+    function rangeToOffsets(root, range) {
+        var nodes = textNodesIn(root);
+        var pos = 0, start = -1, end = -1;
+        for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i], len = n.nodeValue.length;
+            if (n === range.startContainer) start = pos + range.startOffset;
+            if (n === range.endContainer) end = pos + range.endOffset;
+            pos += len;
+        }
+        if (start < 0 || end <= start) return null;
+        return { start: start, end: end };
+    }
+
+    function wrapOffsets(root, start, end, id, color, hasNote) {
+        var nodes = textNodesIn(root);
+        var pos = 0, segments = [];
+        for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i], len = n.nodeValue.length;
+            var nStart = pos, nEnd = pos + len;
+            pos = nEnd;
+            if (nEnd <= start || nStart >= end) continue;
+            var sOff = Math.max(0, start - nStart);
+            var eOff = Math.min(len, end - nStart);
+            if (eOff > sOff) segments.push({ node: n, s: sOff, e: eOff });
+        }
+        if (!segments.length) return false;
+        segments.forEach(function (seg) {
+            var target = seg.node;
+            if (seg.e < target.nodeValue.length) target.splitText(seg.e);
+            if (seg.s > 0) target = target.splitText(seg.s);
+            var mk = document.createElement('mark');
+            mk.className = 'rsfv-hl' + (hasNote ? ' rsfv-has-note' : '');
+            mk.setAttribute('data-hl-id', id);
+            mk.setAttribute('data-hl-color', color);
+            target.parentNode.insertBefore(mk, target);
+            mk.appendChild(target);
+        });
+        return true;
+    }
+
+    function unwrapHighlight(id) {
+        var marks = Array.prototype.slice.call(document.querySelectorAll('mark.rsfv-hl[data-hl-id="' + id + '"]'));
+        var parents = [];
+        marks.forEach(function (mk) {
+            var p = mk.parentNode;
+            if (!p) return;
+            while (mk.firstChild) p.insertBefore(mk.firstChild, mk);
+            p.removeChild(mk);
+            if (parents.indexOf(p) < 0) parents.push(p);
+        });
+        parents.forEach(function (p) { if (p.normalize) p.normalize(); });
+    }
+
+    function updateMarkStyle(id, color, hasNote) {
+        document.querySelectorAll('mark.rsfv-hl[data-hl-id="' + id + '"]').forEach(function (mk) {
+            mk.setAttribute('data-hl-color', color);
+            mk.classList.toggle('rsfv-has-note', !!hasNote);
+        });
+    }
+
+    function jumpToHighlight(id) {
+        var marks = Array.prototype.slice.call(document.querySelectorAll('mark.rsfv-hl[data-hl-id="' + id + '"]'));
+        if (!marks.length) return;
+        marks[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        marks.forEach(function (mk) { mk.classList.add('rsfv-hl-pulse'); });
+        setTimeout(function () { marks.forEach(function (mk) { mk.classList.remove('rsfv-hl-pulse'); }); }, 1400);
+        if (window.innerWidth < 1420) setNotesOpen(false);
+    }
+
+    function saveItems() {
+        try { localStorage.setItem(DOC_ID, JSON.stringify(items)); } catch (e) {}
+        if (notesToggle) notesToggle.textContent = '✎ Ghi chú (' + items.length + ')';
+    }
+
+    function renderNotesPanel(focusId, focusTextarea) {
+        if (!notesBody) return;
+        notesBody.innerHTML = '';
+        if (notesToggle) notesToggle.textContent = '✎ Ghi chú (' + items.length + ')';
+        if (!items.length) {
+            var emp = document.createElement('div');
+            emp.className = 'rsfv-notes-empty';
+            emp.textContent = 'Bôi đen bất kỳ đoạn văn bản nào trong tài liệu để highlight (10 màu pastel) hoặc bấm "+ Ghi chú" để tạo ghi chú trỏ trực tiếp tới đoạn đó.';
+            notesBody.appendChild(emp);
+            return;
+        }
+        items.forEach(function (it) {
+            var card = document.createElement('div');
+            card.className = 'rsfv-note-card' + (focusId === it.id ? ' is-focused' : '');
+            card.setAttribute('data-hl-id', it.id);
+            card.setAttribute('data-hl-color', it.color);
+
+            var q = document.createElement('div');
+            q.className = 'rsfv-note-quote';
+            q.title = 'Nhấp để nhảy tới đoạn bôi đen trong bài';
+            q.textContent = '“' + it.quote + '”';
+            q.addEventListener('click', function () { jumpToHighlight(it.id); });
+            card.appendChild(q);
+
+            var ta = document.createElement('textarea');
+            ta.className = 'rsfv-note-ta';
+            ta.placeholder = 'Nhập ghi chú cho đoạn bôi đen này...';
+            ta.value = it.note || '';
+            ta.addEventListener('input', function () {
+                it.note = ta.value;
+                updateMarkStyle(it.id, it.color, !!it.note.trim());
+                saveItems();
+            });
+            card.appendChild(ta);
+
+            var meta = document.createElement('div');
+            meta.className = 'rsfv-note-meta';
+            var pgSpan = document.createElement('span');
+            pgSpan.textContent = it.page ? ('Trang ' + it.page) : 'Đoạn đánh dấu';
+            meta.appendChild(pgSpan);
+
+            var btns = document.createElement('div');
+            btns.className = 'rsfv-note-btns';
+            var goBtn = document.createElement('button');
+            goBtn.type = 'button'; goBtn.className = 'rsfv-mini-btn'; goBtn.textContent = '↗ Đi tới';
+            goBtn.addEventListener('click', function () { jumpToHighlight(it.id); });
+
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button'; delBtn.className = 'rsfv-mini-btn is-danger'; delBtn.textContent = 'Xóa';
+            delBtn.addEventListener('click', function () {
+                unwrapHighlight(it.id);
+                items = items.filter(function (x) { return x.id !== it.id; });
+                saveItems();
+                renderNotesPanel();
+            });
+            btns.appendChild(goBtn); btns.appendChild(delBtn);
+            meta.appendChild(btns);
+            card.appendChild(meta);
+            notesBody.appendChild(card);
+
+            if (focusId === it.id) {
+                setTimeout(function () {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    if (focusTextarea) ta.focus();
+                }, 60);
+            }
+        });
+    }
+
+    function hidePop() {
+        if (hlPop) hlPop.classList.remove('open');
+        pendingRange = null;
+        editingId = null;
+    }
+
+    function positionPop(rect) {
+        if (!hlPop || !rect) return;
+        hlPop.classList.add('open');
+        var pw = hlPop.offsetWidth || 290, ph = hlPop.offsetHeight || 72;
+        var left = rect.left + (rect.width - pw) / 2;
+        left = Math.max(10, Math.min(window.innerWidth - pw - 10, left));
+        var top = rect.top - ph - 10;
+        if (top < 10) top = rect.bottom + 10;
+        top = Math.max(10, Math.min(window.innerHeight - ph - 10, top));
+        hlPop.style.left = Math.round(left) + 'px';
+        hlPop.style.top = Math.round(top) + 'px';
+    }
+
+    function createHighlight(color, openNoteEditor) {
+        if (!pendingRange) return;
+        var scope = getScopeRoot(pendingRange.commonAncestorContainer);
+        if (!scope) { hidePop(); return; }
+        var off = rangeToOffsets(scope.el, pendingRange);
+        var quote = pendingRange.toString().replace(/\s+/g, ' ').trim();
+        if (!off || !quote) { hidePop(); return; }
+        var id = 'hl-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+        var ok = wrapOffsets(scope.el, off.start, off.end, id, color, !!openNoteEditor);
+        if (!ok) { hidePop(); return; }
+        items.push({
+            id: id, scopeId: scope.id, start: off.start, end: off.end,
+            quote: quote.slice(0, 240), color: color, note: '', page: scope.page, ts: Date.now()
+        });
+        activeColor = color;
+        try { localStorage.setItem(COLOR_KEY, color); } catch (e) {}
+        saveItems();
+        try { window.getSelection().removeAllRanges(); } catch (e) {}
+        hidePop();
+        if (openNoteEditor) {
+            setNotesOpen(true);
+            renderNotesPanel(id, true);
+        } else {
+            renderNotesPanel(id, false);
+        }
+    }
+
+    popSwatches.forEach(function (sw) {
+        sw.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var c = sw.getAttribute('data-color');
+            if (VALID_COLORS.indexOf(c) < 0) return;
+            if (editingId) {
+                var target = items.find(function (x) { return x.id === editingId; });
+                if (target) {
+                    target.color = c;
+                    updateMarkStyle(target.id, c, !!(target.note && target.note.trim()));
+                    saveItems();
+                    renderNotesPanel(target.id, false);
+                }
+                hidePop();
+            } else {
+                createHighlight(c, false);
+            }
+        });
+    });
+
+    if (popNoteBtn) {
+        popNoteBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (editingId) {
+                var tid = editingId;
+                hidePop();
+                setNotesOpen(true);
+                renderNotesPanel(tid, true);
+            } else {
+                createHighlight(activeColor, true);
+            }
+        });
+    }
+    if (popJumpBtn) {
+        popJumpBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var tid = editingId;
+            hidePop();
+            if (tid) { setNotesOpen(true); renderNotesPanel(tid, false); }
+        });
+    }
+    if (popDelBtn) {
+        popDelBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (editingId) {
+                unwrapHighlight(editingId);
+                items = items.filter(function (x) { return x.id !== editingId; });
+                saveItems();
+                renderNotesPanel();
+            }
+            hidePop();
+        });
+    }
+
+    document.addEventListener('mouseup', function (e) {
+        if (isUiElement(e.target)) return;
+        setTimeout(function () {
+            var sel = window.getSelection();
+            if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+            var txt = sel.toString().trim();
+            if (txt.length < 1) return;
+            var r = sel.getRangeAt(0);
+            if (isUiElement(r.startContainer) || isUiElement(r.endContainer)) return;
+            var s1 = getScopeRoot(r.startContainer), s2 = getScopeRoot(r.endContainer);
+            if (!s1 || !s2 || s1.id !== s2.id) return;
+            pendingRange = r.cloneRange();
+            editingId = null;
+            popSwatches.forEach(function (sw) { sw.classList.toggle('active', sw.getAttribute('data-color') === activeColor); });
+            if (popNoteBtn) popNoteBtn.textContent = '+ Ghi chú';
+            if (popJumpBtn) popJumpBtn.style.display = 'none';
+            if (popDelBtn) popDelBtn.style.display = 'none';
+            positionPop(r.getBoundingClientRect());
+        }, 15);
+    });
+
+    document.addEventListener('click', function (e) {
+        var mk = e.target && e.target.closest ? e.target.closest('mark.rsfv-hl') : null;
+        if (mk && !isUiElement(mk)) {
+            var sel = window.getSelection();
+            if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) return;
+            e.stopPropagation();
+            var id = mk.getAttribute('data-hl-id');
+            var it = items.find(function (x) { return x.id === id; });
+            if (!it) return;
+            editingId = id;
+            pendingRange = null;
+            popSwatches.forEach(function (sw) { sw.classList.toggle('active', sw.getAttribute('data-color') === it.color); });
+            if (popNoteBtn) popNoteBtn.textContent = (it.note && it.note.trim()) ? 'Sửa ghi chú' : '+ Ghi chú';
+            if (popJumpBtn) popJumpBtn.style.display = 'inline-block';
+            if (popDelBtn) popDelBtn.style.display = 'inline-block';
+            positionPop(mk.getBoundingClientRect());
+            return;
+        }
+        if (hlPop && hlPop.classList.contains('open') && !e.target.closest('#rsfv-hl-pop')) {
+            hidePop();
+        }
+    });
+
+    if (notesToggle) notesToggle.addEventListener('click', function () { setNotesOpen(!document.body.classList.contains('rsfv-notes-open')); });
+    if (notesClose) notesClose.addEventListener('click', function () { setNotesOpen(false); });
+    if (backdrop) {
+        backdrop.addEventListener('click', function () {
+            setSidebarOpen(false, false);
+            setNotesOpen(false);
+        });
+    }
+    if (backupBtn && backupBox && backupTa) {
+        backupBtn.addEventListener('click', function () {
+            var opening = !backupBox.classList.contains('open');
+            backupBox.classList.toggle('open', opening);
+            if (opening) backupTa.value = JSON.stringify(items, null, 2);
+        });
+    }
+    if (backupCopy && backupTa) {
+        backupCopy.addEventListener('click', function () {
+            backupTa.value = JSON.stringify(items, null, 2);
+            backupTa.select();
+            try { navigator.clipboard.writeText(backupTa.value); backupCopy.textContent = 'Đã chép!'; setTimeout(function () { backupCopy.textContent = 'Sao chép'; }, 1200); } catch (e) {}
+        });
+    }
+    if (backupImport && backupTa) {
+        backupImport.addEventListener('click', function () {
+            try {
+                var parsed = JSON.parse(backupTa.value || '[]');
+                if (!Array.isArray(parsed)) return;
+                items.forEach(function (x) { unwrapHighlight(x.id); });
+                items = [];
+                parsed.forEach(function (x) {
+                    if (!x || typeof x.start !== 'number' || typeof x.end !== 'number' || !x.scopeId) return;
+                    var c = VALID_COLORS.indexOf(x.color) >= 0 ? x.color : 'yellow';
+                    var id = String(x.id || ('hl-' + Math.random().toString(36).slice(2, 8)));
+                    var root = resolveScopeEl(x.scopeId);
+                    if (root && wrapOffsets(root, x.start, x.end, id, c, !!(x.note && String(x.note).trim()))) {
+                        items.push({ id: id, scopeId: x.scopeId, start: x.start, end: x.end, quote: String(x.quote || ''), color: c, note: String(x.note || ''), page: String(x.page || ''), ts: Number(x.ts || Date.now()) });
+                    }
+                });
+                saveItems();
+                renderNotesPanel();
+                backupBox.classList.remove('open');
+            } catch (e) {}
+        });
+    }
+
+    /* Restore persisted highlights & notes on page load */
+    (function restoreSaved() {
+        try {
+            var raw = localStorage.getItem(DOC_ID);
+            if (!raw) { renderNotesPanel(); return; }
+            var saved = JSON.parse(raw);
+            if (!Array.isArray(saved)) { renderNotesPanel(); return; }
+            saved.forEach(function (x) {
+                if (!x || typeof x.start !== 'number' || typeof x.end !== 'number' || !x.scopeId) return;
+                var c = VALID_COLORS.indexOf(x.color) >= 0 ? x.color : 'yellow';
+                var root = resolveScopeEl(x.scopeId);
+                if (root && wrapOffsets(root, x.start, x.end, x.id, c, !!(x.note && String(x.note).trim()))) {
+                    items.push(x);
+                }
+            });
+        } catch (e) {}
+        renderNotesPanel();
+    })();
+
+    /* --- 5. Print Button & Image Lightbox --- */
+    var printBtn = document.getElementById('rsfv-print-btn');
+    if (printBtn) { printBtn.addEventListener('click', function () { window.print(); }); }
+
+    var lb = document.getElementById('rsfv-img-lightbox'), lbImg = lb.querySelector('img'), lbCap = lb.querySelector('.rsfv-lightbox-cap');
+    function closeLightbox() {
+        lb.classList.remove('open');
+        lb.setAttribute('aria-hidden', 'true');
+        lbImg.removeAttribute('src');
+    }
+    document.querySelectorAll('figure img, .pdf-page img, article img').forEach(function (img) {
+        if (img.closest('#rsfv-img-lightbox')) return;
+        img.title = 'Nhấp để phóng to ảnh gốc';
+        img.addEventListener('click', function () {
+            lbImg.src = img.src; lbImg.alt = img.alt || '';
+            var fig = img.closest('figure');
+            var fc = fig && fig.querySelector('figcaption');
+            lbCap.textContent = fc ? fc.textContent.trim() : (img.alt || '');
+            lb.classList.add('open');
+            lb.setAttribute('aria-hidden', 'false');
+        });
+    });
+    lb.addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeLightbox(); hidePop(); } });
+})();
+</script>
+</body>
+</html>
